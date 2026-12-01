@@ -119,31 +119,6 @@ main :: fn() -> i32 {
           ^
     |}]
 
-let%expect_test "resolve: address of a function lowers" =
-  run_codegen
-    {|
-g :: fn() -> i32 { return 7 };
-main :: fn() -> i32 {
-  _p := &g;
-  return 0
-};
-|};
-  [%expect
-    {|
-    function w $g() {
-    @start
-    ret 7
-    }
-
-    export function w $main() {
-    @start
-    %m1 =l alloc8 8
-    storel $g, %m1
-    %_p =l copy %m1
-    ret 0
-    }
-    |}]
-
 let%expect_test "resolve: a binding shadowing a global is assignable" =
   run_src
     {|

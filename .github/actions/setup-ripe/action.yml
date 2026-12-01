@@ -1,5 +1,5 @@
 name: Set up ripe
-description: Install qbe, OCaml and the locked opam dependencies
+description: Install OCaml and the locked opam dependencies
 
 outputs:
   cache-hit:
@@ -10,8 +10,6 @@ outputs:
 runs:
   using: composite
   steps:
-    - shell: bash
-      run: sudo apt-get update && sudo apt-get install --yes qbe
     - uses: ocaml/setup-ocaml@v3
       with:
         ocaml-compiler: "5.5.2"

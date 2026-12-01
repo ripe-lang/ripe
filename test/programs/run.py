@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 import argparse
+import collections
 import difflib
 import itertools
 import os
@@ -14,6 +15,7 @@ BROKEN_MARK = "// BROKEN:"
 BROKEN_SCAN_LINES = 10
 FLAGS_FILE = "flags.txt"
 FLAGS_WITHOUT_BINARY = {"-e", "--emit", "-h", "--help"}
+UNSUPPORTED_EXIT = 3
 FORMS = ("explicit", "infer", "implicit")
 CC = "cc"
 RESET = "\033[0m"
@@ -181,6 +183,9 @@ def check_one(ripec, testdir, workdir, promote=False):
         actual = scrub(compile.stdout + compile.stderr, testdir)
         return compare(actual, err_golden, "compilererr.txt", promote)
 
+    if compile.returncode == UNSUPPORTED_EXIT:
+        return "unsupported", (compile.stdout + compile.stderr).strip()
+
     if compile.returncode != 0:
         return "compiler error", "Error:\n" + indented(compile.stdout + compile.stderr)
 
@@ -212,10 +217,18 @@ def check_one(ripec, testdir, workdir, promote=False):
     return compare(actual, out_golden, "out.txt", promote)
 
 
-def report(results, succeeded, failed, broken):
+def report(results, succeeded, failed, broken, unsupported):
     print("[Tests]")
     for name, status in results:
         print("%s: %s" % (name, status))
+
+    # The cases are grouped by message so the gap that blocks the most tests sits on top
+    if unsupported:
+        print()
+        print("[Unsupported]")
+        counts = collections.Counter(message for _, message in unsupported)
+        for message, count in counts.most_common():
+            print("%s: %d" % (message, count))
 
     if broken:
         print()
@@ -233,6 +246,8 @@ def report(results, succeeded, failed, broken):
     print()
     print("[Summary]")
     print("Passed: %d" % len(succeeded))
+    if unsupported:
+        print("Unsupported: %d" % len(unsupported))
     if broken:
         print("Broken: %d" % len(broken))
     if failed:
@@ -244,6 +259,7 @@ def check(ripec, testname, verbose, promote=False):
     succeeded = []
     failed = []
     broken = []
+    unsupported = []
 
     with tempfile.TemporaryDirectory() as workdir:
         for testdir in tests(testname):
@@ -267,11 +283,13 @@ def check(ripec, testname, verbose, promote=False):
                 broken.append((name, reason))
             elif passing:
                 succeeded.append(name)
+            elif status == "unsupported":
+                unsupported.append((name, log))
             else:
                 failed.append((name, status, log))
 
-    if failed or broken or verbose:
-        report(results, succeeded, failed, broken)
+    if failed or broken or unsupported or verbose:
+        report(results, succeeded, failed, broken, unsupported)
 
     return len(failed)
 
