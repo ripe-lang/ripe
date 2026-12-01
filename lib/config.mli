@@ -2,7 +2,6 @@
 
 type toolchain = { assembler : string list; linker : string list }
 
-val qbe : unit -> string
 val assembler : unit -> string
 val linker : unit -> string
 val toolchain : unit -> toolchain
