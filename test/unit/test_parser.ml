@@ -277,7 +277,6 @@ b : = 2;
 c : = 3;
 A :: +
 S :: struct { x: };
-e :: extern "C" fn(x:) {};
 f :: fn(x:) {};|};
   [%expect
     {|
@@ -302,11 +301,7 @@ f :: fn(x:) {};|};
         S :: struct { x: };
                       ^ found }
     error: expected type
-      at <test>:6:22
-        e :: extern "C" fn(x:) {};
-                             ^ found )
-    error: expected type
-      at <test>:7:8
+      at <test>:6:8
         f :: fn(x:) {};
                ^ found )
     |}]
@@ -1158,14 +1153,6 @@ main :: fn() -> i32 { return 0 };
                                        ^~~~~~ not supported here
     |}]
 
-let%expect_test "parse: extern function with a body" =
-  run_src {|add :: extern "C" fn(a: i32, b: i32) -> i32 { return a + b };|};
-  [%expect {| ok |}]
-
-let%expect_test "parse: Ripe extern function with a body" =
-  run_src {|add :: extern "Ripe" fn(a: i32, b: i32) -> i32 { return a + b };|};
-  [%expect {| ok |}]
-
 let%expect_test "parse: extern alone" =
   run_src {|puts : (cstr) -> i32 : extern
 main :: fn() -> i32 { return 0 };
@@ -1226,37 +1213,9 @@ let%expect_test "parse: extern inside a body" =
 };|};
   [%expect {| ok |}]
 
-let%expect_test "parse: extern definition inside a body" =
-  run_src
-    {|f :: fn() -> i32 {
-  g :: extern "C" fn(a: i32) -> i32 { return a };
-  return 0
-};|};
-  [%expect {| ok |}]
-
 let%expect_test "parse: variadic declaration" =
   run_src {|printf : (cstr, ..) -> i32 : extern "C";|};
   [%expect {| ok |}]
-
-let%expect_test "parse: variadic with a body" =
-  run_src {|printf :: extern "C" fn(fmt: cstr, ..) -> i32 { return 0 };|};
-  [%expect
-    {|
-    error: expected identifier
-      at <test>:1:36
-        printf :: extern "C" fn(fmt: cstr, ..) -> i32 { return 0 };
-                                           ^~ found ..
-    |}]
-
-let%expect_test "parse: variadic with a body against its written type" =
-  run_src {|printf : (cstr, ..) -> i32 : extern "C" fn(fmt) { return 0 };|};
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:1:41
-        printf : (cstr, ..) -> i32 : extern "C" fn(fmt) { return 0 };
-                                                ^~ expected extern "C" (cstr, ..) -> i32, found extern "C" (cstr) -> i32
-    |}]
 
 let%expect_test "parse: plain function with a variadic body" =
   run_src {|f :: fn(a: i32, ..) -> i32 { return a };|};

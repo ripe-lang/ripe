@@ -148,7 +148,6 @@ and lambda = {
   lambda_params : param list;
   lambda_ret : typ option;
   lambda_body : block;
-  lambda_abi : abi;
   lambda_span : span;
 }
 
@@ -158,7 +157,7 @@ and field = { field_name : ident; field_typ : typ }
 (* Red, Circle(i32) *)
 and variant = { variant_name : ident; variant_payload : typ list }
 
-(* The "C" of total :: extern "C" fn(p: Pair) -> i32 { p.a + p.b } *)
+(* The "C" of extern "C" (i32) -> i32 *)
 and abi = NoAbi | NamedAbi of string spanned
 [@@deriving show { with_path = false }]
 

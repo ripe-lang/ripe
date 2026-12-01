@@ -636,21 +636,14 @@ and func_sig env span key =
     List.iter Diagnostic.emit ds;
     Some poisoned_sig
 
-(* The value says the ABI so the written type doesn't repeat it *)
 and collect_func ctx item =
   let env = make_env ctx in
   match item with
   | FuncItem { def; _ } ->
       let l = def.lambda in
-      let abi = resolve_abi l.lambda_abi in
-      let declared =
-        match Option.map (fun t -> lambda_want env t l) def.func_annot with
-        | Some (TFunc ({ sig_abi = Ripe; _ } as f)) ->
-            Some (TFunc { f with sig_abi = abi })
-        | declared -> declared
-      in
+      let declared = Option.map (fun t -> lambda_want env t l) def.func_annot in
       {
-        func = lambda_sig env l abi declared;
+        func = lambda_sig env l declared;
         param_hole = false;
         ret_cause = ret_cause l declared def.func_name.span;
       }
@@ -2019,7 +2012,7 @@ and eval_array_size env e =
       None
 
 (* A param or return left out reads its type from the wanted fn type *)
-and lambda_sig env l abi declared =
+and lambda_sig env l declared =
   let given =
     match Option.map resolve_ty declared with
     | Some (TFunc f) -> Some f
@@ -2053,7 +2046,7 @@ and lambda_sig env l abi declared =
     {
       sig_params = param_tys;
       sig_ret = ret_ty;
-      sig_abi = abi;
+      sig_abi = Ripe;
       sig_arity = Fixed;
     }
   in
@@ -2089,8 +2082,7 @@ and lambda_sig env l abi declared =
 (* A fn is checked where it's written so the wanted type can fill it in *)
 and check_lambda env e l want =
   let key = key_at env.ctx e.espan in
-  let abi = resolve_abi l.lambda_abi in
-  let func = lambda_sig env l abi want in
+  let func = lambda_sig env l want in
   let fd =
     {
       func_name = spanned (Interner.intern "fn") e.espan;
@@ -2163,13 +2155,6 @@ and check_func env fd =
         List.rev (ret :: rest)
     | _ -> tbody0
   in
-
-  (* A local or inline export only reaches C as a pointer so it stays hidden *)
-  let is_export =
-    l.lambda_abi <> NoAbi
-    && symbol_at env.ctx fd.func_span false (fun s ->
-        s.Symbol.kind = Symbol.Func)
-  in
   {
     tfunc_key = key;
     tfunc_name =
@@ -2178,8 +2163,6 @@ and check_func env fd =
     tfunc_params = params;
     tfunc_ret = ret_ty;
     tfunc_body = tbody;
-    tfunc_export = is_export;
-    tfunc_abi = func.sig_abi;
   }
 
 let reserve_adt_name ctx b kind written =

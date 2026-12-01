@@ -826,34 +826,6 @@ f :: fn() {
 |};
   [%expect {| ok |}]
 
-let%expect_test "typecheck: extern definition callable" =
-  run_src
-    {|
-add :: extern "C" fn(a: i32, b: i32) -> i32 { return a + b };
-f :: fn() -> i32 { return add(1, 2) };
-|};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: extern definition checks its body" =
-  run_src {|add :: extern "C" fn(a: i32, b: i32) -> i32 { return a > b };|};
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:1:54
-        add :: extern "C" fn(a: i32, b: i32) -> i32 { return a > b };
-                                                             ^~~~~ expected i32, found bool
-    |}]
-
-let%expect_test "typecheck: an unsupported ABI on a definition" =
-  run_src {|add :: extern "Rust" fn(a: i32) -> i32 { return a };|};
-  [%expect
-    {|
-    error: unsupported ABI
-      at <test>:1:15
-        add :: extern "Rust" fn(a: i32) -> i32 { return a };
-                      ^~~~~~ not supported here
-    |}]
-
 let%expect_test "typecheck: array literal inferred" =
   run_src "f :: fn() { a := [1, 2, 3]; _ := a[0] };";
   [%expect {| ok |}]

@@ -65,8 +65,6 @@ type tfunc_def = {
   tfunc_params : (Symbol.t * ty) list;
   tfunc_ret : ty;
   tfunc_body : tblock;
-  tfunc_export : bool;
-  tfunc_abi : func_abi;
 }
 [@@deriving show { with_path = false }]
 

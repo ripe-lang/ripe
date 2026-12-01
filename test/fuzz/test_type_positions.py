@@ -11,7 +11,7 @@ SHAPES = (
     ("[2]i32", "[0, 0]"),
     ("(i32) -> i32", "h0"),
     ("never", "spin()"),
-    ('extern "C" (i32) -> i32', "hc"),
+    ('extern "C" (i32) -> i32', "abs"),
     ("bool", "true"),
     ("char", "'a'"),
     ("f64", "1.0"),
@@ -22,7 +22,7 @@ SHAPES = (
 
 PRELUDE = (
     "h0 :: fn(a: i32) -> i32 { return a };\n"
-    'hc :: extern "C" fn(a: i32) -> i32 { return a };\n'
+    'abs : (i32) -> i32 : extern "C";\n'
     "spin :: fn() -> never { loop {} };\n"
     "Pt :: struct { x: i32 };\n"
     "Word :: i32;\n"
@@ -35,7 +35,7 @@ HOLE_SHAPES = (
     ("[_]_", "[0, 0]"),
     ("(_) -> i32", "h0"),
     ("(i32) -> _", "h0"),
-    ('extern "C" (_) -> _', "hc"),
+    ('extern "C" (_) -> _', "abs"),
 )
 
 HOLE_READS = {"local", "global"}

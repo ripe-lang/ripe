@@ -53,24 +53,15 @@ def func_decl(i, n):
     return text, [f"r{i} := f{i}({args})"], [f"r{i}"]
 
 
-def extern_decl(i, n):
-    picks = [PARAM_TYPES[j % len(PARAM_TYPES)] for j in range(n)]
-    ps = ", ".join(f"{NAMES[j]}: {t}" for j, (t, _) in enumerate(picks))
-    args = ", ".join(lit for _, lit in picks)
-    text = f'extern "C" fn e{i}({ps}) i32 {{\n  return 0;\n}}'
-
-    return text, [f"r{i} := e{i}({args})"], [f"r{i}"]
-
-
 # Main never calls this one because the linker has no symbol to find
 def import_decl(i, n):
     picks = [PARAM_TYPES[j % len(PARAM_TYPES)] for j in range(n)]
-    ps = ", ".join(f"{NAMES[j]}: {t}" for j, (t, _) in enumerate(picks))
+    ps = ", ".join(t for t, _ in picks)
 
-    return f'extern "C" fn x{i}({ps}) i32;', [], []
+    return f'x{i} : ({ps}) -> i32 : extern "C";', [], []
 
 
-BUILDERS = (struct_decl, enum_decl, func_decl, extern_decl, import_decl)
+BUILDERS = (struct_decl, enum_decl, func_decl, import_decl)
 
 
 def del_delim(rng, lines):

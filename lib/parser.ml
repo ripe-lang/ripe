@@ -303,8 +303,8 @@ and parse_params st =
   expect st RPAREN;
   List.rev !params
 
-(* fn(a: i32) -> i32 => a, fn { }, extern "C" fn(p: Pair) -> i32 { p.a }, fn match { 0 => 1, _ => 2 } *)
-and parse_lambda st abi lo =
+(* fn(a: i32) -> i32 => a, fn { }, fn match { 0 => 1, _ => 2 } *)
+and parse_lambda st lo =
   (* A fn match param is named after a keyword so no real param can clash *)
   let hidden = spanned (Interner.intern (show_token MATCH)) (cur_span st) in
   let params =
@@ -341,7 +341,6 @@ and parse_lambda st abi lo =
     lambda_params = params;
     lambda_ret = ret;
     lambda_body = body;
-    lambda_abi = abi;
     lambda_span = span_from lo st;
   }
 
@@ -504,10 +503,6 @@ and parse_primary st ctx =
       let name = parse_abi st in
       match cur_token st with
       | LPAREN -> parse_paren st lo (NamedAbi name)
-      | FUNC ->
-          let func_lo = cur_pos st in
-          advance st;
-          mk lo st (Lambda (parse_lambda st (NamedAbi name) func_lo))
       | _ -> mk lo st (Extern name))
   | LBRACKET -> (
       advance st;
@@ -518,7 +513,7 @@ and parse_primary st ctx =
       | _ -> mk lo st (ArrayLit elems))
   | FUNC ->
       advance st;
-      mk lo st (Lambda (parse_lambda st NoAbi lo))
+      mk lo st (Lambda (parse_lambda st lo))
   | STRUCT ->
       advance st;
       expect st LBRACE;

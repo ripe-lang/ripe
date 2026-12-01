@@ -23,7 +23,7 @@
                              espan = (44,49) }));
                   espan = (37,49) }
                  ];
-               lambda_abi = NoAbi; lambda_span = (7,51) });
+               lambda_span = (7,51) });
           espan = (7,51) });
      bind_span = (0,51) })
 (Bind
@@ -48,6 +48,6 @@
                              espan = (83,92) }));
                   espan = (76,92) }
                  ];
-               lambda_abi = NoAbi; lambda_span = (62,94) });
+               lambda_span = (62,94) });
           espan = (62,94) });
      bind_span = (54,94) })

@@ -29,8 +29,8 @@
                       ));
                    ty = (TInt I32); tspan = (44,49) }));
         ty = TNever; tspan = (37,49) }
-       ];
-     tfunc_export = false; tfunc_abi = Ripe })
+       ]
+     })
 (TFuncDecl
    { tfunc_key = 1; tfunc_name = "main"; tfunc_entry_point = true;
      tfunc_params = []; tfunc_ret = (TInt I32);
@@ -58,5 +58,5 @@
                       None));
                    ty = (TInt I32); tspan = (83,92) }));
         ty = TNever; tspan = (76,92) }
-       ];
-     tfunc_export = false; tfunc_abi = Ripe })
+       ]
+     })
