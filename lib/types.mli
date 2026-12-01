@@ -17,7 +17,6 @@ type ty =
   | TAdt of Keyname.t * ty list
   | TFunc of func_ty
   | TArray of ty * int
-  | TSlice of ty
   | TAlias of Keyname.t * ty
   | TError
   | TUnit

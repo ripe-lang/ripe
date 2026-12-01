@@ -24,7 +24,6 @@ type texpr_desc =
   | TArrayLit of texpr list
   | TIndex of texpr * texpr
   | TLen of texpr
-  | TSliceExpr of texpr * texpr * texpr
   | TZero
   | TBuild of Keyname.t * int64 * (int * texpr) list
   | TVariant of Keyname.t * int64

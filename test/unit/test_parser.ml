@@ -678,10 +678,6 @@ let%expect_test "parse: fixed array type" =
   run_src "f :: fn(a: [4]i32) {};";
   [%expect {| ok |}]
 
-let%expect_test "parse: slice type" =
-  run_src "f :: fn(a: []i32) {};";
-  [%expect {| ok |}]
-
 let%expect_test "parse: array missing size" =
   run_src "f :: fn(a: [xyz]i32) {};";
   [%expect
@@ -703,10 +699,6 @@ let%expect_test "parse: call trailing comma" =
 let%expect_test "parse: nested array literal" =
   parse_expr "[[1, 2], [3, 4]]";
   [%expect {| (array (array 1 2) (array 3 4)) |}]
-
-let%expect_test "parse: slice index is range" =
-  parse_expr "a[1..3]";
-  [%expect {| (index a (.. 1 3)) |}]
 
 let%expect_test "parse: multiline array literal" =
   run_src "f :: fn() {\n  a : [2]i32 = [\n    1,\n    2,\n  ]\n};";
@@ -798,7 +790,7 @@ let%expect_test "parse: while condition is not a struct literal" =
 
 let%expect_test "parse: for iterable is not a struct literal" =
   run_src
-    {|f :: fn(xs: []i32) -> i32 {
+    {|f :: fn(xs: [3]i32) -> i32 {
   s : i32 = 0;
   for x := xs { s += x };
   return s
@@ -1342,16 +1334,8 @@ let%expect_test "parse: deep field access chain" =
   parse_expr "a.b.c.d";
   [%expect {| (. a b c d) |}]
 
-let%expect_test "parse: slice bounds are expressions" =
-  parse_expr "a[i + 1..n]";
-  [%expect {| (index a (.. (+ i 1) n)) |}]
-
 let%expect_test "parse: function pointer returning array" =
   run_src "T :: (i32) -> [3]i32;";
-  [%expect {| ok |}]
-
-let%expect_test "parse: function pointer returning slice" =
-  run_src "T :: (i32) -> []i32;";
   [%expect {| ok |}]
 
 let%expect_test "parse: a function type with no params" =

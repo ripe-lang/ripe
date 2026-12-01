@@ -11,7 +11,7 @@ let%expect_test "types: a type prints the way it is written" =
   let show t = print_endline (show_ty t) in
   show (TInt U8);
   show (TFloat F32);
-  show (TArray (TSlice TChar, 3));
+  show (TArray (TArray (TChar, 2), 3));
   show point;
   show word;
   show (func_ty [ TInt I32; TStr ] TBool Ripe Fixed);
@@ -24,7 +24,7 @@ let%expect_test "types: a type prints the way it is written" =
     {|
     u8
     f32
-    [3][]char
+    [3][2]char
     Point
     Word
     (i32, str) -> bool
@@ -54,7 +54,6 @@ let%expect_test "types: an alias equals the type behind it" =
   show point (TAdt (keyname 1 "Point", []));
   show (TArray (word, 2)) (TArray (TInt I64, 2));
   show (TArray (word, 2)) (TArray (TInt I64, 3));
-  show (TSlice word) (TSlice (TInt I64));
   show
     (func_ty [ word ] word Ripe Fixed)
     (func_ty [ TInt I64 ] (TInt I64) Ripe Fixed);
@@ -71,7 +70,6 @@ let%expect_test "types: an alias equals the type behind it" =
     Point equals Point = true
     [2]Word equals [2]i64 = true
     [2]Word equals [3]i64 = false
-    []Word equals []i64 = true
     (Word) -> Word equals (i64) -> i64 = true
     Point[Word] equals Point[i64] = true
     |}]
@@ -80,7 +78,6 @@ let%expect_test "types: an error anywhere inside makes the type an error" =
   let show ty = print_unary_pred "has_error" ty (has_error ty) in
   show TError;
   show (TArray (TError, 2));
-  show (TSlice TError);
   show (TAlias (keyname 5 "Bad", TError));
   show (func_ty [ TInt I32 ] TError Ripe Fixed);
   show (func_ty [ TError ] TUnit Ripe Fixed);
@@ -90,7 +87,6 @@ let%expect_test "types: an error anywhere inside makes the type an error" =
     {|
     has_error <unknown type> = true
     has_error [2]<unknown type> = true
-    has_error []<unknown type> = true
     has_error Bad = true
     has_error (i32) -> <unknown type> = true
     has_error (<unknown type>) -> () = true

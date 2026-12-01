@@ -133,7 +133,6 @@ let make_env ctx =
 let rec has_hole t =
   match t.edesc with
   | Hole -> true
-  | SliceType t -> has_hole t
   | ArrayType (n, t) -> has_hole n || has_hole t
   | FuncType (_, ps, ret) -> List.exists has_hole ps || has_hole ret
   | _ -> false
@@ -374,15 +373,6 @@ let verify_bare_break span lc =
         |> Diagnostic.secondary first
              (Printf.sprintf "breaks with %s" (show_ty t)))
 
-(* An array already holds the data needed by a slice *)
-let adopt want te =
-  match (resolve_ty want, resolve_ty te.ty) with
-  | TSlice _, TArray (_, n) ->
-      let zero = mk te.tspan (TInt Usize) (TIntLit 0L) in
-      let len = mk te.tspan (TInt Usize) (TIntLit (Int64.of_int n)) in
-      mk te.tspan want (TSliceExpr (te, zero, len))
-  | _ -> te
-
 (* The count keeps its own type since it is only a number of positions *)
 let verify_shift_count span tr =
   if not (is_integer tr.ty || is_never tr.ty) then
@@ -523,7 +513,6 @@ let rec ty_of_ast env t =
           match eval_array_size env n with
           | Some len -> TArray (ty, len)
           | None -> TError))
-  | SliceType t -> lift_ty (fun ty -> TSlice ty) (ty_of_ast env t)
   | FuncType (abi, ps, ret) ->
       func_ty_of_ast abi ps (fun _ p -> ty_of_ast env p) (ty_of_ast env ret)
   | Unit -> TUnit
@@ -556,7 +545,6 @@ and fill_ty env t actual =
   match (t.edesc, resolve_ty actual) with
   | Hole, _ -> actual
   | _, TError -> TError
-  | SliceType t, TSlice a -> lift_ty (fun ty -> TSlice ty) (fill_ty env t a)
   | ArrayType (n, t), TArray (a, len) -> (
       let len =
         match n.edesc with Hole -> Some len | _ -> eval_array_size env n
@@ -844,8 +832,8 @@ and synth_struct_field env span te ty fname fspan =
 and synth_field env span te fname fspan =
   let ty = te.ty in
   match (resolve_ty ty, Interner.text fname) with
-  | (TStr | TArray _ | TSlice _), "len" -> mk span (TInt Usize) (TLen te)
-  | (TStr | TArray _ | TSlice _), _ ->
+  | (TStr | TArray _), "len" -> mk span (TInt Usize) (TLen te)
+  | (TStr | TArray _), _ ->
       fail span
         (Diagnostic.error fspan "no field"
         |> Diagnostic.label "on %s" (show_ty ty))
@@ -896,11 +884,10 @@ and synth env e =
       match ty_of_ast env t with
       | TError -> error_expr e.espan
       | ty -> mk e.espan (TInt Usize) (TSizeOf ty))
-  | Range _ | RangeInclusive _ | RangeFrom _ | RangeTo _ | RangeToInclusive _
-  | RangeFull ->
+  | Range _ | RangeInclusive _ | RangeFull ->
       fail e.espan
         (Diagnostic.error e.espan "misplaced range"
-        |> Diagnostic.label "only in a `for` or slice")
+        |> Diagnostic.label "only in a `for`")
   | ArrayLit [] | StructLit (None, _) | DotVariant _ ->
       fail e.espan (Diagnostic.error e.espan "missing type")
   | ArrayLit (first :: rest) -> synth_array_lit env e.espan first rest
@@ -917,7 +904,7 @@ and synth env e =
   | Binding _ -> Diagnostic.ice ~span:e.espan "binding outside a block"
   | Lambda l -> check_lambda env e l None
   | StructType _ | EnumType _ -> mk e.espan TType TTypeExpr
-  | FuncType _ | ArrayType _ | SliceType _ ->
+  | FuncType _ | ArrayType _ ->
       if has_error (ty_of_ast env e) then error_expr e.espan
       else mk e.espan TType TTypeExpr
   | Return init -> synth_return env e.espan init
@@ -1310,7 +1297,7 @@ and synth_for env span label nspan iter body =
         let ti = synth env iter in
         match resolve_ty ti.ty with
         | TError -> (ti, TError)
-        | TArray (elem, _) | TSlice elem -> (ti, elem)
+        | TArray (elem, _) -> (ti, elem)
         | t ->
             Diagnostic.emit
               (Diagnostic.error iter.espan "cannot iterate"
@@ -1657,10 +1644,6 @@ and check_array_lit cause env e want elems =
                (List.length elems));
       let typed = List.map (fun source -> check env source elem) elems in
       mk e.espan (TArray (elem, len)) (TArrayLit typed)
-  | TSlice elem, _ ->
-      let typed = List.map (fun source -> check env source elem) elems in
-      let array = TArray (elem, List.length typed) in
-      coerce_expr ~cause e want (mk e.espan array (TArrayLit typed))
   | TError, _ ->
       List.iter (fun source -> ignore (check env source TError)) elems;
       error_expr e.espan
@@ -1732,7 +1715,7 @@ and check ?(cause = Plain) env e want =
 
 and coerce_expr ?cause e want te =
   let got = te.ty in
-  if compatible ~want ~got then adopt want te
+  if compatible ~want ~got then te
   else if widens_to ~src:got ~tgt:want then mk e.espan want (TCast te)
   else begin
     let mismatch = type_mismatch ?cause (adt_keyword_span e) want got in
@@ -1964,39 +1947,16 @@ and apply_callee env span callee callee_texpr args =
       in
       fail span d
 
-(* An inclusive end desugars to one past *)
 and synth_index env span base idx =
   let tbase = synth env base in
   match resolve_ty tbase.ty with
-  | TArray (elem, _) | TSlice elem -> (
-      let zero = mk idx.espan (TInt Usize) (TIntLit 0L) in
-      let whole_len = mk idx.espan (TInt Usize) (TLen tbase) in
-      let one_past te =
-        mk te.tspan te.ty (TBinOp (Add, te, mk te.tspan te.ty (TIntLit 1L)))
-      in
-      let slice tlo thi =
-        mk span (TSlice elem) (TSliceExpr (tbase, tlo, thi))
-      in
-      let bound e = check env e (TInt Usize) in
-      match idx.edesc with
-      | Range (lo, hi) ->
-          let tlo, thi, _ = check_range_bounds env lo hi in
-          slice tlo thi
-      | RangeInclusive (lo, hi) ->
-          let tlo, thi, _ = check_range_bounds env lo hi in
-          slice tlo (one_past thi)
-      | RangeFrom lo -> slice (bound lo) whole_len
-      | RangeTo hi -> slice zero (bound hi)
-      | RangeToInclusive hi -> slice zero (one_past (bound hi))
-      | RangeFull -> slice zero whole_len
-      | _ ->
-          let tidx = synth env idx in
-          if not (is_integer tidx.ty || is_never tidx.ty) then
-            Diagnostic.emit
-              (Diagnostic.error idx.espan "invalid index"
-              |> Diagnostic.label "expected integer, found %s" (show_ty tidx.ty)
-              );
-          mk span elem (TIndex (tbase, tidx)))
+  | TArray (elem, _) ->
+      let tidx = synth env idx in
+      if not (is_integer tidx.ty || is_never tidx.ty) then
+        Diagnostic.emit
+          (Diagnostic.error idx.espan "invalid index"
+          |> Diagnostic.label "expected integer, found %s" (show_ty tidx.ty));
+      mk span elem (TIndex (tbase, tidx))
   | TError -> error_expr span
   | t ->
       fail span
@@ -2268,7 +2228,6 @@ let cyclic_types defs iter_edges =
   Symbol.Table.iter (fun key _ -> visit key) defs;
   cyclic
 
-(* A slice field is just an address so it can't grow the struct *)
 let verify_type_cycles ctx =
   let rec stored_type ty =
     match resolve_ty ty with

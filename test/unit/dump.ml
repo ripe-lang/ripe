@@ -45,9 +45,6 @@ let rec dump_expr e =
   | UnOp (op, e) -> "(" ^ Ripe.Ast.show_unop_sym op ^ " " ^ dump_expr e ^ ")"
   | Range (l, r) -> "(.. " ^ dump_expr l ^ " " ^ dump_expr r ^ ")"
   | RangeInclusive (l, r) -> "(..= " ^ dump_expr l ^ " " ^ dump_expr r ^ ")"
-  | RangeFrom l -> "(.. " ^ dump_expr l ^ ")"
-  | RangeTo r -> "(.. " ^ dump_expr r ^ ")"
-  | RangeToInclusive r -> "(..= " ^ dump_expr r ^ ")"
   | RangeFull -> "(..)"
   | Path p ->
       let path, member = Ripe.Ast.path_split p in
@@ -140,7 +137,6 @@ let rec dump_expr e =
       in
       "(enum_type" ^ String.concat "" (List.map variant variants) ^ ")"
   | ArrayType (n, t) -> "[" ^ dump_expr n ^ "]" ^ dump_expr t
-  | SliceType t -> "[]" ^ dump_expr t
   | FuncType (_, params, ret) ->
       let ps = String.concat ", " (List.map dump_expr params) in
       "(" ^ ps ^ ") -> " ^ dump_expr ret

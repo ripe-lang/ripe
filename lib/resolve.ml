@@ -234,12 +234,7 @@ and resolve_expr st e =
   | Index (l, r) ->
       resolve_expr st l;
       resolve_expr st r
-  | UnOp (_, e)
-  | FieldAccess (e, _)
-  | RangeFrom e
-  | RangeTo e
-  | RangeToInclusive e ->
-      resolve_expr st e
+  | UnOp (_, e) | FieldAccess (e, _) -> resolve_expr st e
   | Path segs -> resolve_path st segs
   | Cast (ty, inner) ->
       resolve_typ st ty;
@@ -278,7 +273,6 @@ and resolve_expr st e =
       let link_name = Printf.sprintf "_Rlambda%d" !(st.next_id) in
       ignore (mint st Symbol.LocalFunc name e.espan link_name e.espan);
       resolve_lambda st l
-  | SliceType t -> resolve_typ st t
   | ArrayType (n, t) ->
       resolve_expr st n;
       resolve_typ st t

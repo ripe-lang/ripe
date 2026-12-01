@@ -50,7 +50,7 @@ let named_aggregate t ty =
 (* An aggregate is addressed by pointer so an ident of this type is its base address *)
 let is_aggregate t ty =
   match resolve_ty ty with
-  | TArray _ | TSlice _ | TStr -> true
+  | TArray _ | TStr -> true
   | _ -> Option.is_some (named_aggregate t ty)
 
 let variants t key =
@@ -124,7 +124,7 @@ and ty_measure t ty =
       ty_measure t tag_ty
   | TChar -> (4, 4)
   | TCStr | TFunc _ -> (8, 8)
-  | TSlice _ | TStr -> (16, 8)
+  | TStr -> (16, 8)
   | TUnit | TNever | TError | TType -> (0, 1)
   | TArray (e, n) -> (n * stride t e, ty_align t e)
   | TAlias _ -> Diagnostic.ice "resolve_ty left an alias"

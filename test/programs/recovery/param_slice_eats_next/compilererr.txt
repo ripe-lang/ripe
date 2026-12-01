@@ -1,4 +1,0 @@
-error: expected `,` between parameters
-  at main.rp:1:15
-    f :: fn(a: []b: i32) -> i32 { return 0 };
-                  ^ found :

@@ -79,7 +79,6 @@ type ty =
   | TAdt of Keyname.t * ty list
   | TFunc of func_ty
   | TArray of ty * int
-  | TSlice of ty
   | TAlias of Keyname.t * ty
   | TError
   | TUnit
@@ -121,7 +120,6 @@ let rec show_ty t =
       ^ list (List.map show_ty args)
       ^ tok RBRACKET
   | TArray (t, n) -> tok LBRACKET ^ string_of_int n ^ tok RBRACKET ^ show_ty t
-  | TSlice t -> tok LBRACKET ^ tok RBRACKET ^ show_ty t
   | TFunc f ->
       let rest =
         match f.sig_arity with Fixed -> [] | Variadic -> [ tok DOTDOT ]
@@ -143,7 +141,7 @@ let rec resolve_ty = function TAlias (_, base) -> resolve_ty base | t -> t
 
 let rec has_error = function
   | TError -> true
-  | TAlias (_, t) | TSlice t | TArray (t, _) -> has_error t
+  | TAlias (_, t) | TArray (t, _) -> has_error t
   | TAdt (_, args) -> List.exists has_error args
   | TFunc { sig_params; sig_ret; _ } ->
       List.exists has_error sig_params || has_error sig_ret
@@ -153,7 +151,6 @@ let rec has_error = function
 let rec same_shape a b =
   match (a, b) with
   | TAlias (_, a), b | a, TAlias (_, b) -> same_shape a b
-  | TSlice a, TSlice b -> same_shape a b
   | TArray (a, n), TArray (b, m) -> n = m && same_shape a b
   | TAdt (x, xs), TAdt (y, ys) -> x = y && List.equal same_shape xs ys
   | TFunc f, TFunc g ->

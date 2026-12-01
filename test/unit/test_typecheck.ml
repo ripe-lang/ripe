@@ -1047,16 +1047,6 @@ f :: fn() {
 |};
   [%expect {| ok |}]
 
-let%expect_test "typecheck: slice bound over len needs no cast (branch 1)" =
-  run_src
-    {|
-f :: fn() {
-  a : [4]i32 = [1, 2, 3, 4];
-  s : []i32 = a[0..a.len]
-};
-|};
-  [%expect {| ok |}]
-
 let%expect_test "typecheck: two typed endpoints still must match (branch 2)" =
   run_src
     {|
@@ -1074,113 +1064,6 @@ let%expect_test "typecheck: break inside for" =
 
 let%expect_test "typecheck: continue inside for" =
   run_src "f :: fn() { for i := 0..5 { continue } };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: a bare array is not a slice param" =
-  run_src
-    {|
-sum :: fn(xs: []i32) -> i32 { return 0 };
-f :: fn() -> i32 {
-  a : [3]i32 = [1, 2, 3];
-  return sum(a)
-};
-|};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: slice element wrong type rejected" =
-  run_src
-    {|
-sum :: fn(xs: []i32) {};
-f :: fn() {
-  a : [2]f32 = [1.0, 2.0];
-  sum(a)
-};
-|};
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:5:7
-          sum(a)
-              ^ expected []i32, found [2]f32
-    |}]
-
-let%expect_test "typecheck: sub-slice ok" =
-  run_src
-    "f :: fn() -> i32 { a : [4]i32 = [1,2,3,4]; s : []i32 = a[1..3]; return \
-     s[0] };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: slice of a slice ok" =
-  run_src
-    {|
-f :: fn() -> i32 {
-  a : [5]i32 = [1, 2, 3, 4, 5];
-  s : []i32 = a[1..5];
-  t : []i32 = s[1..3];
-  return t[0]
-};
-|};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: returning a sub-slice of a slice param ok" =
-  run_src "f :: fn(xs: []i32) -> []i32 { return xs[0..2] };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: returning a slice param ok" =
-  run_src "f :: fn(xs: []i32) -> []i32 { return xs };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: returning a slice from a slice call ok" =
-  run_src
-    "g :: fn(xs: []i32) -> []i32 { return xs }; f :: fn(xs: []i32) -> []i32 { \
-     return g(xs) };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: inclusive range slice ok (branch 2)" =
-  run_src
-    "f :: fn() -> i32 { a : [3]i32 = [1,2,3]; s : []i32 = a[0..=2]; return \
-     s[2] };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: slice bounds must be integers (branch 2)" =
-  run_src "f :: fn() { a : [3]i32 = [1,2,3]; s : []i32 = a[true..2] };";
-  [%expect
-    {|
-    error: invalid range bound
-      at <test>:1:49
-        f :: fn() { a : [3]i32 = [1,2,3]; s : []i32 = a[true..2] };
-                                                        ^~~~ expected integer, found bool
-    |}]
-
-let%expect_test "typecheck: slice .len is usize" =
-  run_src
-    "f :: fn() -> usize { a : [3]i32 = [1,2,3]; s : []i32 = a[0..3]; return \
-     s.len };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: slice does not coerce back to array" =
-  run_src "f :: fn() { a : [3]i32 = [1,2,3]; b : [3]i32 = a[0..3] };";
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:1:48
-        f :: fn() { a : [3]i32 = [1,2,3]; b : [3]i32 = a[0..3] };
-                                                       ^~~~~~~ expected [3]i32, found []i32
-    |}]
-
-let%expect_test "typecheck: for over slice binds element" =
-  run_src
-    {|
-f :: fn() {
-  a : [3]i32 = [1, 2, 3];
-  s : []i32 = a[0..3];
-  for x := s { y : i32 = x }
-};
-|};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: slice index element assignable" =
-  run_src "f :: fn() { a : [3]i32 = [1,2,3]; s : []i32 = a[0..3]; s[0] = 9 };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: compound assign to array element" =
@@ -1234,7 +1117,7 @@ let%expect_test "typecheck: range as value is an error" =
     error: misplaced range
       at <test>:1:27
         f :: fn() -> i32 { return 0..5 };
-                                  ^~~~ only in a `for` or slice
+                                  ^~~~ only in a `for`
     |}]
 
 let%expect_test "typecheck: range in condition is an error" =
@@ -1244,20 +1127,12 @@ let%expect_test "typecheck: range in condition is an error" =
     error: misplaced range
       at <test>:1:16
         f :: fn() { if 0..5 { } };
-                       ^~~~ only in a `for` or slice
+                       ^~~~ only in a `for`
     |}]
 
 let%expect_test "typecheck: for over array literal" =
   run_src
     "f :: fn() -> i32 { s : i32 = 0; for x := [1,2,3] { s += x }; return s };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: array literal as slice argument" =
-  run_src
-    {|
-sum :: fn(xs: []i32) -> i32 { return 0 };
-f :: fn() -> i32 { return sum([1, 2, 3]) };
-|};
   [%expect {| ok |}]
 
 let%expect_test "typecheck: scalar zero init" =
@@ -1971,15 +1846,6 @@ f :: fn() -> i32 { op : BinOp = add; return op(2, 3) };
 |};
   [%expect {| ok |}]
 
-let%expect_test "typecheck: alias of an array coerces to a slice" =
-  run_src
-    {|
-Row :: [3]i32;
-take :: fn(s: []i32) -> i32 { return s[0] };
-f :: fn() -> i32 { r : Row = [1, 2, 3]; return take(r) };
-|};
-  [%expect {| ok |}]
-
 let%expect_test "typecheck: aggregate cast sees through an alias element" =
   run_src
     {|
@@ -1994,15 +1860,14 @@ f :: fn() -> i32 { a : [3]Meters = [1, 2, 3]; b : [3]i32 = a as [3]i32; return b
                                                                      ^~ found as
     |}]
 
-let%expect_test "typecheck: alias is transparent under a slice" =
+let%expect_test "typecheck: alias is transparent under an array" =
   run_src
     {|
 Meters :: i32;
-take_slice :: fn(s: []i32) -> i32 { return s[0] };
+take :: fn(a: [3]i32) -> i32 { return a[0] };
 f :: fn() -> i32 {
   a : [3]Meters = [1, 2, 3];
-  s : []Meters = a;
-  return take_slice(s)
+  return take(a)
 };
 |};
   [%expect {| ok |}]
@@ -2735,10 +2600,6 @@ let%expect_test "typecheck: write to a whole aggregate parameter" =
         f :: fn(a: [3]i32) { a = [4, 5, 6] };
                              ^
     |}]
-
-let%expect_test "typecheck: write through a slice parameter" =
-  run_src "f :: fn(s: []i32) { s[0] = 9 };";
-  [%expect {| ok |}]
 
 let%expect_test "typecheck: write to a copy of an array parameter" =
   run_src "f :: fn(a: [3]i32) { local : [3]i32 = a; local[0] = 9 };";
@@ -3825,8 +3686,6 @@ f :: fn(small: i8, index: u8) -> i64 {
   negative : i64 = -small;
   values : [2]i32 = [small, small];
   _element := values[index];
-  _from := values[index..];
-  _to := values[..index];
   pattern := match 1i64 { 1 => small, _ => 0i64 };
   return left + right + nested + negative + pattern +
       tail(small) + apply(take, small)

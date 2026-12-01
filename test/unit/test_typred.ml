@@ -60,26 +60,22 @@ let%expect_test "typred: never fits anywhere" =
 let%expect_test "typred: an error type swallows any mismatch" =
   show_compatible ~want:TError ~got:(TInt I32);
   show_compatible ~want:(TInt I32) ~got:TError;
-  show_compatible ~want:(TSlice TError) ~got:(TSlice TStr);
+  show_compatible ~want:(TArray (TError, 2)) ~got:(TArray (TStr, 2));
   [%expect
     {|
     <unknown type> accepts i32 = true
     i32 accepts <unknown type> = true
-    []<unknown type> accepts []str = true
+    [2]<unknown type> accepts [2]str = true
     |}]
 
-let%expect_test "typred: a slice takes an array of the same element" =
-  show_compatible ~want:(TSlice (TInt I32)) ~got:(TArray (TInt I32, 4));
-  show_compatible ~want:(TSlice (TInt I32)) ~got:(TArray (TInt I8, 4));
-  show_compatible ~want:(TSlice (TInt I32)) ~got:(TSlice (TInt I32));
-  show_compatible ~want:(TArray (TInt I32, 4)) ~got:(TSlice (TInt I32));
+let%expect_test "typred: an array needs the same element and length" =
+  show_compatible ~want:(TArray (TInt I32, 4)) ~got:(TArray (TInt I32, 4));
+  show_compatible ~want:(TArray (TInt I32, 4)) ~got:(TArray (TInt I8, 4));
   show_compatible ~want:(TArray (TInt I32, 4)) ~got:(TArray (TInt I32, 5));
   [%expect
     {|
-    []i32 accepts [4]i32 = true
-    []i32 accepts [4]i8 = false
-    []i32 accepts []i32 = true
-    [4]i32 accepts []i32 = false
+    [4]i32 accepts [4]i32 = true
+    [4]i32 accepts [4]i8 = false
     [4]i32 accepts [5]i32 = false
     |}]
 
@@ -228,17 +224,17 @@ let%expect_test "typred: an address crosses to a number but never to a float" =
 let%expect_test "typred: an aggregate only casts to itself" =
   show_cast ~src:point ~tgt:point;
   show_cast ~src:point ~tgt:other;
-  show_cast ~src:TStr ~tgt:(TSlice (TInt U8));
-  show_cast ~src:(TArray (TInt I32, 2)) ~tgt:(TSlice (TInt I32));
-  show_cast ~src:(TSlice TError) ~tgt:(TInt I32);
+  show_cast ~src:TStr ~tgt:(TArray (TInt U8, 2));
+  show_cast ~src:(TArray (TInt I32, 2)) ~tgt:(TArray (TInt I32, 3));
+  show_cast ~src:(TArray (TError, 2)) ~tgt:(TInt I32);
   show_cast ~src:(TInt I32) ~tgt:(TArray (TError, 2));
   [%expect
     {|
     Point casts to Point = true
     Point casts to Other = false
-    str casts to []u8 = false
-    [2]i32 casts to []i32 = false
-    []<unknown type> casts to i32 = true
+    str casts to [2]u8 = false
+    [2]i32 casts to [3]i32 = false
+    [2]<unknown type> casts to i32 = true
     i32 casts to [2]<unknown type> = true
     |}]
 
@@ -390,7 +386,7 @@ let%expect_test "typred: only integers and errors count as integer" =
   show (TInt I8);
   show (TInt Usize);
   show TError;
-  show (TSlice TError);
+  show (TArray (TError, 2));
   show (TFloat F32);
   show TBool;
   show TChar;
@@ -400,7 +396,7 @@ let%expect_test "typred: only integers and errors count as integer" =
     integer i8 = true
     integer usize = true
     integer <unknown type> = true
-    integer []<unknown type> = true
+    integer [2]<unknown type> = true
     integer f32 = false
     integer bool = false
     integer char = false
@@ -438,22 +434,13 @@ let%expect_test "typred: a place is whatever can be written through" =
   place "a binding" v;
   place "a field" (field v 0 (TInt I32));
   place "an element" (index (binding "a" (TArray (TInt I32, 2))) (TInt I32));
+  place "a nested field" (field (field v 0 point) 1 (TInt I32));
   place "a literal" (Tast.mk Span.dummy (TInt I32) (Tast.TIntLit 1L));
   [%expect
     {|
     a binding lvalue true root v (Point)
     a field lvalue true root v (Point)
     an element lvalue true root a ([2]i32)
-    a literal lvalue false root none (none)
-    |}]
-
-let%expect_test "typred: a walk through a slice leaves the binding behind" =
-  let v = binding "v" point in
-  let s = binding "s" (TSlice (TInt I32)) in
-  place "a nested field" (field (field v 0 point) 1 (TInt I32));
-  place "an element of a slice" (index s (TInt I32));
-  [%expect
-    {|
     a nested field lvalue true root v (Point)
-    an element of a slice lvalue true root none (none)
+    a literal lvalue false root none (none)
     |}]

@@ -209,7 +209,7 @@ and binding_name st =
       spanned (Interner.intern "_") span
   | _ -> expect_ident_span st
 
-(* i32, []i32, (i32) -> i32, _ *)
+(* i32, [3]i32, (i32) -> i32, _ *)
 and parse_typ st =
   if not (is_type_start (cur_token st)) then
     Diagnostic.error (cur_span st) "expected type" |> found st |> fail;
@@ -471,7 +471,7 @@ and parse_paren st lo abi =
   | NoAbi, [ e ], _ -> e
   | _ -> Diagnostic.error (cur_span st) "expected `->`" |> found st |> fail
 
-(* 1, x, "str", [1, 2, 3], [3]i32, []i32, _, .Green, .{ 1, 2 } *)
+(* 1, x, "str", [1, 2, 3], [3]i32, _, .Green, .{ 1, 2 } *)
 and parse_primary st ctx =
   let lo = cur_pos st in
   match cur_token st with
@@ -514,7 +514,6 @@ and parse_primary st ctx =
       let elems = parse_comma_list st RBRACKET in
       expect st RBRACKET;
       match (elems, is_type_start (cur_token st)) with
-      | [], true -> mk lo st (SliceType (parse_typ st))
       | [ n ], true -> mk lo st (ArrayType (n, parse_typ st))
       | _ -> mk lo st (ArrayLit elems))
   | FUNC ->
@@ -574,30 +573,20 @@ and parse_primary st ctx =
   | _ ->
       Diagnostic.error (cur_span st) "expected expression" |> found st |> fail
 
-(* i, 1..3, 1.., ..3, .. *)
+(* i, 1..3, 1..=3 *)
 and parse_index_arg st =
   let lo = cur_pos st in
   (* The endpoints parse above `..` so a missing one leaves the loop alone *)
   let endpoint () = parse_infix st NormalExpression 3 in
+  let first = endpoint () in
   match cur_token st with
   | DOTDOT ->
       advance st;
-      if at st RBRACKET then mk lo st RangeFull
-      else mk lo st (RangeTo (endpoint ()))
+      mk lo st (Range (first, endpoint ()))
   | DOTDOTEQ ->
       advance st;
-      mk lo st (RangeToInclusive (endpoint ()))
-  | _ -> (
-      let first = endpoint () in
-      match cur_token st with
-      | DOTDOT ->
-          advance st;
-          if at st RBRACKET then mk lo st (RangeFrom first)
-          else mk lo st (Range (first, endpoint ()))
-      | DOTDOTEQ ->
-          advance st;
-          mk lo st (RangeInclusive (first, endpoint ()))
-      | _ -> first)
+      mk lo st (RangeInclusive (first, endpoint ()))
+  | _ -> first
 
 (* a, b, c *)
 and parse_comma_list st stop = comma_sep st stop (fun st -> parse_expr st)

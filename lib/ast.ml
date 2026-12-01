@@ -87,9 +87,6 @@ type expr_desc =
   | UnOp of unop * expr
   | Range of expr * expr
   | RangeInclusive of expr * expr
-  | RangeFrom of expr
-  | RangeTo of expr
-  | RangeToInclusive of expr
   | RangeFull
   | Path of path
   | FieldAccess of expr * name spanned
@@ -114,7 +111,6 @@ type expr_desc =
   | EnumType of variant list
   | FuncType of abi * expr list * expr
   | ArrayType of expr * expr
-  | SliceType of expr
   | Hole
   | Extern of string spanned
 

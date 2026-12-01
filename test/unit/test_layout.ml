@@ -52,15 +52,10 @@ let%expect_test "layout: scalars measure as wide as they align" =
     never size 0 align 1
     |}]
 
-let%expect_test "layout: a str and a slice are a pointer and a length" =
+let%expect_test "layout: a str is a pointer and a length" =
   let structs = Layout.create () in
-  List.iter (measure structs) [ TStr; TSlice (TInt I8); TSlice (TFloat F64) ];
-  [%expect
-    {|
-    str size 16 align 8
-    []i8 size 16 align 8
-    []f64 size 16 align 8
-    |}]
+  measure structs TStr;
+  [%expect {| str size 16 align 8 |}]
 
 let%expect_test "layout: a field pads out to its own alignment" =
   let structs = Layout.create () in
@@ -236,7 +231,6 @@ let%expect_test "layout: an aggregate is addressed by pointer" =
     [
       TInt I64;
       TStr;
-      TSlice (TInt I8);
       TArray (TInt I8, 2);
       point;
       TUnit;
@@ -253,7 +247,6 @@ let%expect_test "layout: an aggregate is addressed by pointer" =
     {|
     aggregate i64 = false
     aggregate str = true
-    aggregate []i8 = true
     aggregate [2]i8 = true
     aggregate Point = true
     aggregate () = false

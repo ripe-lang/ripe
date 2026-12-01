@@ -8,8 +8,6 @@ let rec compatible ~want ~got =
   match (resolve_ty want, resolve_ty got) with
   | a, b when has_error a || has_error b -> true
   | _, TNever -> true
-  | TSlice a, TArray (b, _) -> compatible ~want:a ~got:b
-  | TSlice a, TSlice b -> compatible ~want:a ~got:b
   | TFunc f, TFunc g ->
       (f.sig_abi = g.sig_abi || f.sig_abi = AbiError || g.sig_abi = AbiError)
       && f.sig_arity = g.sig_arity
@@ -30,13 +28,8 @@ let is_lvalue te =
 let rec root_lvalue te =
   match te.Tast.tdesc with
   | Tast.TIdent _ -> Some te
-  | Tast.TFieldAccess (base, _) -> root_through base
-  | Tast.TIndex (base, _) -> root_through base
+  | Tast.TFieldAccess (base, _) | Tast.TIndex (base, _) -> root_lvalue base
   | _ -> None
-
-(* A walk through a slice lands on memory this binding doesn't own *)
-and root_through base =
-  match resolve_ty base.Tast.ty with TSlice _ -> None | _ -> root_lvalue base
 
 let root_binding te =
   match root_lvalue te with
@@ -63,8 +56,7 @@ let rec is_comparable t =
     match t with
     | TInt _ | TFloat _ | TBool | TChar | TCStr | TAdt _ -> true
     | TAlias (_, base) -> is_comparable base
-    | TError | TStr | TNever | TFunc _ | TArray _ | TSlice _ | TUnit | TType ->
-        false
+    | TError | TStr | TNever | TFunc _ | TArray _ | TUnit | TType -> false
 
 let binop_accepts = function
   | Add | Sub | Mul | Div -> is_numeric
@@ -121,8 +113,7 @@ let cast_class t =
   match resolve_ty t with
   | TInt _ | TFloat _ | TBool | TChar -> Numeric
   | TCStr | TFunc _ -> Ptr
-  | TStr | TNever | TAdt _ | TArray _ | TSlice _ | TError | TUnit | TType ->
-      Aggregate
+  | TStr | TNever | TAdt _ | TArray _ | TError | TUnit | TType -> Aggregate
   | TAlias _ -> Diagnostic.ice "resolve_ty left an alias"
 
 let holds_address t = match resolve_ty t with TInt _ -> is_wide t | _ -> false
