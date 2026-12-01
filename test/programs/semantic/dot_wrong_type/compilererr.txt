@@ -22,27 +22,19 @@ error: type mismatch
   at main.rp:10:13
       f : i32 = [];
                 ^~ expected i32, found [0]_
-error: type mismatch
-  at main.rp:11:16
-      g : *Point = Point.{ 1 };
-                   ^~~~~~~~~~~ expected *Point, found Point
 error: expected a struct
-  at main.rp:12:16
-      h : *Point = .{ 1 };
-                   ^~~~~~ found *Point
-error: expected a struct
-  at main.rp:14:15
+  at main.rp:12:15
       j : Shape = .{ 3 };
                   ^~~~~~ found Shape
 error: type mismatch
-  at main.rp:15:15
+  at main.rp:13:15
       k : Point = Shape.Dot;
                   ^~~~~~~~~ expected Point, found Shape
 error: no variant
-  at main.rp:16:16
+  at main.rp:14:16
       l : Point = .Dot;
                    ^~~ on struct Point
 error: no variant
-  at main.rp:17:14
+  at main.rp:15:14
       m : i32 = .Circle(3);
                  ^~~~~~ on i32

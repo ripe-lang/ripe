@@ -133,7 +133,7 @@ let make_env ctx =
 let rec has_hole t =
   match t.edesc with
   | Hole -> true
-  | PointerType t | SliceType t -> has_hole t
+  | SliceType t -> has_hole t
   | ArrayType (n, t) -> has_hole n || has_hole t
   | FuncType (_, ps, ret) -> List.exists has_hole ps || has_hole ret
   | _ -> false
@@ -312,8 +312,6 @@ let common_ty current candidate =
   match (current, candidate) with
   | TNever, candidate -> candidate
   | current, TNever -> current
-  | TNull, candidate -> candidate
-  | current, TNull -> current
   | current, candidate ->
       Option.value (common_numeric_ty current candidate) ~default:current
 
@@ -376,21 +374,13 @@ let verify_bare_break span lc =
         |> Diagnostic.secondary first
              (Printf.sprintf "breaks with %s" (show_ty t)))
 
-(* An array already holds the data needed by a slice and a null or string
-   literal just takes the pointer type it lands in *)
+(* An array already holds the data needed by a slice *)
 let adopt want te =
-  match (resolve_ty want, resolve_ty te.ty, te.tdesc) with
-  | TSlice _, TArray (_, n), _ ->
+  match (resolve_ty want, resolve_ty te.ty) with
+  | TSlice _, TArray (_, n) ->
       let zero = mk te.tspan (TInt Usize) (TIntLit 0L) in
       let len = mk te.tspan (TInt Usize) (TIntLit (Int64.of_int n)) in
       mk te.tspan want (TSliceExpr (te, zero, len))
-  | (TPointer _ | TPtr), TNull, TNullLit | TCStr, TPointer (TInt I8), TCStrLit _
-    ->
-      { te with ty = want }
-  | (TPointer _ | TPtr), TNull, _
-  | TCStr, TPointer (TInt I8), _
-  | TPointer (TInt I8), TCStr, _ ->
-      mk te.tspan want (TCast te)
   | _ -> te
 
 (* The count keeps its own type since it is only a number of positions *)
@@ -525,7 +515,6 @@ let rec ty_of_ast env t =
       match type_item env.ctx (key_at env.ctx t.espan) with
       | Some item -> named_ty env t.espan (Interner.text name) item
       | None -> value_as_type env t)
-  | PointerType t -> lift_ty (fun ty -> TPointer ty) (ty_of_ast env t)
   | ArrayType (({ edesc = Hole; _ } as size), _) -> ty_of_ast env size
   | ArrayType (n, t) -> (
       match ty_of_ast env t with
@@ -567,8 +556,6 @@ and fill_ty env t actual =
   match (t.edesc, resolve_ty actual) with
   | Hole, _ -> actual
   | _, TError -> TError
-  | PointerType t, TPointer a ->
-      lift_ty (fun ty -> TPointer ty) (fill_ty env t a)
   | SliceType t, TSlice a -> lift_ty (fun ty -> TSlice ty) (fill_ty env t a)
   | ArrayType (n, t), TArray (a, len) -> (
       let len =
@@ -718,7 +705,6 @@ and named_ty env span shown = function
   | Item (FuncItem _ | ExternItem _ | GlobalItem _) ->
       Diagnostic.ice ~span "named type has no type"
 
-(* A pointer doesn't save a recursive alias like it saves a struct field *)
 and alias_body ctx b t aliased =
   match !aliased with
   | Completed ty -> Some ty
@@ -830,27 +816,21 @@ and zero_init_ty env span ty =
   else ty
 
 and synth_struct_field env span te ty fname fspan =
-  let rec peel depth = function
+  let rec peel = function
     | TAdt (sname, _) -> (
         match adt_info env.ctx (Keyname.key sname) with
         | Some { kind = Enum; _ } -> None
-        | Some { kind = Struct; _ } | None -> Some (sname, depth))
-    | TAlias (_, base) -> peel depth base
-    | TPointer t -> peel (depth + 1) t
+        | Some { kind = Struct; _ } | None -> Some sname)
+    | TAlias (_, base) -> peel base
     | _ -> None
   in
-  match peel 0 ty with
+  match peel ty with
   | None when resolve_ty ty = TError -> error_expr span
   | None ->
       let shown = show_ty ty in
       fail span
         (Diagnostic.error span "no fields" |> Diagnostic.label "on %s" shown)
-  | Some (_, depth) when depth > 1 ->
-      fail span
-        (Diagnostic.error span "too many pointer levels"
-        |> Diagnostic.label "on %s" (show_ty ty)
-        |> Diagnostic.help "dereference with `.*` first")
-  | Some (sname, _) -> (
+  | Some sname -> (
       match find_struct env span sname with
       | None -> error_expr span
       | Some info -> (
@@ -865,17 +845,10 @@ and synth_field env span te fname fspan =
   let ty = te.ty in
   match (resolve_ty ty, Interner.text fname) with
   | (TStr | TArray _ | TSlice _), "len" -> mk span (TInt Usize) (TLen te)
-  | TStr, "ptr" -> mk span (TPointer (TInt U8)) (TDataPtr te)
-  | (TArray (elem, _) | TSlice elem), "ptr" ->
-      mk span (TPointer elem) (TDataPtr te)
   | (TStr | TArray _ | TSlice _), _ ->
       fail span
         (Diagnostic.error fspan "no field"
         |> Diagnostic.label "on %s" (show_ty ty))
-  | TPtr, _ ->
-      fail span
-        (Diagnostic.error span "ptr has no fields"
-        |> Diagnostic.help "cast to a typed pointer")
   | _, _ -> synth_struct_field env span te ty fname fspan
 
 (* This pass does the bidirectional type checking *)
@@ -891,8 +864,7 @@ and synth env e =
       let kind = match suf with Some s -> float_suffix_kind s | None -> F64 in
       mk e.espan (TFloat kind) (TFloatLit f)
   | Bool b -> mk e.espan TBool (TBoolLit b)
-  | Null -> mk e.espan TNull TNullLit
-  | String s -> mk e.espan (TPointer (TInt I8)) (TCStrLit s)
+  | String s -> mk e.espan TCStr (TCStrLit s)
   | Char c -> mk e.espan TChar (TCharLit c)
   | Ident _ -> (
       let s = sym env e.espan in
@@ -945,7 +917,7 @@ and synth env e =
   | Binding _ -> Diagnostic.ice ~span:e.espan "binding outside a block"
   | Lambda l -> check_lambda env e l None
   | StructType _ | EnumType _ -> mk e.espan TType TTypeExpr
-  | PointerType _ | FuncType _ | ArrayType _ | SliceType _ ->
+  | FuncType _ | ArrayType _ | SliceType _ ->
       if has_error (ty_of_ast env e) then error_expr e.espan
       else mk e.espan TType TTypeExpr
   | Return init -> synth_return env e.espan init
@@ -1763,14 +1735,7 @@ and coerce_expr ?cause e want te =
   if compatible ~want ~got then adopt want te
   else if widens_to ~src:got ~tgt:want then mk e.espan want (TCast te)
   else begin
-    let mismatch =
-      match (resolve_ty want, resolve_ty got) with
-      | TPtr, (TPointer _ | TCStr) | (TPointer _ | TCStr), TPtr ->
-          Diagnostic.error (adt_keyword_span e) "type mismatch"
-          |> Diagnostic.label "%s needs a cast to %s" (show_ty got)
-               (show_ty want)
-      | _ -> type_mismatch ?cause (adt_keyword_span e) want got
-    in
+    let mismatch = type_mismatch ?cause (adt_keyword_span e) want got in
     let mismatch =
       match (e.edesc, resolve_ty want) with
       | Assign ({ value = None; _ }, _, _), TBool ->
@@ -1931,25 +1896,6 @@ and synth_unop env span op e =
   | Not ->
       let te = check env e TBool in
       mk span TBool (TUnOp (op, te))
-  | Deref -> (
-      let te = synth env e in
-      match resolve_ty te.ty with
-      | TPointer inner -> mk span inner (TUnOp (op, te))
-      | t when has_error t -> error_expr span
-      | TPtr ->
-          fail span
-            (Diagnostic.error e.espan "cannot dereference ptr"
-            |> Diagnostic.help "cast to a typed pointer")
-      | t ->
-          fail span
-            (Diagnostic.error e.espan "cannot dereference"
-            |> Diagnostic.label "on %s" (show_ty t)))
-  | AddressOf ->
-      let te = synth env e in
-      let te = if te.ty = TType then type_as_value e else te in
-      if te.ty <> TError && not (is_lvalue te) then
-        Diagnostic.emit (Diagnostic.error e.espan "cannot take address");
-      mk span (lift_ty (fun ty -> TPointer ty) te.ty) (TUnOp (op, te))
 
 and synth_value_path env p =
   let root_span = (Nonempty.hd p.owner).span in
@@ -2052,10 +1998,6 @@ and synth_index env span base idx =
               );
           mk span elem (TIndex (tbase, tidx)))
   | TError -> error_expr span
-  | TPtr ->
-      fail span
-        (Diagnostic.error span "cannot index ptr"
-        |> Diagnostic.help "cast to a typed pointer")
   | t ->
       fail span
         (Diagnostic.error span "cannot index"
@@ -2326,7 +2268,7 @@ let cyclic_types defs iter_edges =
   Symbol.Table.iter (fun key _ -> visit key) defs;
   cyclic
 
-(* A pointer or slice field is just an address so it can't grow the struct *)
+(* A slice field is just an address so it can't grow the struct *)
 let verify_type_cycles ctx =
   let rec stored_type ty =
     match resolve_ty ty with

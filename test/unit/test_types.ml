@@ -11,8 +11,6 @@ let%expect_test "types: a type prints the way it is written" =
   let show t = print_endline (show_ty t) in
   show (TInt U8);
   show (TFloat F32);
-  show (TPointer (TPointer TBool));
-  show TPtr;
   show (TArray (TSlice TChar, 3));
   show point;
   show word;
@@ -20,15 +18,12 @@ let%expect_test "types: a type prints the way it is written" =
   show (func_ty [] TUnit C Fixed);
   show TError;
   show TNever;
-  show TNull;
   show (func_ty [ TCStr ] (TInt I32) C Variadic);
   show (func_ty [] TUnit C Variadic);
   [%expect
     {|
     u8
     f32
-    **bool
-    ptr
     [3][]char
     Point
     Word
@@ -36,7 +31,6 @@ let%expect_test "types: a type prints the way it is written" =
     extern "C" () -> ()
     <unknown type>
     never
-    null
     extern "C" (cstr, ..) -> i32
     extern "C" (..) -> ()
     |}]
@@ -53,11 +47,9 @@ let%expect_test "types: resolving walks down a chain of aliases" =
 let%expect_test "types: an alias equals the type behind it" =
   let show a b = print_binary_pred "equals" a b (ty_equal a b) in
   show word (TInt I64);
-  show (TPointer word) (TPointer (TInt I64));
   show word (TInt I32);
   show TError (TInt I32);
   show (TInt I32) TError;
-  show (TPointer TError) (TInt I32);
   show (TArray (TError, 2)) (TInt I32);
   show point (TAdt (keyname 1 "Point", []));
   show (TArray (word, 2)) (TArray (TInt I64, 2));
@@ -72,11 +64,9 @@ let%expect_test "types: an alias equals the type behind it" =
   [%expect
     {|
     Word equals i64 = true
-    *Word equals *i64 = true
     Word equals i32 = false
     <unknown type> equals i32 = true
     i32 equals <unknown type> = true
-    *<unknown type> equals i32 = true
     [2]<unknown type> equals i32 = true
     Point equals Point = true
     [2]Word equals [2]i64 = true
@@ -89,25 +79,23 @@ let%expect_test "types: an alias equals the type behind it" =
 let%expect_test "types: an error anywhere inside makes the type an error" =
   let show ty = print_unary_pred "has_error" ty (has_error ty) in
   show TError;
-  show (TPointer TError);
   show (TArray (TError, 2));
   show (TSlice TError);
   show (TAlias (keyname 5 "Bad", TError));
   show (func_ty [ TInt I32 ] TError Ripe Fixed);
   show (func_ty [ TError ] TUnit Ripe Fixed);
   show (TAdt (keyname 1 "Point", [ TError ]));
-  show (TPointer (TInt I32));
+  show (TArray (TInt I32, 2));
   [%expect
     {|
     has_error <unknown type> = true
-    has_error *<unknown type> = true
     has_error [2]<unknown type> = true
     has_error []<unknown type> = true
     has_error Bad = true
     has_error (i32) -> <unknown type> = true
     has_error (<unknown type>) -> () = true
     has_error Point[<unknown type>] = true
-    has_error *i32 = false
+    has_error [2]i32 = false
     |}]
 
 let%expect_test "types: only some kinds are unsigned or float" =
@@ -137,9 +125,6 @@ let%expect_test "types: a wide value takes the full eight bytes" =
       TInt I64;
       TInt Usize;
       TInt U32;
-      TPointer TBool;
-      TPtr;
-      TNull;
       TCStr;
       func_ty [] TUnit Ripe Fixed;
       TFloat F64;
@@ -153,9 +138,6 @@ let%expect_test "types: a wide value takes the full eight bytes" =
     wide i64 = true
     wide usize = true
     wide u32 = false
-    wide *bool = true
-    wide ptr = true
-    wide null = true
     wide cstr = true
     wide () -> () = true
     wide f64 = false
@@ -277,7 +259,6 @@ let%expect_test "types: the builtin table covers every spelled out type" =
     cstr cstr
     str str
     never never
-    ptr ptr
     type type
     |}]
 

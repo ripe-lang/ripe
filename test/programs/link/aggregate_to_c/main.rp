@@ -11,7 +11,6 @@ c_widen : (Wide) -> Wide : extern "C";
 c_grow : (Big, i64) -> Big : extern "C";
 c_scale : (Pair, f64) -> Pair : extern "C";
 c_blend : (Mixed) -> Mixed : extern "C";
-c_bump : (*Wide) -> () : extern "C";
 
 main :: fn -> i32 {
   p : Point = c_shift(Point.{x = 10, y = 20}, 5);
@@ -28,9 +27,5 @@ main :: fn -> i32 {
 
   m : Mixed = c_blend(Mixed.{n = 7, f = 0.25});
   printf("mixed %ld %ld\n", cast(i64, m.n), cast(i64, m.f * 100.0));
-
-  own : Wide = Wide.{a = 41, b = 51};
-  c_bump(&own);
-  printf("bump %ld %ld\n", own.a, own.b);
   return 0
 };

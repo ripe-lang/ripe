@@ -32,8 +32,3 @@ total :: extern "C" fn(h: Held) -> i32 {
   };
   return sum
 };
-
-bump :: extern "C" fn(w: *Wide) {
-  w.a = w.a + 1;
-  w.b = w.b + 1
-};

@@ -76,9 +76,6 @@ type ty =
   | TCStr
   | TStr
   | TNever
-  | TNull
-  | TPointer of ty
-  | TPtr
   | TAdt of Keyname.t * ty list
   | TFunc of func_ty
   | TArray of ty * int
@@ -109,7 +106,6 @@ let builtins =
       ("cstr", TCStr);
       ("str", TStr);
       ("never", TNever);
-      ("ptr", TPtr);
       ("type", TType);
     ]
 
@@ -117,10 +113,8 @@ let rec show_ty t =
   let tok = Tokens.show_token in
   let list ts = String.concat (tok COMMA ^ " ") ts in
   match t with
-  | TInt _ | TFloat _ | TBool | TChar | TCStr | TStr | TNever | TPtr | TType ->
+  | TInt _ | TFloat _ | TBool | TChar | TCStr | TStr | TNever | TType ->
       fst (List.find (fun (_, b) -> b = t) builtins)
-  | TNull -> tok NULL
-  | TPointer t -> tok STAR ^ show_ty t
   | TAdt (name, []) | TAlias (name, _) -> Keyname.show name
   | TAdt (name, args) ->
       Keyname.show name ^ tok LBRACKET
@@ -149,7 +143,7 @@ let rec resolve_ty = function TAlias (_, base) -> resolve_ty base | t -> t
 
 let rec has_error = function
   | TError -> true
-  | TAlias (_, t) | TPointer t | TSlice t | TArray (t, _) -> has_error t
+  | TAlias (_, t) | TSlice t | TArray (t, _) -> has_error t
   | TAdt (_, args) -> List.exists has_error args
   | TFunc { sig_params; sig_ret; _ } ->
       List.exists has_error sig_params || has_error sig_ret
@@ -159,7 +153,7 @@ let rec has_error = function
 let rec same_shape a b =
   match (a, b) with
   | TAlias (_, a), b | a, TAlias (_, b) -> same_shape a b
-  | TPointer a, TPointer b | TSlice a, TSlice b -> same_shape a b
+  | TSlice a, TSlice b -> same_shape a b
   | TArray (a, n), TArray (b, m) -> n = m && same_shape a b
   | TAdt (x, xs), TAdt (y, ys) -> x = y && List.equal same_shape xs ys
   | TFunc f, TFunc g ->
@@ -176,9 +170,7 @@ let is_unsigned t =
 
 let is_wide t =
   match resolve_ty t with
-  | TInt (I64 | U64 | Isize | Usize)
-  | TPointer _ | TPtr | TNull | TCStr | TFunc _ ->
-      true
+  | TInt (I64 | U64 | Isize | Usize) | TCStr | TFunc _ -> true
   | _ -> false
 
 let is_never t = resolve_ty t = TNever

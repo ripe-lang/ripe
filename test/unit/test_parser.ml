@@ -528,10 +528,6 @@ let%expect_test "parse: unary minus and not" =
   parse_expr "!flag && -x > 0";
   [%expect {| (&& (! flag) (> (- x) 0)) |}]
 
-let%expect_test "parse: address-of and deref chain" =
-  parse_expr "&p.*";
-  [%expect {| (& (* p)) |}]
-
 let%expect_test "parse: logical and cannot start an expression" =
   parse_expr "&&x";
   [%expect
@@ -561,12 +557,12 @@ let%expect_test "parse: field access" =
   [%expect {| (+ (. p x) 1) |}]
 
 let%expect_test "parse: sizeof" =
-  parse_expr "sizeof(*i32)";
-  [%expect {| (sizeof *i32) |}]
+  parse_expr "sizeof([2]i32)";
+  [%expect {| (sizeof [2]i32) |}]
 
 let%expect_test "parse: cast" =
-  parse_expr "cast(*[2]i32, p) + cast(i64, (x))";
-  [%expect {| (+ (cast *[2]i32 p) (cast i64 x)) |}]
+  parse_expr "cast([2]i32, p) + cast(i64, (x))";
+  [%expect {| (+ (cast [2]i32 p) (cast i64 x)) |}]
 
 let%expect_test "parse: cast to a function pointer type" =
   parse_expr {|cast(extern "C" (i32) -> i32, f)(1)|};
@@ -583,8 +579,8 @@ let%expect_test "parse: cast without a comma" =
     |}]
 
 let%expect_test "parse: the old paren cast is a call" =
-  parse_expr "(*i32)(p)";
-  [%expect {| (call *i32 p) |}]
+  parse_expr "(i32)(p)";
+  [%expect {| (call i32 p) |}]
 
 let%expect_test "parse: range" =
   parse_expr "0..n";
@@ -686,10 +682,6 @@ let%expect_test "parse: slice type" =
   run_src "f :: fn(a: []i32) {};";
   [%expect {| ok |}]
 
-let%expect_test "parse: slice of pointer type" =
-  run_src "f :: fn(a: []*i32) {};";
-  [%expect {| ok |}]
-
 let%expect_test "parse: array missing size" =
   run_src "f :: fn(a: [xyz]i32) {};";
   [%expect
@@ -715,10 +707,6 @@ let%expect_test "parse: nested array literal" =
 let%expect_test "parse: slice index is range" =
   parse_expr "a[1..3]";
   [%expect {| (index a (.. 1 3)) |}]
-
-let%expect_test "parse: ptr field access" =
-  parse_expr "s.ptr";
-  [%expect {| (. s ptr) |}]
 
 let%expect_test "parse: multiline array literal" =
   run_src "f :: fn() {\n  a : [2]i32 = [\n    1,\n    2,\n  ]\n};";
@@ -1088,58 +1076,6 @@ let%expect_test "parse: negation binds looser than index" =
   parse_expr "-arr[0]";
   [%expect {| (- (index arr 0)) |}]
 
-let%expect_test "parse: address-of binds looser than field" =
-  parse_expr "&s.x";
-  [%expect {| (& (. s x)) |}]
-
-let%expect_test "parse: deref after a field" =
-  parse_expr "p.x.*";
-  [%expect {| (* (. p x)) |}]
-
-let%expect_test "parse: deref" =
-  parse_expr "p.*";
-  [%expect {| (* p) |}]
-
-let%expect_test "parse: deref twice" =
-  parse_expr "p.*.*";
-  [%expect {| (* (* p)) |}]
-
-let%expect_test "parse: field after a deref" =
-  parse_expr "p.*.x";
-  [%expect {| (. (* p) x) |}]
-
-let%expect_test "parse: index after a deref" =
-  parse_expr "p.*[0]";
-  [%expect {| (index (* p) 0) |}]
-
-let%expect_test "parse: call after a deref" =
-  parse_expr "p.*(1)";
-  [%expect {| (call (* p) 1) |}]
-
-let%expect_test "parse: deref after a call" =
-  parse_expr "f().*";
-  [%expect {| (* (call f)) |}]
-
-let%expect_test "parse: negation binds looser than deref" =
-  parse_expr "-p.*";
-  [%expect {| (- (* p)) |}]
-
-let%expect_test "parse: deref then multiply" =
-  parse_expr "p.* * 2";
-  [%expect {| (* (* p) 2) |}]
-
-let%expect_test "parse: assign through a deref" =
-  parse_expr "p.* = 1";
-  [%expect {| (= (* p) 1) |}]
-
-let%expect_test "parse: compound assign through a deref" =
-  parse_expr "p.* += 1";
-  [%expect {| (+= (* p) 1) |}]
-
-let%expect_test "parse: a prefix star is a pointer type" =
-  parse_expr "*p";
-  [%expect {| *p |}]
-
 let%expect_test "parse: a star with no operand after a name" =
   parse_expr "p*";
   [%expect
@@ -1441,13 +1377,13 @@ let%expect_test "parse: two types in parens need an arrow" =
     |}]
 
 let%expect_test "parse: fn is not a type" =
-  run_src "T :: *fn (i32) i32;";
+  run_src "T :: fn (i32) i32;";
   [%expect
     {|
     error: expected `{`
-      at <test>:1:16
-        T :: *fn (i32) i32;
-                       ^~~ found i32
+      at <test>:1:15
+        T :: fn (i32) i32;
+                      ^~~ found i32
     |}]
 
 let%expect_test "parse: struct fields need a separator" =

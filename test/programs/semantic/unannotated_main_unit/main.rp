@@ -1,7 +1,7 @@
-write : (i32, *u8, usize) -> i64 : extern "C";
+printf : (cstr, ..) -> i32 : extern "C";
 
-announce :: fn(s: str) {
-  _ := write(1, s.ptr, s.len)
+announce :: fn(s: cstr) {
+  _ := printf(s)
 };
 
 main :: fn {

@@ -51,7 +51,6 @@ type token =
   | CARET
   | TRUE
   | FALSE
-  | NULL
   | SIZEOF
   | LPAREN
   | RPAREN
@@ -88,7 +87,6 @@ let keywords =
     ("break", BREAK);
     ("continue", CONTINUE);
     ("sizeof", SIZEOF);
-    ("null", NULL);
     ("extern", EXTERN);
     ("struct", STRUCT);
     ("fn", FUNC);
@@ -176,8 +174,7 @@ let show_token = function
   | EOF -> "<eof>"
   | ERROR s -> "<error: " ^ s ^ ">"
   | ( RETURN | IF | ELSE | WHILE | FOR | TRUE | FALSE | BREAK | CONTINUE
-    | SIZEOF | NULL | EXTERN | STRUCT | FUNC | LOOP | ENUM | MATCH | CAST ) as t
-    ->
+    | SIZEOF | EXTERN | STRUCT | FUNC | LOOP | ENUM | MATCH | CAST ) as t ->
       fst (List.find (fun (_, t') -> t' = t) keywords)
 
 let show_found_token token =

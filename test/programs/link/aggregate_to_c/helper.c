@@ -49,8 +49,3 @@ Mixed c_blend(Mixed m) {
     Mixed r = {m.n + 1, m.f + 0.5};
     return r;
 }
-
-void c_bump(Wide *w) {
-    w->a += 1;
-    w->b += 1;
-}

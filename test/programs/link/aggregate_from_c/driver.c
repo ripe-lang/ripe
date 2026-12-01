@@ -37,7 +37,6 @@ Big grow(Big b, long d);
 Vec2 scale(Vec2 v, float k);
 Mixed blend(Mixed m);
 int total(Held h);
-void bump(Wide *w);
 
 int main(void) {
     Point p = shift((Point){10, 20}, 5);
@@ -56,9 +55,5 @@ int main(void) {
     printf("mixed %d %g\n", m.n, m.f);
 
     printf("total %d\n", total((Held){{1, 2, 3, 4}}));
-
-    Wide own = {41, 51};
-    bump(&own);
-    printf("bump %ld %ld\n", own.a, own.b);
     return 0;
 }

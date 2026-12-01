@@ -14,9 +14,6 @@ type ty =
   | TCStr
   | TStr
   | TNever
-  | TNull
-  | TPointer of ty
-  | TPtr
   | TAdt of Keyname.t * ty list
   | TFunc of func_ty
   | TArray of ty * int

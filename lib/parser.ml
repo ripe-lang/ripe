@@ -36,14 +36,14 @@ let mk lo st desc = { edesc = desc; espan = span_from lo st }
 let closer_of = function LPAREN -> RPAREN | LBRACKET -> RBRACKET | _ -> RBRACE
 
 let is_expr_start = function
-  | INT _ | FLOAT _ | IDENT _ | STRING _ | CHAR _ | MINUS | AMP | TILDE | BANG
-  | TRUE | FALSE | NULL | SIZEOF | CAST | LPAREN | LBRACKET | IF | LBRACE | LOOP
-  | WHILE | FOR | MATCH | FUNC | STRUCT | ENUM | DOT ->
+  | INT _ | FLOAT _ | IDENT _ | STRING _ | CHAR _ | MINUS | TILDE | BANG | TRUE
+  | FALSE | SIZEOF | CAST | LPAREN | LBRACKET | IF | LBRACE | LOOP | WHILE | FOR
+  | MATCH | FUNC | STRUCT | ENUM | DOT ->
       true
   | _ -> false
 
 let is_type_start = function
-  | IDENT _ | STAR | LBRACKET | EXTERN | LPAREN | UNDERSCORE -> true
+  | IDENT _ | LBRACKET | EXTERN | LPAREN | UNDERSCORE -> true
   | _ -> false
 
 let next_token st last = match last.token with EOF -> last | _ -> st.read ()
@@ -209,7 +209,7 @@ and binding_name st =
       spanned (Interner.intern "_") span
   | _ -> expect_ident_span st
 
-(* i32, *i32, []i32, (i32) -> i32, _ *)
+(* i32, []i32, (i32) -> i32, _ *)
 and parse_typ st =
   if not (is_type_start (cur_token st)) then
     Diagnostic.error (cur_span st) "expected type" |> found st |> fail;
@@ -401,10 +401,6 @@ and parse_prefix st ctx =
   | BANG -> unop Not
   | MINUS -> unop Neg
   | TILDE -> unop BitNot
-  | AMP -> unop AddressOf
-  | STAR ->
-      advance st;
-      mk lo st (PointerType (parse_prefix st ctx))
   | _ ->
       let lhs = parse_primary st ctx in
       let lhs =
@@ -419,10 +415,10 @@ and parse_path st lhs head =
     advance st;
     parse_struct_lit st lo (Some (spanned head lhs.espan))
   end
-  else if at st DOT && peek_token st != STAR then begin
+  else if at st DOT then begin
     advance st;
     let rec segments owners member =
-      if at st DOT && peek_token st != STAR then begin
+      if at st DOT then begin
         advance st;
         segments (member :: owners) (expect_ident_span st)
       end
@@ -433,14 +429,10 @@ and parse_path st lhs head =
   end
   else lhs
 
-(* x.field, p.*, arr[i], f(args) *)
+(* x.field, arr[i], f(args) *)
 and parse_postfix st lhs =
   let lo = Span.lo lhs.espan in
   match cur_token st with
-  | DOT when peek_token st == STAR ->
-      advance st;
-      advance st;
-      parse_postfix st (mk lo st (UnOp (Deref, lhs)))
   | DOT ->
       advance st;
       let name = expect_ident_span st in
@@ -457,7 +449,7 @@ and parse_postfix st lhs =
       parse_postfix st (mk lo st (Call (lhs, args)))
   | _ -> lhs
 
-(* (), (x), (i32, *u8) -> i32, extern "C" (i32) -> i32, (cstr, ..) -> i32 *)
+(* (), (x), (i32, u8) -> i32, extern "C" (i32) -> i32, (cstr, ..) -> i32 *)
 and parse_paren st lo abi =
   expect st LPAREN;
   let elems =
@@ -498,9 +490,6 @@ and parse_primary st ctx =
   | FALSE ->
       advance st;
       mk lo st (Bool false)
-  | NULL ->
-      advance st;
-      mk lo st Null
   | UNDERSCORE ->
       advance st;
       mk lo st Hole

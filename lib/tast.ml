@@ -8,7 +8,6 @@ type texpr_desc =
   | TIntLit of int64
   | TFloatLit of float
   | TBoolLit of bool
-  | TNullLit
   | TCStrLit of string
   | TStrLit of string
   | TCharLit of int
@@ -26,7 +25,6 @@ type texpr_desc =
   | TIndex of texpr * texpr
   | TLen of texpr
   | TSliceExpr of texpr * texpr * texpr
-  | TDataPtr of texpr
   | TZero
   | TBuild of Keyname.t * int64 * (int * texpr) list
   | TVariant of Keyname.t * int64

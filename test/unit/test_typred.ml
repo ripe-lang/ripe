@@ -6,7 +6,6 @@ open Fake
 
 let point = struct_ty 1 "Point"
 let other = struct_ty 2 "Other"
-let byte_ptr = TPointer (TInt I8)
 
 let show_compatible ~want ~got =
   print_binary_pred "accepts" want got (Typred.compatible ~want ~got)
@@ -18,7 +17,7 @@ let show_cast ~src ~tgt =
   print_binary_pred "casts to" src tgt (Typred.cast_ok ~src ~tgt)
 
 let operand_tys =
-  [ TInt I32; TFloat F64; TBool; TChar; byte_ptr; TStr; point; TUnit ]
+  [ TInt I32; TFloat F64; TBool; TChar; TCStr; TStr; point; TUnit ]
 
 let show_binop op name =
   List.iter
@@ -38,8 +37,6 @@ let index base ty =
   let zero = Tast.mk Span.dummy (TInt Usize) (Tast.TIntLit 0L) in
   Tast.mk Span.dummy ty (Tast.TIndex (base, zero))
 
-let deref base ty = Tast.mk Span.dummy ty (Tast.TUnOp (Ast.Deref, base))
-
 let place what te =
   Printf.printf "%s lvalue %b root %s (%s)\n" what (Typred.is_lvalue te)
     (match Typred.root_binding te with
@@ -48,36 +45,6 @@ let place what te =
     (match Typred.root_lvalue te with
     | Some root -> show_ty root.Tast.ty
     | None -> "none")
-
-let%expect_test "typred: a null fits any pointer but not the other way" =
-  show_compatible ~want:byte_ptr ~got:TNull;
-  show_compatible ~want:TNull ~got:byte_ptr;
-  show_compatible ~want:TPtr ~got:TNull;
-  show_compatible ~want:TPtr ~got:byte_ptr;
-  show_compatible ~want:byte_ptr ~got:TPtr;
-  show_compatible ~want:(TInt I64) ~got:TNull;
-  [%expect
-    {|
-    *i8 accepts null = true
-    null accepts *i8 = false
-    ptr accepts null = true
-    ptr accepts *i8 = false
-    *i8 accepts ptr = false
-    i64 accepts null = false
-    |}]
-
-let%expect_test "typred: a cstr and a byte pointer stand in for each other" =
-  show_compatible ~want:TCStr ~got:byte_ptr;
-  show_compatible ~want:byte_ptr ~got:TCStr;
-  show_compatible ~want:TCStr ~got:(TPointer (TInt U8));
-  show_compatible ~want:(TPointer byte_ptr) ~got:(TPointer TCStr);
-  [%expect
-    {|
-    cstr accepts *i8 = true
-    *i8 accepts cstr = true
-    cstr accepts *u8 = false
-    **i8 accepts *cstr = false
-    |}]
 
 let%expect_test "typred: never fits anywhere" =
   show_compatible ~want:(TInt I32) ~got:TNever;
@@ -93,25 +60,12 @@ let%expect_test "typred: never fits anywhere" =
 let%expect_test "typred: an error type swallows any mismatch" =
   show_compatible ~want:TError ~got:(TInt I32);
   show_compatible ~want:(TInt I32) ~got:TError;
-  show_compatible ~want:(TPointer TError) ~got:(TPointer TStr);
+  show_compatible ~want:(TSlice TError) ~got:(TSlice TStr);
   [%expect
     {|
     <unknown type> accepts i32 = true
     i32 accepts <unknown type> = true
-    *<unknown type> accepts *str = true
-    |}]
-
-let%expect_test "typred: a pointer needs the same pointee" =
-  show_compatible ~want:byte_ptr ~got:(TPointer (TInt I8));
-  show_compatible ~want:byte_ptr ~got:(TPointer (TInt I32));
-  show_compatible ~want:(TPointer point) ~got:(TPointer point);
-  show_compatible ~want:(TPointer point) ~got:(TPointer other);
-  [%expect
-    {|
-    *i8 accepts *i8 = true
-    *i8 accepts *i32 = false
-    *Point accepts *Point = true
-    *Point accepts *Other = false
+    []<unknown type> accepts []str = true
     |}]
 
 let%expect_test "typred: a slice takes an array of the same element" =
@@ -246,31 +200,29 @@ let%expect_test "typred: a char only crosses to an integer" =
   show_cast ~src:TChar ~tgt:(TInt I32);
   show_cast ~src:(TInt I32) ~tgt:TChar;
   show_cast ~src:TChar ~tgt:(TFloat F64);
-  show_cast ~src:TChar ~tgt:byte_ptr;
+  show_cast ~src:TChar ~tgt:TCStr;
   [%expect
     {|
     char casts to char = true
     char casts to i32 = true
     i32 casts to char = true
     char casts to f64 = false
-    char casts to *i8 = false
+    char casts to cstr = false
     |}]
 
-let%expect_test "typred: a pointer crosses to a number but never to a float" =
+let%expect_test "typred: an address crosses to a number but never to a float" =
   show_cast ~src:(TInt I32) ~tgt:(TFloat F64);
   show_cast ~src:(TFloat F64) ~tgt:(TInt I64);
-  show_cast ~src:byte_ptr ~tgt:TPtr;
-  show_cast ~src:byte_ptr ~tgt:(TInt I64);
-  show_cast ~src:(TInt I64) ~tgt:byte_ptr;
-  show_cast ~src:(TFloat F64) ~tgt:byte_ptr;
+  show_cast ~src:TCStr ~tgt:(TInt I64);
+  show_cast ~src:(TInt I64) ~tgt:TCStr;
+  show_cast ~src:(TFloat F64) ~tgt:TCStr;
   [%expect
     {|
     i32 casts to f64 = true
     f64 casts to i64 = true
-    *i8 casts to ptr = true
-    *i8 casts to i64 = true
-    i64 casts to *i8 = true
-    f64 casts to *i8 = false
+    cstr casts to i64 = true
+    i64 casts to cstr = true
+    f64 casts to cstr = false
     |}]
 
 let%expect_test "typred: an aggregate only casts to itself" =
@@ -278,7 +230,7 @@ let%expect_test "typred: an aggregate only casts to itself" =
   show_cast ~src:point ~tgt:other;
   show_cast ~src:TStr ~tgt:(TSlice (TInt U8));
   show_cast ~src:(TArray (TInt I32, 2)) ~tgt:(TSlice (TInt I32));
-  show_cast ~src:(TPointer TError) ~tgt:(TInt I32);
+  show_cast ~src:(TSlice TError) ~tgt:(TInt I32);
   show_cast ~src:(TInt I32) ~tgt:(TArray (TError, 2));
   [%expect
     {|
@@ -286,31 +238,29 @@ let%expect_test "typred: an aggregate only casts to itself" =
     Point casts to Other = false
     str casts to []u8 = false
     [2]i32 casts to []i32 = false
-    *<unknown type> casts to i32 = true
+    []<unknown type> casts to i32 = true
     i32 casts to [2]<unknown type> = true
     |}]
 
 let%expect_test "typred: an address needs an integer wide enough to hold it" =
-  show_cast ~src:(TInt I64) ~tgt:byte_ptr;
-  show_cast ~src:byte_ptr ~tgt:(TInt I64);
-  show_cast ~src:(TInt I32) ~tgt:byte_ptr;
-  show_cast ~src:(TInt Usize) ~tgt:TPtr;
-  show_cast ~src:TPtr ~tgt:byte_ptr;
-  show_cast ~src:byte_ptr ~tgt:(TFloat F64);
-  show_cast ~src:byte_ptr ~tgt:TBool;
-  show_cast ~src:byte_ptr ~tgt:TChar;
-  show_cast ~src:point ~tgt:byte_ptr;
+  show_cast ~src:(TInt I64) ~tgt:TCStr;
+  show_cast ~src:TCStr ~tgt:(TInt I64);
+  show_cast ~src:(TInt I32) ~tgt:TCStr;
+  show_cast ~src:(TInt Usize) ~tgt:TCStr;
+  show_cast ~src:TCStr ~tgt:(TFloat F64);
+  show_cast ~src:TCStr ~tgt:TBool;
+  show_cast ~src:TCStr ~tgt:TChar;
+  show_cast ~src:point ~tgt:TCStr;
   [%expect
     {|
-    i64 casts to *i8 = true
-    *i8 casts to i64 = true
-    i32 casts to *i8 = false
-    usize casts to ptr = true
-    ptr casts to *i8 = true
-    *i8 casts to f64 = false
-    *i8 casts to bool = false
-    *i8 casts to char = false
-    Point casts to *i8 = false
+    i64 casts to cstr = true
+    cstr casts to i64 = true
+    i32 casts to cstr = false
+    usize casts to cstr = true
+    cstr casts to f64 = false
+    cstr casts to bool = false
+    cstr casts to char = false
+    Point casts to cstr = false
     |}]
 
 let%expect_test "typred: arithmetic takes numbers and bit work takes integers" =
@@ -323,7 +273,7 @@ let%expect_test "typred: arithmetic takes numbers and bit work takes integers" =
     add f64 = true
     add bool = false
     add char = false
-    add *i8 = false
+    add cstr = false
     add str = false
     add Point = false
     add () = false
@@ -332,7 +282,7 @@ let%expect_test "typred: arithmetic takes numbers and bit work takes integers" =
     mod f64 = false
     mod bool = false
     mod char = false
-    mod *i8 = false
+    mod cstr = false
     mod str = false
     mod Point = false
     mod () = false
@@ -341,7 +291,7 @@ let%expect_test "typred: arithmetic takes numbers and bit work takes integers" =
     bitand f64 = false
     bitand bool = false
     bitand char = false
-    bitand *i8 = false
+    bitand cstr = false
     bitand str = false
     bitand Point = false
     bitand () = false
@@ -357,7 +307,7 @@ let%expect_test "typred: equality reaches further than ordering" =
     eq f64 = true
     eq bool = true
     eq char = true
-    eq *i8 = true
+    eq cstr = true
     eq str = false
     eq Point = true
     eq () = false
@@ -366,7 +316,7 @@ let%expect_test "typred: equality reaches further than ordering" =
     lt f64 = true
     lt bool = false
     lt char = true
-    lt *i8 = true
+    lt cstr = false
     lt str = false
     lt Point = false
     lt () = false
@@ -375,14 +325,14 @@ let%expect_test "typred: equality reaches further than ordering" =
     and f64 = false
     and bool = true
     and char = false
-    and *i8 = false
+    and cstr = false
     and str = false
     and Point = false
     and () = false
     |}]
 
 let%expect_test "typred: negation takes numbers and bitnot takes integers" =
-  let tys = [ TInt I32; TFloat F64; TBool; TChar; byte_ptr ] in
+  let tys = [ TInt I32; TFloat F64; TBool; TChar; TCStr ] in
   let show op name =
     List.iter
       (fun ty -> print_unary_pred name ty (Typred.unop_accepts op ty))
@@ -398,19 +348,19 @@ let%expect_test "typred: negation takes numbers and bitnot takes integers" =
     neg f64 = true
     neg bool = false
     neg char = false
-    neg *i8 = false
+    neg cstr = false
 
     bitnot i32 = true
     bitnot f64 = false
     bitnot bool = false
     bitnot char = false
-    bitnot *i8 = false
+    bitnot cstr = false
 
     not i32 = true
     not f64 = true
     not bool = true
     not char = true
-    not *i8 = true
+    not cstr = true
     |}]
 
 let%expect_test "typred: an unknown suffix falls back to the default kind" =
@@ -440,7 +390,7 @@ let%expect_test "typred: only integers and errors count as integer" =
   show (TInt I8);
   show (TInt Usize);
   show TError;
-  show (TPointer TError);
+  show (TSlice TError);
   show (TFloat F32);
   show TBool;
   show TChar;
@@ -450,7 +400,7 @@ let%expect_test "typred: only integers and errors count as integer" =
     integer i8 = true
     integer usize = true
     integer <unknown type> = true
-    integer *<unknown type> = true
+    integer []<unknown type> = true
     integer f32 = false
     integer bool = false
     integer char = false
@@ -484,34 +434,26 @@ let%expect_test "typred: a signed literal is still a literal" =
     |}]
 
 let%expect_test "typred: a place is whatever can be written through" =
-  let p = binding "p" (TPointer (TInt I32)) in
   let v = binding "v" point in
   place "a binding" v;
   place "a field" (field v 0 (TInt I32));
   place "an element" (index (binding "a" (TArray (TInt I32, 2))) (TInt I32));
-  place "a deref" (deref p (TInt I32));
   place "a literal" (Tast.mk Span.dummy (TInt I32) (Tast.TIntLit 1L));
   [%expect
     {|
     a binding lvalue true root v (Point)
     a field lvalue true root v (Point)
     an element lvalue true root a ([2]i32)
-    a deref lvalue true root none (none)
     a literal lvalue false root none (none)
     |}]
 
-let%expect_test "typred: a walk through a pointer leaves the binding behind" =
+let%expect_test "typred: a walk through a slice leaves the binding behind" =
   let v = binding "v" point in
-  let p = binding "p" (TPointer point) in
   let s = binding "s" (TSlice (TInt I32)) in
   place "a nested field" (field (field v 0 point) 1 (TInt I32));
-  place "a field on a pointer" (field p 0 (TInt I32));
   place "an element of a slice" (index s (TInt I32));
-  place "a field under a deref" (field (deref p point) 0 (TInt I32));
   [%expect
     {|
     a nested field lvalue true root v (Point)
-    a field on a pointer lvalue true root none (none)
     an element of a slice lvalue true root none (none)
-    a field under a deref lvalue true root none (none)
     |}]

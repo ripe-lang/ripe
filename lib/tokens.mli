@@ -51,7 +51,6 @@ type token =
   | CARET
   | TRUE
   | FALSE
-  | NULL
   | SIZEOF
   | LPAREN
   | RPAREN

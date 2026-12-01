@@ -14,11 +14,7 @@ main :: fn -> i32 {
   s : Sep = Sep.{ x = 1, u = (), e = Empty.{}, y = 2 };
   s.y = s.y + 40;
 
-  base : usize = cast(usize, &s.x);
-  printf("%d %d %d %d %d\n", s.x, s.y,
-         cast(i32, cast(usize, &s.u) - base),
-         cast(i32, cast(usize, &s.z) - base),
-         cast(i32, cast(usize, &s.y) - base));
+  printf("%d %d\n", s.x, s.y);
   printf("%d %d %d\n", cast(i32, sizeof(Sep)), cast(i32, sizeof(Padding)), cast(i32, sizeof(Empty)));
   printf("%d %d\n", cast(i32, sizeof(())), cast(i32, sizeof([0]u32)));
 

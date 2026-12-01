@@ -4,7 +4,7 @@ import sys
 
 import harness
 
-TYPES = ("i8", "i16", "i32", "i64", "u8", "u32", "bool", "f64", "*i32")
+TYPES = ("i8", "i16", "i32", "i64", "u8", "u32", "bool", "f64")
 JUNK = (
     ",",
     ";;",
@@ -22,7 +22,7 @@ JUNK = (
 CLOSERS = (")", "}", "]", ")]", "}}")
 NAMES = "abcdefghijklmnopqrstuvwxyz"
 
-FIELD_TYPES = (("i32", "0"), ("*i32", "null"), ("[2]i32", "[0, 0]"))
+FIELD_TYPES = (("i32", "0"), ("[2]i32", "[0, 0]"))
 PARAM_TYPES = FIELD_TYPES + (("(i32) -> i32", "h0"),)
 
 PRELUDE = "h0 :: fn(a: i32) -> i32 { return a };\n"

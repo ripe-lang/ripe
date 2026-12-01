@@ -70,33 +70,9 @@ f :: fn() { g(1) };
                     ^~~~ expected 0 arguments, found 1
     |}]
 
-let%expect_test "typecheck: null assigned to non-pointer" =
-  run_src "f :: fn() { x : i32 = null };";
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:1:23
-        f :: fn() { x : i32 = null };
-                              ^~~~ expected i32, found null
-    |}]
-
 let%expect_test "typecheck: identity function" =
   run_src "id :: fn(a: i32) -> i32 { return a };";
   [%expect {| ok |}]
-
-let%expect_test "typecheck: null assigned to pointer" =
-  run_src "f :: fn() { p : *i32 = null };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: array does not coerce to slice under a pointer" =
-  run_src "takes :: fn(p: *[]i32) { };\nf :: fn() { a : [3]i32;\n  takes(&a) };";
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:3:9
-          takes(&a) };
-                ^~ expected *[]i32, found *[3]i32
-    |}]
 
 let%expect_test "typecheck: break inside while" =
   run_src "f :: fn() { while true { break } };";
@@ -386,16 +362,6 @@ f :: fn() {
 |};
   [%expect {| ok |}]
 
-let%expect_test "typecheck: write through a pointer" =
-  run_src {|
-g : i32 = 0;
-f :: fn() {
-  p : *i32 = &g;
-  p.* = 5
-};
-|};
-  [%expect {| ok |}]
-
 let%expect_test "typecheck: global initializer calls a function" =
   run_src {|
 g :: fn() -> i32 { return 1 };
@@ -586,16 +552,6 @@ let%expect_test "typecheck: not on non-bool" =
                           ^ expected bool, found i32
     |}]
 
-let%expect_test "typecheck: address of rvalue rejected" =
-  run_src "f :: fn() { x := &5 };";
-  [%expect
-    {|
-    error: cannot take address
-      at <test>:1:19
-        f :: fn() { x := &5 };
-                          ^
-    |}]
-
 let%expect_test "typecheck: shift on int ok" =
   run_src "f :: fn() -> i32 { return 1 << 3 };";
   [%expect {| ok |}]
@@ -622,16 +578,6 @@ let%expect_test "typecheck: sizeof has usize type" =
   run_src "f :: fn() -> usize { return sizeof(i32) };";
   [%expect {| ok |}]
 
-let%expect_test "typecheck: cast bool to ptr rejected" =
-  run_src "f :: fn() { p : *i32 = cast(*i32, true) };";
-  [%expect
-    {|
-    error: invalid conversion
-      at <test>:1:24
-        f :: fn() { p : *i32 = cast(*i32, true) };
-                               ^~~~~~~~~~~~~~~~ cannot convert bool to *i32
-    |}]
-
 let%expect_test ("typecheck: cast cstr to float rejected" [@tags "disabled"]) =
   run_src {|f :: fn() { x : f32 = "hi"f32() };|};
   [%expect
@@ -639,7 +585,7 @@ let%expect_test ("typecheck: cast cstr to float rejected" [@tags "disabled"]) =
     error: type mismatch
       at <test>:1:23
         f :: fn() { x : f32 = "hi"f32() };
-                              ^~~~ expected f32, found *i8
+                              ^~~~ expected f32, found cstr
     error: expected `;`
       at <test>:1:27
         f :: fn() { x : f32 = "hi"f32() };
@@ -788,46 +734,20 @@ f :: fn() {
           ^
     |}]
 
-let%expect_test "typecheck: deref non-pointer" =
-  run_src {|
-f :: fn() {
-  x : i32 = 1;
-  y := x.*
-};
-|};
-  [%expect
-    {|
-    error: cannot dereference
-      at <test>:4:8
-          y := x.*
-               ^ on i32
-    |}]
-
 let%expect_test "typecheck: a failed check does not cascade" =
   run_src {|
 f :: fn() {
   n : i32 = 1;
-  _y := n.x.* + 1
+  _y := n.x + 1
 };
 |};
   [%expect
     {|
     error: no fields
       at <test>:4:9
-          _y := n.x.* + 1
+          _y := n.x + 1
                 ^~~ on i32
     |}]
-
-let%expect_test "typecheck: address-of and deref roundtrip" =
-  run_src
-    {|
-f :: fn() -> i32 {
-  x : i32 = 5;
-  p : *i32 = &x;
-  return p.*
-};
-|};
-  [%expect {| ok |}]
 
 let%expect_test "typecheck: struct field read" =
   run_src
@@ -866,27 +786,6 @@ f :: fn() {
                ^~~~~ on i32
     |}]
 
-let%expect_test "typecheck: field access auto-deref through ptr" =
-  run_src {|
-Pt :: struct { x: i32 };
-f :: fn(p: *Pt) -> i32 { return p.x };
-|};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: field access through a double pointer" =
-  run_src {|
-Pt :: struct { x: i32 };
-f :: fn(p: **Pt) -> i32 { return p.x };
-|};
-  [%expect
-    {|
-    error: too many pointer levels
-      at <test>:3:34
-        f :: fn(p: **Pt) -> i32 { return p.x };
-                                         ^~~ on **Pt
-    help: dereference with `.*` first
-    |}]
-
 let%expect_test "typecheck: duplicate function" =
   run_src {|
 f :: fn() {};
@@ -919,9 +818,9 @@ f :: fn() { g(true) };
 let%expect_test "typecheck: extern decl callable" =
   run_src
     {|
-puts : (*i8) -> i32 : extern "C";
+puts : (cstr) -> i32 : extern "C";
 f :: fn() {
-  p : *i8 = null;
+  p : cstr = "hi";
   _ := puts(p)
 };
 |};
@@ -1231,15 +1130,6 @@ let%expect_test "typecheck: returning a slice param ok" =
   run_src "f :: fn(xs: []i32) -> []i32 { return xs };";
   [%expect {| ok |}]
 
-let%expect_test "typecheck: returning a pointer param ok" =
-  run_src "f :: fn(p: *i32) -> *i32 { return p };";
-  [%expect {| ok |}]
-
-let%expect_test
-    "typecheck: returning the address of a field through a pointer ok" =
-  run_src "S :: struct { a: i32 }; f :: fn(p: *S) -> *i32 { return &p.a };";
-  [%expect {| ok |}]
-
 let%expect_test "typecheck: returning a slice from a slice call ok" =
   run_src
     "g :: fn(xs: []i32) -> []i32 { return xs }; f :: fn(xs: []i32) -> []i32 { \
@@ -1266,18 +1156,6 @@ let%expect_test "typecheck: slice .len is usize" =
   run_src
     "f :: fn() -> usize { a : [3]i32 = [1,2,3]; s : []i32 = a[0..3]; return \
      s.len };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: slice .ptr is pointer" =
-  run_src
-    {|
-first :: fn(p: *i32) -> i32 { return 0 };
-f :: fn() -> i32 {
-  a : [3]i32 = [1, 2, 3];
-  s : []i32 = a[0..3];
-  return first(s.ptr)
-};
-|};
   [%expect {| ok |}]
 
 let%expect_test "typecheck: slice does not coerce back to array" =
@@ -1713,12 +1591,6 @@ f :: fn() { _ := printf("%d %d", 1, 2) };
 |};
   [%expect {| ok |}]
 
-let%expect_test "typecheck: pointer equality yields bool" =
-  run_src {|
-f :: fn(a: *i32, b: *i32) -> bool { return a == b };
-|};
-  [%expect {| ok |}]
-
 let%expect_test "typecheck: nested struct field type mismatch" =
   run_src
     {|
@@ -2122,17 +1994,15 @@ f :: fn() -> i32 { a : [3]Meters = [1, 2, 3]; b : [3]i32 = a as [3]i32; return b
                                                                      ^~ found as
     |}]
 
-let%expect_test "typecheck: alias is transparent under a slice and a pointer" =
+let%expect_test "typecheck: alias is transparent under a slice" =
   run_src
     {|
 Meters :: i32;
 take_slice :: fn(s: []i32) -> i32 { return s[0] };
-take_ptr :: fn(p: *i32) -> i32 { return p.* };
 f :: fn() -> i32 {
   a : [3]Meters = [1, 2, 3];
   s : []Meters = a;
-  m : Meters = 7;
-  return take_slice(s) + take_ptr(&m)
+  return take_slice(s)
 };
 |};
   [%expect {| ok |}]
@@ -2260,13 +2130,9 @@ let%expect_test "typecheck: sizeof of an array type" =
 
 let%expect_test "typecheck: a struct field names a struct defined later" =
   run_src {|
-A :: struct { b: *B };
+A :: struct { b: B };
 B :: struct { n: i32 };
 |};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: a struct points at itself" =
-  run_src "Node :: struct { val: i32, next: *Node };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: a struct that holds itself by value has no size" =
@@ -2383,10 +2249,6 @@ let%expect_test "typecheck: never as a param type" =
   run_src "f :: fn(_x: never) {};";
   [%expect {| ok |}]
 
-let%expect_test "typecheck: never as a pointee type" =
-  run_src "f :: fn() { _p : *never = null };";
-  [%expect {| ok |}]
-
 let%expect_test "typecheck: never as a field type" =
   run_src "S :: struct { x: never };";
   [%expect {| ok |}]
@@ -2472,109 +2334,6 @@ f :: fn() { stop : extern "C" (i32) -> never = exit;
  stop(1) };
 |};
   [%expect {| ok |}]
-
-let%expect_test "typecheck: a typed pointer needs a cast to ptr" =
-  run_src "f :: fn(p: *i32) -> ptr { return p };";
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:1:34
-        f :: fn(p: *i32) -> ptr { return p };
-                                         ^ *i32 needs a cast to ptr
-    |}]
-
-let%expect_test "typecheck: cstr needs a cast to ptr" =
-  run_src "f :: fn(s: cstr) -> ptr { return s };";
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:1:34
-        f :: fn(s: cstr) -> ptr { return s };
-                                         ^ cstr needs a cast to ptr
-    |}]
-
-let%expect_test "typecheck: null flows into ptr" =
-  run_src "f :: fn() -> ptr { return null };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: ptr needs a cast toa typed pointer" =
-  run_src "f :: fn(a: ptr) -> *i32 { return a };";
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:1:34
-        f :: fn(a: ptr) -> *i32 { return a };
-                                         ^ ptr needs a cast to *i32
-    |}]
-
-let%expect_test "typecheck: ptr casts back to a typed pointer" =
-  run_src "f :: fn(a: ptr) -> *i32 { return cast(*i32, a) };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: cannot dereference ptr" =
-  run_src "f :: fn(a: ptr) -> i32 { return a.* };";
-  [%expect
-    {|
-    error: cannot dereference ptr
-      at <test>:1:33
-        f :: fn(a: ptr) -> i32 { return a.* };
-                                        ^
-    help: cast to a typed pointer
-    |}]
-
-let%expect_test "typecheck: cannot index ptr" =
-  run_src "f :: fn(a: ptr) -> i32 { return a[0] };";
-  [%expect
-    {|
-    error: cannot index ptr
-      at <test>:1:33
-        f :: fn(a: ptr) -> i32 { return a[0] };
-                                        ^~~~
-    help: cast to a typed pointer
-    |}]
-
-let%expect_test "typecheck: cannot access a field of ptr" =
-  run_src "f :: fn(a: ptr) -> i32 { return a.x };";
-  [%expect
-    {|
-    error: ptr has no fields
-      at <test>:1:33
-        f :: fn(a: ptr) -> i32 { return a.x };
-                                        ^~~
-    help: cast to a typed pointer
-    |}]
-
-let%expect_test "typecheck: no arithmetic on ptr" =
-  run_src "f :: fn(a: ptr) -> ptr { return a + 1 };";
-  [%expect
-    {|
-    error: invalid operand
-      at <test>:1:35
-        f :: fn(a: ptr) -> ptr { return a + 1 };
-                                          ^ cannot apply `+` to ptr and i32
-    |}]
-
-let%expect_test "typecheck: ptr compares to null" =
-  run_src "f :: fn(a: ptr) -> bool { return a == null };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: two ptr values compare" =
-  run_src "f :: fn(a: ptr, b: ptr) -> bool { return a != b };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: a typed pointer casts to ptr" =
-  run_src "f :: fn(p: *i32) -> ptr { return cast(ptr, p) };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: ptr and a typed pointer need a cast to compare" =
-  run_src "f :: fn(a: ptr, b: *i32) -> bool { return a == b };";
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:1:48
-        f :: fn(a: ptr, b: *i32) -> bool { return a == b };
-                                                       ^ *i32 needs a cast to ptr
-    |}]
 
 let%expect_test "typecheck: if-expr never arm bends to the other arm" =
   run_src
@@ -2877,18 +2636,6 @@ Second :: First;
         ^~~~~
     |}]
 
-let%expect_test "typecheck: an alias names itself through a pointer" =
-  run_src {|
-Loop :: *Loop;
-|};
-  [%expect
-    {|
-    error: recursive type
-      at <test>:2:1
-        Loop :: *Loop;
-        ^~~~
-    |}]
-
 let%expect_test "typecheck: an alias chain resolves in either order" =
   run_src
     {|
@@ -2993,10 +2740,6 @@ let%expect_test "typecheck: write through a slice parameter" =
   run_src "f :: fn(s: []i32) { s[0] = 9 };";
   [%expect {| ok |}]
 
-let%expect_test "typecheck: write through a pointer parameter" =
-  run_src "P :: struct { x: i32 };\nf :: fn(p: *P) { p.x = 9 };";
-  [%expect {| ok |}]
-
 let%expect_test "typecheck: write to a copy of an array parameter" =
   run_src "f :: fn(a: [3]i32) { local : [3]i32 = a; local[0] = 9 };";
   [%expect {| ok |}]
@@ -3024,7 +2767,7 @@ let%expect_test "typecheck: compound write to a scalar parameter" =
 let%expect_test "typecheck: discarded if arms need not agree" =
   run_src
     {|
-printf : (*i8, ..) -> i32 : extern "C";
+printf : (cstr, ..) -> i32 : extern "C";
 f :: fn() { if true { printf("x") } else {}; return };
 |};
   [%expect {| ok |}]
@@ -3032,7 +2775,7 @@ f :: fn() { if true { printf("x") } else {}; return };
 let%expect_test "typecheck: if arms still agree where the value is used" =
   run_src
     {|
-printf : (*i8, ..) -> i32 : extern "C";
+printf : (cstr, ..) -> i32 : extern "C";
 f :: fn() -> i32 { x := if true { printf("x") } else {}; return x };
 |};
   [%expect
@@ -3113,20 +2856,6 @@ let%expect_test "typecheck: a bare literal is still cstr" =
   run_src "f :: fn() { _s := \"a\" };";
   [%expect {| ok |}]
 
-let%expect_test "typecheck: str has a ptr field" =
-  run_src "f :: fn() { s : str = \"a\";\n  _p := s.ptr };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: str ptr is a byte pointer" =
-  run_src "f :: fn() { s : str = \"a\";\n  _p : f32 = s.ptr };";
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:2:14
-          _p : f32 = s.ptr };
-                     ^~~~~ expected f32, found *u8
-    |}]
-
 let%expect_test "typecheck: str cannot be indexed" =
   run_src "f :: fn() { s : str = \"a\";\n  _b := s[0] };";
   [%expect
@@ -3144,7 +2873,7 @@ let%expect_test "typecheck: str cannot be compared" =
     error: invalid operand
       at <test>:2:12
           return s == "a" };
-                   ^~ cannot apply `==` to str and *i8
+                   ^~ cannot apply `==` to str and cstr
     |}]
 
 let%expect_test "typecheck: a str global" =
@@ -4162,7 +3891,7 @@ let%expect_test "typecheck: a compound assign to a value stops at the target" =
     error: cannot assign to expression
       at <test>:2:3
           "s" += 1
-          ^~~ on *i8
+          ^~~ on cstr
     |}]
 
 let%expect_test "typecheck: a type is not callable" =
@@ -4206,7 +3935,7 @@ let%expect_test "typecheck: an unknown return type hides the missing value" =
   run_src
     "f :: fn() -> nope { if true { return 1 } };\n\
      g :: fn() -> nope { loop { break } };\n\
-     h :: fn() { _p := f.* };";
+     h :: fn() { _p := f().x };";
   [%expect
     {|
     error: undefined type
@@ -4524,67 +4253,10 @@ let%expect_test "typecheck: payload pattern on error" =
                 ^~~~
     |}]
 
-let%expect_test "typecheck: ptr needs cast" =
-  run_src
-    {|main :: fn -> i32 {
-  x : i32 = 1;
-  p : *i32 = &x;
-  _a : ptr = p;
-  o : ptr = cast(ptr, p);
-  _b : *i32 = o;
-  0
-};
-|};
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:4:14
-          _a : ptr = p;
-                     ^ *i32 needs a cast to ptr
-    error: type mismatch
-      at <test>:6:15
-          _b : *i32 = o;
-                      ^ ptr needs a cast to *i32
-    |}]
-
-let%expect_test "typecheck: ptr to cstr var" =
-  run_src
-    {|main :: fn -> i32 {
-  c : cstr = "x";
-  pc : **i8 = &c;
-  if pc.*.* != 120 { return 1 };
-  0
-};
-|};
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:3:15
-          pc : **i8 = &c;
-                      ^~ expected **i8, found *cstr
-    |}]
-
-let%expect_test "typecheck: ptr to null var" =
-  run_src
-    {|main :: fn -> i32 {
-  n := null;
-  pp : **i32 = &n;
-  if pp.* != null { return 1 };
-  0
-};
-|};
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:3:16
-          pp : **i32 = &n;
-                       ^~ expected **i32, found *null
-    |}]
-
 let%expect_test "typecheck: struct compare before fill" =
   run_src
-    {|A :: struct { x: [cast(i32, g.* == g.*)]i32 };
-g : *B = null;
+    {|A :: struct { x: [cast(i32, g == g)]i32 };
+g : B = B.{ y = 0 };
 B :: struct { y: i64 };
 
 main :: fn -> i32 { 0 };
@@ -4593,12 +4265,12 @@ main :: fn -> i32 { 0 };
     {|
     error: invalid array size
       at <test>:1:19
-        A :: struct { x: [cast(i32, g.* == g.*)]i32 };
-                          ^~~~~~~~~~~~~~~~~~~~~ expected a literal
+        A :: struct { x: [cast(i32, g == g)]i32 };
+                          ^~~~~~~~~~~~~~~~~ expected a literal
     error: invalid operand
-      at <test>:1:33
-        A :: struct { x: [cast(i32, g.* == g.*)]i32 };
-                                        ^~ cannot apply `==` to B
+      at <test>:1:31
+        A :: struct { x: [cast(i32, g == g)]i32 };
+                                      ^~ cannot apply `==` to B
     |}]
 
 let%expect_test "typecheck: struct lit captured local" =

@@ -5,7 +5,7 @@ error: wrong number of arguments
 error: type mismatch
   at main.rp:5:21
       t := Shape.Circle("a");
-                        ^~~ expected i32, found *i8
+                        ^~~ expected i32, found cstr
 error: wrong number of arguments
   at main.rp:6:15
       u : Shape = .Circle();

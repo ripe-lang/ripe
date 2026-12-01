@@ -18,15 +18,6 @@ assign :: fn {
 
 indirect :: fn(g: (()) -> ()) { g(global) };
 
-addressable :: fn -> i32 {
-  value : () = ();
-  p : *() = &value;
-  q : *() = &value;
-  if p == null { return 0 };
-  if p != q { return 0 };
-  return 1
-};
-
 main :: fn -> i32 {
   value := make();
   pass(value);
@@ -34,5 +25,5 @@ main :: fn -> i32 {
   assign();
   indirect(pass);
   return cast(i32, sizeof(())) + cast(i32, sizeof((()))) + cast(i32, sizeof(((((())))))) +
-    cast(i32, sizeof((i32))) + number() + block_value() + addressable()
+    cast(i32, sizeof((i32))) + number() + block_value()
 };

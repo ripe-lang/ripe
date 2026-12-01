@@ -147,7 +147,7 @@ let%expect_test "lexer: keyword versus identifier" =
 
 let%expect_test "lexer: all keywords" =
   dump_tokens
-    {|return if else while for true false break continue sizeof null extern struct fn
+    {|return if else while for true false break continue sizeof extern struct fn
 loop cast
 |};
   [%expect
@@ -162,7 +162,6 @@ loop cast
     KW break
     KW continue
     KW sizeof
-    KW null
     KW extern
     KW struct
     KW fn

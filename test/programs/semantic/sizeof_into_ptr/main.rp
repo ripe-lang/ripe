@@ -1,4 +1,0 @@
-main :: fn -> i32 {
-  v : ptr = sizeof(i8);
-  return 0
-};

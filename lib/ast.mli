@@ -27,14 +27,13 @@ type binop =
   | Lshift
   | Rshift
 
-type unop = Neg | Not | BitNot | Deref | AddressOf
+type unop = Neg | Not | BitNot
 type binder = RunTime | CompileTime
 
 type expr_desc =
   | Int of int64 * string option
   | Float of float * string option
   | Bool of bool
-  | Null
   | Char of int
   | String of string
   | Ident of name
@@ -69,7 +68,6 @@ type expr_desc =
   | Lambda of lambda
   | StructType of field list
   | EnumType of variant list
-  | PointerType of expr
   | FuncType of abi * expr list * expr
   | ArrayType of expr * expr
   | SliceType of expr

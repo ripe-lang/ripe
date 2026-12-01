@@ -32,8 +32,6 @@ let%expect_test "layout: scalars measure as wide as they align" =
       TFloat F64;
       TBool;
       TChar;
-      TPointer (TInt I32);
-      TPtr;
       TCStr;
       TUnit;
       TNever;
@@ -49,8 +47,6 @@ let%expect_test "layout: scalars measure as wide as they align" =
     f64 size 8 align 8
     bool size 1 align 1
     char size 4 align 4
-    *i32 size 8 align 8
-    ptr size 8 align 8
     cstr size 8 align 8
     () size 0 align 1
     never size 0 align 1
@@ -243,7 +239,6 @@ let%expect_test "layout: an aggregate is addressed by pointer" =
       TSlice (TInt I8);
       TArray (TInt I8, 2);
       point;
-      TPointer point;
       TUnit;
       TAdt (shape, []);
       TAdt (color, []);
@@ -261,7 +256,6 @@ let%expect_test "layout: an aggregate is addressed by pointer" =
     aggregate []i8 = true
     aggregate [2]i8 = true
     aggregate Point = true
-    aggregate *Point = false
     aggregate () = false
     aggregate Shape = true
     aggregate Color = false

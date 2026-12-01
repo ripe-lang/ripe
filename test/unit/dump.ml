@@ -24,7 +24,6 @@ let rec dump_expr e =
   | Int (n, suf) -> Int64.to_string n ^ Option.value ~default:"" suf
   | Float (f, suf) -> string_of_float f ^ Option.value ~default:"" suf
   | Bool b -> string_of_bool b
-  | Null -> "null"
   | Char c -> Ripe.Tokens.show_token (CHAR c)
   | String s -> "\"" ^ s ^ "\""
   | Ident s -> Ripe.Interner.text s
@@ -140,7 +139,6 @@ let rec dump_expr e =
             ^ ")"
       in
       "(enum_type" ^ String.concat "" (List.map variant variants) ^ ")"
-  | PointerType t -> "*" ^ dump_expr t
   | ArrayType (n, t) -> "[" ^ dump_expr n ^ "]" ^ dump_expr t
   | SliceType t -> "[]" ^ dump_expr t
   | FuncType (_, params, ret) ->

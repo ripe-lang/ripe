@@ -1,6 +1,0 @@
-main :: fn -> i32 {
-  n : i32 = 5;
-  p : *i32 = &n;
-  p = null;
-  return p.*
-};

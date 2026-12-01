@@ -278,7 +278,7 @@ and resolve_expr st e =
       let link_name = Printf.sprintf "_Rlambda%d" !(st.next_id) in
       ignore (mint st Symbol.LocalFunc name e.espan link_name e.espan);
       resolve_lambda st l
-  | PointerType t | SliceType t -> resolve_typ st t
+  | SliceType t -> resolve_typ st t
   | ArrayType (n, t) ->
       resolve_expr st n;
       resolve_typ st t
@@ -288,7 +288,7 @@ and resolve_expr st e =
   | StructType fields -> List.iter (fun f -> resolve_typ st f.field_typ) fields
   | EnumType variants ->
       List.iter (fun v -> List.iter (resolve_typ st) v.variant_payload) variants
-  | Int _ | Float _ | Bool _ | Null | Char _ | String _ | Unit | Hole | Extern _
+  | Int _ | Float _ | Bool _ | Char _ | String _ | Unit | Hole | Extern _
   | RangeFull | DotVariant _ | Continue _ ->
       ()
 

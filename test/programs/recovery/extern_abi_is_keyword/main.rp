@@ -1,4 +1,4 @@
-puts : (*i8) -> i32 : extern struct;
+puts : (cstr) -> i32 : extern struct;
 main :: fn -> i32 {
   msg := "hi";
   return 0

@@ -1,4 +1,0 @@
-error: type mismatch
-  at main.rp:2:13
-      v : ptr = sizeof(i8);
-                ^~~~~~~~~~ expected ptr, found usize

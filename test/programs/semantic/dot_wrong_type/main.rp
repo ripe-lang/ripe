@@ -8,8 +8,6 @@ main :: fn -> i32 {
   d : i32 = .Dot;
   e : i32 = [1];
   f : i32 = [];
-  g : *Point = Point.{ 1 };
-  h : *Point = .{ 1 };
   i : Shape = Shape.Circle(3);
   j : Shape = .{ 3 };
   k : Point = Shape.Dot;
