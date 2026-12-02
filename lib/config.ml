@@ -2,6 +2,9 @@
 
 open Option.Syntax
 
+exception ToolNotFound of string * string
+exception NoToolchain of string
+
 let realpath_or_original path =
   try Unix.realpath path with Unix.Unix_error _ -> path
 
@@ -34,7 +37,7 @@ let find_tool environment name =
       in
       match found with
       | Some path -> realpath_or_original path
-      | None -> failwith (environment ^ " not found: " ^ path))
+      | None -> raise (ToolNotFound (environment, path)))
   | None -> Option.value (find_on_path name) ~default:name
 
 let assembler () = find_tool "RIPE_AS" "as"
@@ -46,4 +49,4 @@ let toolchain () =
   match Platform.host () with
   | "linux-x86_64" ->
       { assembler = [ assembler (); "--64" ]; linker = [ linker () ] }
-  | _ -> failwith "no toolchain for this host"
+  | host -> raise (NoToolchain host)

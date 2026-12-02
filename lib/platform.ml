@@ -1,5 +1,7 @@
 (* SPDX-License-Identifier: Apache-2.0 *)
 
+exception UnknownHost
+
 let normalize_architecture architecture =
   match String.lowercase_ascii architecture with
   | "amd64" -> "x86_64"
@@ -11,12 +13,12 @@ let uname () =
   let value = In_channel.input_all input |> String.trim in
   match Unix.close_process_in input with
   | Unix.WEXITED 0 -> value
-  | _ -> failwith "cannot determine host platform"
+  | _ -> raise UnknownHost
 
 let unix_host () =
   match String.split_all ~sep:" " ~drop:String.is_empty (uname ()) with
   | [ system; architecture ] -> (String.lowercase_ascii system, architecture)
-  | _ -> failwith "cannot determine host platform"
+  | _ -> raise UnknownHost
 
 let host () =
   let system, architecture =

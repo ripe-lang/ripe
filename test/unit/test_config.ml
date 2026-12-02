@@ -12,7 +12,8 @@ let%expect_test "config: each tool reads its own environment variable" =
   let show name value tool =
     with_env name value (fun () ->
         try Printf.printf "%s -> %b\n" name (Sys.file_exists (tool ()))
-        with Failure msg -> print_endline msg)
+        with Ripe.Config.ToolNotFound (environment, path) ->
+          print_endline (environment ^ " not found: " ^ path))
   in
   show "RIPE_AS" "/nonexistent/as" Ripe.Config.assembler;
   show "RIPE_CC" "/nonexistent/cc" Ripe.Config.linker;

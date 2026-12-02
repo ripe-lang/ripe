@@ -51,7 +51,8 @@ let command =
   and+ libraries = named_multi [ "l"; "library" ] string ~value_name:"NAME"
   and+ filename = pos_req 0 file ~value_name:"FILE" in
   let stage = Option.value stage ~default:Driver.Bin in
-  Driver.compile stage ~out libraries filename
+  try Driver.compile stage ~out libraries filename
+  with exn -> Driver.ice (Printexc.to_string exn)
 
 let is_help arg = arg = "-h" || arg = "--help"
 
