@@ -1,5 +1,5 @@
 _build
 docs
 dist
-local
-benchmarks
+design
+x86-backend
