@@ -1,9 +1,9 @@
 error: already defined
   at main.rp:3:1
-    point := point.{ 3, 4 };
+    point = point.{ 3, 4 };
     ^~~~~
   at main.rp:1:1
-    point :: struct { x: i32, y: i32 };
+    point = data { x: Int32, y: Int32 };
     ^~~~~ previous definition here
 error: no variant
   at main.rp:6:16

@@ -1,2 +1,2 @@
-Code :: i32;
-main :: fn -> Code { 3 };
+Code = Int32;
+main = fn -> Code { 3 };

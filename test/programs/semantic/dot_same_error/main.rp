@@ -1,21 +1,21 @@
-Point :: struct { x: i32 };
-Shape :: enum { Circle(i32), Dot };
-P :: Point;
-main :: fn -> i32 {
-    a : i32 = .{ 1 };
-    b := i32.{ 1 };
-    c : Shape = .{ 3 };
-    d := Shape.{ 3 };
-    e : Point = .Dot;
-    f := Point.Dot;
-    g : i32 = .Dot;
-    h := i32.Dot;
-    i : Shape = .Nope;
-    j := Shape.Nope;
-    k : Point = .Circle(3);
-    l := Point.Circle(3);
-    m := P.{ 2 };
-    n := nope.{ 1 };
-    o := Nope.Dot;
+Point = data { x: Int32 };
+Shape = data { Circle(Int32), Dot };
+P = Point;
+main = fn -> Int32 {
+    a : Int32 = .{ 1 }; _ = a;
+    b = Int32.{ 1 }; _ = b;
+    c : Shape = .{ 3 }; _ = c;
+    d = Shape.{ 3 }; _ = d;
+    e : Point = .Dot; _ = e;
+    f = Point.Dot; _ = f;
+    g : Int32 = .Dot; _ = g;
+    h = Int32.Dot; _ = h;
+    i : Shape = .Nope; _ = i;
+    j = Shape.Nope; _ = j;
+    k : Point = .Circle(3); _ = k;
+    l = Point.Circle(3); _ = l;
+    m = P.{ 2 };
+    n = nope.{ 1 }; _ = n;
+    o = Nope.Dot; _ = o;
     return m.x
 };

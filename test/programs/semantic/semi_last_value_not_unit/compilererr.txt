@@ -1,8 +1,8 @@
 error: type mismatch
-  at main.rp:2:14
-    main :: fn { g() };
-                 ^~~ expected (), found i32
+  at main.rp:2:13
+    main = fn { g() };
+                ^~~ expected Unit, found Int32
   at main.rp:2:1
-    main :: fn { g() };
+    main = fn { g() };
     ^~~~ no `->` so it gives ()
-help: ignore the value with `_ :=`
+help: ignore the value with `_ =`

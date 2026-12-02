@@ -1,4 +1,4 @@
-error: undefined type
-  at main.rp:1:5
-    A : b: i32 = 1;
-        ^
+error: expected `;`
+  at main.rp:1:6
+    A : b: Int32 = 1;
+         ^ found :

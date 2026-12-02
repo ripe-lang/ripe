@@ -1,8 +1,8 @@
-main :: fn -> i32 {
-  a : [5]i32 = [1, 2, 3, 4, 5];
+main = fn -> Int32 {
+  a : Array(Int32, 5) = [1, 2, 3, 4, 5];
   a[0] = 10;
-  doubled : i32 = 0;
-  for i := 0..a.len {
+  doubled : Int32 = 0;
+  for i = 0..a.len {
     doubled += a[i] * 2
   };
   return doubled

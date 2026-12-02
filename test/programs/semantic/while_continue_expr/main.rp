@@ -1,8 +1,8 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int = extern "C";
 
-main :: fn -> i32 {
-  i := 0;
-  seen := 0;
+main = fn -> Int {
+  i = 0;
+  seen = 0;
   while i < 5 {
     i += 1;
     printf("%d", if i == 3 { continue } else { i });

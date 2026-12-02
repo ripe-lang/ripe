@@ -1,1 +1,1 @@
-main :: fn { x := 1 ` };
+main = fn { x = 1 ` };

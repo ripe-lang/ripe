@@ -1,14 +1,14 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
 // A bare name in a pattern binds the scrutinee and catches everything
-describe :: fn(n: i32) -> i32 {
+describe = fn(n: Int32) -> Int32 {
   return match n {
     0 => 100,
     other => other * 2,
   }
 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   printf("%d %d %d\n", describe(0), describe(3), describe(-4));
   return 0
 };

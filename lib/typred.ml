@@ -78,6 +78,7 @@ let rec is_num_lit e =
 
 let widens_to ~src ~tgt =
   match (resolve_ty src, resolve_ty tgt) with
+  | TInt Integer, _ | _, TInt Integer -> false
   | TInt src_kind, TInt tgt_kind ->
       int_kind_size src_kind < int_kind_size tgt_kind
       && (is_unsigned src || not (is_unsigned tgt))
@@ -88,7 +89,7 @@ let signed_ty_above = function
   | I8 | U8 -> Some (TInt I16)
   | I16 | U16 -> Some (TInt I32)
   | I32 | U32 -> Some (TInt I64)
-  | I64 | U64 | Isize | Usize -> None
+  | Integer | I64 | U64 | Isize | Usize -> None
 
 let common_numeric_ty left right =
   if ty_equal left right then Some left
@@ -96,6 +97,7 @@ let common_numeric_ty left right =
   else if widens_to ~src:right ~tgt:left then Some left
   else
     match (resolve_ty left, resolve_ty right) with
+    | TInt Integer, _ | _, TInt Integer -> None
     | TInt left_kind, TInt right_kind when is_unsigned left <> is_unsigned right
       ->
         let unsigned_kind =

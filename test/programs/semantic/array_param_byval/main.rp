@@ -1,11 +1,11 @@
-clobber :: fn(a: [3]i32) -> i32 {
-  local : [3]i32 = a;
+clobber = fn(a: Array(Int32, 3)) -> Int32 {
+  local : Array(Int32, 3) = a;
   local[0] = 99;
   return local[0]
 };
 
-main :: fn -> i32 {
-  a : [3]i32 = [1, 2, 3];
-  seen : i32 = clobber(a);
+main = fn -> Int32 {
+  a : Array(Int32, 3) = [1, 2, 3];
+  seen : Int32 = clobber(a);
   return a[0] + seen
 };

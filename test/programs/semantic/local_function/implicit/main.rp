@@ -1,5 +1,5 @@
-main :: fn -> i32 {
-  double :: fn(value: i32) -> i32 {
+main = fn -> Int32 {
+  double = fn(value: Int32) -> Int32 {
     value * 2
   };
 

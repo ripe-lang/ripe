@@ -1,7 +1,7 @@
-exit : (i32) -> never : extern "C";
+exit : (Int) -> Never = extern "C";
 
-pick :: fn(a: bool, b: bool) -> i32 {
-  y := if a {
+pick = fn(a: Bool, b: Bool) -> Int {
+  y = if a {
     if b { 10 } else { exit(1) }
   } else {
     20
@@ -9,6 +9,6 @@ pick :: fn(a: bool, b: bool) -> i32 {
   return y
 };
 
-main :: fn -> i32 {
+main = fn -> Int {
   return pick(true, true)
 };

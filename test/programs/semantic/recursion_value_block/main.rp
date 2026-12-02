@@ -1,11 +1,11 @@
-collatz_steps :: fn(n: i32) -> i32 {
+collatz_steps = fn(n: Int32) -> Int32 {
   if n == 1 {
     0
   } else {
-    next := {
+    next = {
       if n % 2 == 0 { n / 2 } else { 3 * n + 1 }
     };
     1 + collatz_steps(next)
   }
 };
-main :: fn -> i32 { return collatz_steps(6) };
+main = fn -> Int32 { return collatz_steps(6) };

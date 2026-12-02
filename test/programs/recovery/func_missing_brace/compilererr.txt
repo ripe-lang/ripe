@@ -1,4 +1,4 @@
 error: expected `{`
-  at main.rp:2:3
-      return n * 2;
-      ^~~~~~ found `return`
+  at main.rp:1:30
+    scale = fn(n: Int32) -> Int32
+                                 ^ found end of line

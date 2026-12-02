@@ -1,8 +1,8 @@
 error: type mismatch
   at main.rp:2:10
       loop { 1 }
-             ^ expected (), found i32
+             ^ expected Unit, found Int
   at main.rp:2:3
       loop { 1 }
       ^~~~ a loop body gives ()
-help: ignore the value with `_ :=`
+help: ignore the value with `_ =`

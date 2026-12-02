@@ -30,7 +30,7 @@ type texpr_desc =
   | TBlock of tblock
   | TIf of (texpr * tblock) list * tblock option
   | TFor of Symbol.t * ty * texpr * tblock
-  | TBinding of Symbol.t * ty * texpr
+  | TBinding of Symbol.t option * ty * texpr
   | TReturn of texpr option
   | TBreak of int * texpr option
   | TContinue of int

@@ -22,17 +22,17 @@ let%expect_test "types: a type prints the way it is written" =
   show (func_ty [] TUnit C Variadic);
   [%expect
     {|
-    u8
-    f32
-    [3][2]char
+    UInt8
+    Float32
+    Array(Array(Char, 2), 3)
     Point
     Word
-    (i32, str) -> bool
-    extern "C" () -> ()
+    (Int32, String) -> Bool
+    extern "C" () -> Unit
     <unknown type>
-    never
-    extern "C" (cstr, ..) -> i32
-    extern "C" (..) -> ()
+    Never
+    extern "C" (CString, ..) -> Int32
+    extern "C" (..) -> Unit
     |}]
 
 let%expect_test "types: resolving walks down a chain of aliases" =
@@ -40,8 +40,8 @@ let%expect_test "types: resolving walks down a chain of aliases" =
   print_endline (show_ty (resolve_ty deep));
   print_endline (show_ty (resolve_ty (TInt I8)));
   [%expect {|
-    i64
-    i8
+    Int64
+    Int8
     |}]
 
 let%expect_test "types: an alias equals the type behind it" =
@@ -62,16 +62,16 @@ let%expect_test "types: an alias equals the type behind it" =
     (TAdt (keyname 1 "Point", [ TInt I64 ]));
   [%expect
     {|
-    Word equals i64 = true
-    Word equals i32 = false
-    <unknown type> equals i32 = true
-    i32 equals <unknown type> = true
-    [2]<unknown type> equals i32 = true
+    Word equals Int64 = true
+    Word equals Int32 = false
+    <unknown type> equals Int32 = true
+    Int32 equals <unknown type> = true
+    Array(<unknown type>, 2) equals Int32 = true
     Point equals Point = true
-    [2]Word equals [2]i64 = true
-    [2]Word equals [3]i64 = false
-    (Word) -> Word equals (i64) -> i64 = true
-    Point[Word] equals Point[i64] = true
+    Array(Word, 2) equals Array(Int64, 2) = true
+    Array(Word, 2) equals Array(Int64, 3) = false
+    (Word) -> Word equals (Int64) -> Int64 = true
+    Point[Word] equals Point[Int64] = true
     |}]
 
 let%expect_test "types: an error anywhere inside makes the type an error" =
@@ -86,12 +86,12 @@ let%expect_test "types: an error anywhere inside makes the type an error" =
   [%expect
     {|
     has_error <unknown type> = true
-    has_error [2]<unknown type> = true
+    has_error Array(<unknown type>, 2) = true
     has_error Bad = true
-    has_error (i32) -> <unknown type> = true
-    has_error (<unknown type>) -> () = true
+    has_error (Int32) -> <unknown type> = true
+    has_error (<unknown type>) -> Unit = true
     has_error Point[<unknown type>] = true
-    has_error [2]i32 = false
+    has_error Array(Int32, 2) = false
     |}]
 
 let%expect_test "types: only some kinds are unsigned or float" =
@@ -100,17 +100,17 @@ let%expect_test "types: only some kinds are unsigned or float" =
   List.iter (fun ty -> print_unary_pred "float" ty (is_float ty)) tys;
   [%expect
     {|
-    unsigned i32 = false
-    unsigned u32 = true
-    unsigned isize = false
-    unsigned usize = true
-    unsigned f64 = false
+    unsigned Int32 = false
+    unsigned UInt32 = true
+    unsigned ISize = false
+    unsigned USize = true
+    unsigned Float64 = false
     unsigned Word = false
-    float i32 = false
-    float u32 = false
-    float isize = false
-    float usize = false
-    float f64 = true
+    float Int32 = false
+    float UInt32 = false
+    float ISize = false
+    float USize = false
+    float Float64 = true
     float Word = false
     |}]
 
@@ -130,13 +130,13 @@ let%expect_test "types: a wide value takes the full eight bytes" =
   List.iter (fun ty -> print_unary_pred "wide" ty (is_wide ty)) tys;
   [%expect
     {|
-    wide i32 = false
-    wide i64 = true
-    wide usize = true
-    wide u32 = false
-    wide cstr = true
-    wide () -> () = true
-    wide f64 = false
+    wide Int32 = false
+    wide Int64 = true
+    wide USize = true
+    wide UInt32 = false
+    wide CString = true
+    wide () -> Unit = true
+    wide Float64 = false
     wide Word = true
     |}]
 
@@ -149,13 +149,13 @@ let%expect_test "types: a narrow signed divide needs the overflow check" =
     tys;
   [%expect
     {|
-    checked divide i8 = false
-    checked divide i16 = false
-    checked divide i32 = true
-    checked divide i64 = true
-    checked divide isize = true
-    checked divide u32 = false
-    checked divide u64 = false
+    checked divide Int8 = false
+    checked divide Int16 = false
+    checked divide Int32 = true
+    checked divide Int64 = true
+    checked divide ISize = true
+    checked divide UInt32 = false
+    checked divide UInt64 = false
     |}]
 
 let%expect_test "types: every integer kind reports its byte size" =
@@ -166,6 +166,7 @@ let%expect_test "types: every integer kind reports its byte size" =
   List.iter show int_kinds;
   [%expect
     {|
+    Integer 8 unsigned false
     I8 1 unsigned false
     I16 2 unsigned false
     I32 4 unsigned false
@@ -186,6 +187,7 @@ let%expect_test "types: a kind is limited by what it can hold" =
   List.iter show int_kinds;
   [%expect
     {|
+    Integer pos 9223372036854775807 neg -9223372036854775808
     I8 pos 127 neg 128
     I16 pos 32767 neg 32768
     I32 pos 2147483647 neg 2147483648
@@ -219,43 +221,53 @@ let%expect_test "types: a name maps back to the kind it spells" =
       | Some k -> show_float_kind k
       | None -> "none")
   in
-  show "i8";
-  show "usize";
-  show "f32";
-  show "bool";
+  show "Int8";
+  show "USize";
+  show "Float32";
+  show "Bool";
   show "I32";
   [%expect
     {|
-    i8 int I8 float none
-    usize int Usize float none
-    f32 int none float F32
-    bool int none float none
+    Int8 int I8 float none
+    USize int Usize float none
+    Float32 int none float F32
+    Bool int none float none
     I32 int none float none
     |}]
 
 let%expect_test "types: the builtin table covers every spelled out type" =
-  let show (name, t) = Printf.printf "%s %s\n" name (show_ty t) in
+  let show (name, b) =
+    let shown =
+      match b with
+      | Some t -> show_ty t
+      | None -> show_ty (TArray (TInt I32, 3))
+    in
+    Printf.printf "%s %s\n" name shown
+  in
   List.iter show builtins;
   [%expect
     {|
-    i8 i8
-    i16 i16
-    i32 i32
-    i64 i64
-    u8 u8
-    u16 u16
-    u32 u32
-    u64 u64
-    isize isize
-    usize usize
-    f32 f32
-    f64 f64
-    bool bool
-    char char
-    cstr cstr
-    str str
-    never never
-    type type
+    Int Int
+    Int8 Int8
+    Int16 Int16
+    Int32 Int32
+    Int64 Int64
+    UInt8 UInt8
+    UInt16 UInt16
+    UInt32 UInt32
+    UInt64 UInt64
+    ISize ISize
+    USize USize
+    Float32 Float32
+    Float64 Float64
+    Bool Bool
+    Char Char
+    CString CString
+    String String
+    Never Never
+    Type Type
+    Array Array(Int32, 3)
+    Unit Unit
     |}]
 
 let%expect_test "types: only the two named abis parse" =

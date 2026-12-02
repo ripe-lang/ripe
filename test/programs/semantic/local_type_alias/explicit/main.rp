@@ -1,5 +1,5 @@
-main : () -> i32 : fn() => {
-  Coord : type : i32;
+main : () -> Int32 = fn() => {
+  Coord : Type = Int32;
   x : Coord = 6;
   return x
 };

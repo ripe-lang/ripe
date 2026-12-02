@@ -1,10 +1,10 @@
-classify :: fn(n: i32) -> i32 {
+classify = fn(n: Int32) -> Int32 {
   return match n {
     0 => 100,
     1 => 200,
   }
 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   return classify(7)
 };

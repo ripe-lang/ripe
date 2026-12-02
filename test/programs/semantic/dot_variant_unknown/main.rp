@@ -1,5 +1,5 @@
-Color :: enum { Red, Green, Blue };
-main :: fn -> i32 {
-  c : Color = .Purple;
+Color = data { Red, Green, Blue };
+main = fn -> Int32 {
+  c : Color = .Purple; _ = c;
   0
 };

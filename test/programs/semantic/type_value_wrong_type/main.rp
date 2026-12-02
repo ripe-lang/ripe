@@ -1,2 +1,2 @@
-P : i32 : struct { x: i32 };
-T : type : 5;
+P : Int = data { x: Int };
+T : Type = 5;

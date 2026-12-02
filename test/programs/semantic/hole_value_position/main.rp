@@ -1,4 +1,5 @@
-main :: fn {
-  x := _;
-  buf : [4]u8 = _
+main = fn {
+  x = _; _ = x;
+  buf : Array(UInt8, 4) = _
+  _ = buf
 };

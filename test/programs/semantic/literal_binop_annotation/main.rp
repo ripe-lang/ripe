@@ -1,16 +1,16 @@
 // BROKEN: a global init can't be an expression yet
 
-A : i64 = 1 + 2;
+A : Int64 = 1 + 2;
 
-main :: fn -> i32 {
-  a : i64 = 1 + 2;
+main = fn -> Int32 {
+  a : Int64 = 1 + 2;
   if a != 3 { return 1 };
   if A != 3 { return 2 };
 
-  b : i64 = (1 + 2) * 3 - 4;
+  b : Int64 = (1 + 2) * 3 - 4;
   if b != 5 { return 3 };
 
-  c : u8 = 1 & 3 | 4;
+  c : UInt8 = 1 & 3 | 4;
   if c != 5 { return 4 };
 
   return 0

@@ -1,22 +1,18 @@
-// BROKEN: an array size can't be sizeof yet
+// BROKEN: an array size can't be $sizeof yet
 
-printf : (cstr, ..) -> i32 : extern "C";
-malloc : (u64) -> ptr : extern "C";
-free : (ptr) -> () : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-Pt :: struct { x: i32, y: i32 };
+Pt = data { x: Int32, y: Int32 };
 
-take :: fn(n: u8) -> i32 { return n };
+take = fn(n: UInt8) -> Int32 { return n };
 
-main :: fn -> i32 {
-  a : u64 = sizeof(Pt);
-  b : i32 = sizeof(i32);
-  c : u8 = sizeof(Pt);
-  d := sizeof(Pt);
-  buf : [sizeof(Pt)]u8 = _;
-  p := malloc(sizeof(Pt));
-  free(p);
-  printf("%llu %d %d %llu %d %d\n", a, b, cast(i32, c), d, cast(i32, buf.len),
-    take(sizeof(i32)));
+main = fn -> Int32 {
+  a : UInt64 = $sizeof(Pt);
+  b : Int32 = $sizeof(Int32);
+  c : UInt8 = $sizeof(Pt);
+  d = $sizeof(Pt);
+  buf : Array(UInt8, $sizeof(Pt)) = _;
+  printf("%llu %d %d %llu %d %d\n", a, b, $cast(Int32, c), d, $cast(Int32, buf.len),
+    take($sizeof(Int32)));
   return 0
 };

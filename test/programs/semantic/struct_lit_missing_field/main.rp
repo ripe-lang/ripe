@@ -1,6 +1,6 @@
 // BROKEN: a field left out still zeroes (the Struct literals rule)
-Point :: struct { x: i32, y: i32 };
-main :: fn -> i32 {
-  p := Point.{ x = 7 };
+Point = data { x: Int32, y: Int32 };
+main = fn -> Int32 {
+  p = Point.{ x = 7 }; _ = p;
   return 0
 };

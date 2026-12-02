@@ -1,11 +1,11 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int = extern "C";
 
-main :: fn -> i32 {
-  pairs := 0;
-  rows := 0;
-  for @outer i := 0..4 {
-    for j := 0..4 {
-      if j == 2 { continue @outer };
+main = fn -> Int {
+  pairs = 0;
+  rows = 0;
+  for :outer i = 0..4 {
+    for j = 0..4 {
+      if j == 2 { continue :outer };
       printf("%d%d ", i, j);
       pairs += 1
     };

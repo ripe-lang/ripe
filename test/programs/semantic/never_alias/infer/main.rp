@@ -1,15 +1,15 @@
-exit : (i32) -> never : extern "C";
+exit : (Int32) -> Never = extern "C";
 
-Never : _ : never;
+Bottom : _ = Never;
 
-die : _ : fn() -> Never => {
+die : _ = fn() -> Bottom => {
   exit(7)
 };
 
-pick : _ : fn(b: bool) -> i32 => {
+pick : _ = fn(b: Bool) -> Int32 => {
   if b { 1 } else { die() }
 };
 
-main : _ : fn() -> i32 => {
+main : _ = fn() -> Int32 => {
   return pick(false)
 };

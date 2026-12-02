@@ -1,10 +1,10 @@
-main :: fn -> i32 {
-  max_i : i64 = 9223372036854775807;
-  max_u : u64 = 18446744073709551615;
-  diff : i64 = max_i - 9223372036854775800;
-  wrapped : u64 = max_u + 1;
+main = fn -> Int32 {
+  max_i : Int64 = 9223372036854775807;
+  max_u : UInt64 = 18446744073709551615;
+  diff : Int64 = max_i - 9223372036854775800;
+  wrapped : UInt64 = max_u + 1;
   if wrapped == 0 {
-    return cast(i32, diff)
+    return $cast(Int32, diff)
   };
   return 0
 };

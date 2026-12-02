@@ -1,21 +1,21 @@
 // BROKEN: waiting on the new parser recovery
-helper :: fn(n: i32) -> i32
-  a1 : i32 = n;
-  a2 : i32 = a1 + n;
-  a3 : i32 = a2 + n;
-  a4 : i32 = a3 + n;
-  a5 : i32 = a4 + n;
-  a6 : i32 = a5 + n;
-  a7 : i32 = a6 + n;
-  a8 : i32 = a7 + n;
-  a9 : i32 = a8 + n;
-  a10 : i32 = a9 + n;
-  a11 : i32 = a10 + n;
-  a12 : i32 = a11 + n;
-  a13 : i32 = a12 + n;
-  a14 : i32 = a13 + n;
-  a15 : i32 = a14 + n;
-  a16 : i32 = a15 + n;
+helper = fn(n: Int32) -> Int32
+  a1 : Int32 = n;
+  a2 : Int32 = a1 + n;
+  a3 : Int32 = a2 + n;
+  a4 : Int32 = a3 + n;
+  a5 : Int32 = a4 + n;
+  a6 : Int32 = a5 + n;
+  a7 : Int32 = a6 + n;
+  a8 : Int32 = a7 + n;
+  a9 : Int32 = a8 + n;
+  a10 : Int32 = a9 + n;
+  a11 : Int32 = a10 + n;
+  a12 : Int32 = a11 + n;
+  a13 : Int32 = a12 + n;
+  a14 : Int32 = a13 + n;
+  a15 : Int32 = a14 + n;
+  a16 : Int32 = a15 + n;
   return a16
 };
-main :: fn -> i32 { return helper(2) };
+main = fn -> Int32 { return helper(2) };

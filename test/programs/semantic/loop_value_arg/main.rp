@@ -1,9 +1,9 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int = extern "C";
 
-twice :: fn(x: i32) -> i32 { return x * 2 };
+twice = fn(x: Int) -> Int { return x * 2 };
 
-main :: fn -> i32 {
-  n := 0;
+main = fn -> Int {
+  n = 0;
   printf("%d\n", twice(loop { n += 1; if n == 5 { break n } }));
   return twice(loop { break 3 })
 };

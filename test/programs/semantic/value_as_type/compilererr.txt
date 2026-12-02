@@ -1,8 +1,8 @@
 error: type mismatch
   at main.rp:4:7
-      a : p = 1;
-          ^ expected type, found i32
+      a : p = 1; _ = a;
+          ^ expected Type, found Int
 error: type mismatch
   at main.rp:5:7
-      b : f = 1;
-          ^ expected type, found () -> i32
+      b : f = 1; _ = b;
+          ^ expected Type, found () -> Int

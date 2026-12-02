@@ -1,5 +1,5 @@
-puts : (cstr) -> i32 : extern "C";
+puts : (CString) -> Int32 = extern "C";
 
-main : () -> () : fn() => {
-  _ : i32 = puts("import")
+main : () -> () = fn() => {
+  _ : Int32 = puts("import")
 };

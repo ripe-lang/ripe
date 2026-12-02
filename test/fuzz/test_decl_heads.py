@@ -4,22 +4,22 @@ import sys
 import harness
 
 HEADS = (
-    ("valid", "n: i32 = 1", True),
-    ("extra_name", "q n: i32 = 1", True),
-    ("two_extra", "q f n: i32 = 1", True),
-    ("three_extra", "q f x n: i32 = 1", True),
-    ("no_colon", "n i32 = 1", True),
-    ("no_colon_no_init", "n i32", True),
-    ("extra_and_no_colon", "q n i32 = 1", True),
+    ("valid", "n: Int32 = 1", True),
+    ("extra_name", "q n: Int32 = 1", True),
+    ("two_extra", "q f n: Int32 = 1", True),
+    ("three_extra", "q f x n: Int32 = 1", True),
+    ("no_colon", "n Int32 = 1", True),
+    ("no_colon_no_init", "n Int32", True),
+    ("extra_and_no_colon", "q n Int32 = 1", True),
     ("no_type", "n: = 1", True),
-    ("no_assign", "n: i32 1", True),
-    ("double_colon", "n:: i32 = 1", True),
-    ("colon_for_assign", "n: i32 : 1", True),
-    ("trailing_comma", "n: i32 = 1,", True),
-    ("no_init", "n: i32", True),
-    ("no_name", ": i32 = 1", False),
-    ("number_name", "99: i32 = 1", False),
-    ("keyword_name", "fn: i32 = 1", False),
+    ("no_assign", "n: Int32 1", True),
+    ("double_colon", "n = Int32 = 1", True),
+    ("colon_for_assign", "n: Int32 : 1", True),
+    ("trailing_comma", "n: Int32 = 1,", True),
+    ("no_init", "n: Int32", True),
+    ("no_name", ": Int32 = 1", False),
+    ("number_name", "99: Int32 = 1", False),
+    ("keyword_name", "fn: Int32 = 1", False),
 )
 
 BOUND = 2

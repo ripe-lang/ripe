@@ -1,6 +1,18 @@
 (* SPDX-License-Identifier: Apache-2.0 *)
 
-type int_kind = I8 | I16 | I32 | I64 | U8 | U16 | U32 | U64 | Isize | Usize
+type int_kind =
+  | Integer
+  | I8
+  | I16
+  | I32
+  | I64
+  | U8
+  | U16
+  | U32
+  | U64
+  | Isize
+  | Usize
+
 type float_kind = F32 | F64
 type func_abi = Ripe | C | AbiError
 type func_arity = Fixed | Variadic
@@ -46,7 +58,7 @@ val pp_func_abi : Format.formatter -> func_abi -> unit
 val show_func_abi : func_abi -> string
 val func_abi_of_string : string -> func_abi option
 val pp_adt_kind : Format.formatter -> adt_kind -> unit
-val builtins : (string * ty) list
+val builtins : (string * ty option) list
 val pp_ty : Format.formatter -> ty -> unit
 val show_ty : ty -> string
 val resolve_ty : ty -> ty

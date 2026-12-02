@@ -1,14 +1,14 @@
-main :: fn -> i32 {
-  x : i64 = ~53;
+main = fn -> Int32 {
+  x : Int64 = ~53;
   if x != -54 { return 1 };
 
-  y : i64 = -(1 + 2);
+  y : Int64 = -(1 + 2);
   if y != -3 { return 2 };
 
-  z : i64 = ~(1 + 2);
+  z : Int64 = ~(1 + 2);
   if z != -4 { return 3 };
 
-  c : u8 = ~5 & 255;
+  c : UInt8 = ~5 & 255;
   if c != 250 { return 4 };
 
   return 0

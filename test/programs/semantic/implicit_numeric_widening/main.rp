@@ -1,26 +1,26 @@
 // BROKEN: a global init can't read another global yet
 
-SMALL : u8 = 200;
-WIDE : u32 = SMALL;
-GLOBAL : i64 = SMALL;
+SMALL : UInt8 = 200;
+WIDE : UInt32 = SMALL;
+GLOBAL : Int64 = SMALL;
 
-main :: fn -> i32 {
-  signed : i8 = -5;
-  unsigned : u8 = 255;
-  single : f32 = 2.5;
+main = fn -> Int32 {
+  signed : Int8 = -5;
+  unsigned : UInt8 = 255;
+  single : Float32 = 2.5;
 
-  signed_wide : i64 = signed;
-  unsigned_wide : i64 = unsigned;
-  double : f64 = single;
-  sum := signed + unsigned_wide;
-  values := [signed, unsigned_wide];
-  branch := if true { signed } else { unsigned_wide };
-  matched := match true { true => unsigned, false => signed_wide };
-  looped := loop { if false { break signed }; break unsigned_wide };
-  loop_literal := loop { if false { break 1 }; break 255u64 };
-  mixed_signed : i32 = -5;
-  mixed_unsigned : u32 = 10;
-  mixed := mixed_signed + mixed_unsigned;
+  signed_wide : Int64 = signed;
+  unsigned_wide : Int64 = unsigned;
+  double : Float64 = single;
+  sum = signed + unsigned_wide;
+  values = [signed, unsigned_wide];
+  branch = if true { signed } else { unsigned_wide };
+  matched = match true { true => unsigned, false => signed_wide };
+  looped = loop { if false { break signed }; break unsigned_wide };
+  loop_literal = loop { if false { break 1 }; break 255UInt64 };
+  mixed_signed : Int32 = -5;
+  mixed_unsigned : UInt32 = 10;
+  mixed = mixed_signed + mixed_unsigned;
 
   if signed_wide != -5 { return 1 };
   if unsigned_wide != 255 { return 2 };

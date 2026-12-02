@@ -1,12 +1,12 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-main :: fn -> i32 {
-  a : char = 'A';
-  newline : char = '\n';
-  emoji : char = '😀';
-  lo : char = '\0';
-  printf("%d %d %d %d\n", cast(i32, a), cast(i32, newline), cast(i32, emoji), cast(i32, lo));
-  if a == 'A' { _ := printf("eq\n") };
-  if a < 'B' { _ := printf("lt\n") };
-  return cast(i32, a)
+main = fn -> Int32 {
+  a : Char = 'A';
+  newline : Char = '\n';
+  emoji : Char = '😀';
+  lo : Char = '\0';
+  printf("%d %d %d %d\n", $cast(Int32, a), $cast(Int32, newline), $cast(Int32, emoji), $cast(Int32, lo));
+  if a == 'A' { _ = printf("eq\n") };
+  if a < 'B' { _ = printf("lt\n") };
+  return $cast(Int32, a)
 };

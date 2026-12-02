@@ -1,17 +1,17 @@
-Pair :: struct {
-  x: i32,
-  y: i32,
+Pair = data {
+  x: Int32,
+  y: Int32,
 };
 
-make_pair :: fn(x: i32, y: i32) -> Pair {
+make_pair = fn(x: Int32, y: Int32) -> Pair {
   return Pair.{ x = x, y = y }
 };
 
-sum_pair :: fn(value: Pair) -> i32 {
+sum_pair = fn(value: Pair) -> Int32 {
   return value.x + value.y
 };
 
-main :: fn -> i32 {
-  make : (i32, i32) -> Pair = make_pair;
+main = fn -> Int32 {
+  make : (Int32, Int32) -> Pair = make_pair;
   return sum_pair(make(8, 13))
 };

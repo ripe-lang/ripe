@@ -91,10 +91,10 @@ let rec dump_expr e =
       ^ Ripe.Interner.text name.value
       ^ " " ^ dump_expr iter ^ " " ^ dump_block body ^ ")"
   | Binding b ->
-      let head =
-        match b.binder with RunTime -> "(bind " | CompileTime -> "(:: "
-      in
-      head ^ dump_ident b.bind_name
+      "(bind "
+      ^ (match b.bind_target with
+        | Ripe.Ast.BindName name -> dump_ident name
+        | Ripe.Ast.BindHole _ -> "_")
       ^ (match Ripe.Ast.bind_value b with
         | Some e -> " " ^ dump_expr e
         | None -> "")
@@ -136,7 +136,6 @@ let rec dump_expr e =
             ^ ")"
       in
       "(enum_type" ^ String.concat "" (List.map variant variants) ^ ")"
-  | ArrayType (n, t) -> "[" ^ dump_expr n ^ "]" ^ dump_expr t
   | FuncType (_, params, ret) ->
       let ps = String.concat ", " (List.map dump_expr params) in
       "(" ^ ps ^ ") -> " ^ dump_expr ret
@@ -158,9 +157,9 @@ and dump_block body =
 
 let dump_tokens src =
   Diag.fresh ();
-  let lexbuf = Ripe.Lexer.lexbuf_of_string src in
+  let lexer = Ripe.Lexer.of_string src in
   let rec go () =
-    let t, _ = Ripe.Lexer.read lexbuf in
+    let t, _ = Ripe.Lexer.read lexer in
     print_endline (tok_str t);
     if t <> Ripe.Tokens.EOF then go ()
   in

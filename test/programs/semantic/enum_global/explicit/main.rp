@@ -1,11 +1,11 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-State : type : enum { Idle, Busy };
+State : Type = data { Idle, Busy };
 
 start : State = State.Idle;
 current : State = State.Idle;
 
-main : () -> i32 : fn() => {
+main : () -> Int32 = fn() => {
   current = State.Busy;
   printf("%d %d\n", start == State.Idle, current == State.Busy);
   return 0

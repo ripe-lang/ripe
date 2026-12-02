@@ -1,6 +1,6 @@
-List : type : enum { Nil, Cons(i32, List) };
-Tree :: enum { Leaf, Node(Tree, Tree) };
+List : Type = data { Nil, Cons(Int32, List) };
+Tree = data { Leaf, Node(Tree, Tree) };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   0
 };

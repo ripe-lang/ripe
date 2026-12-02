@@ -1,13 +1,13 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int = extern "C";
 
-main :: fn -> i32 {
-  hits := 0;
-  for @outer i := 0..4 {
-    for j := 0..4 {
-      if i * 4 + j == 6 { break @outer };
+main = fn -> Int {
+  hits = 0;
+  for :outer i = 0..4 {
+    for j = 0..4 {
+      if i * 4 + j == 6 { break :outer };
       hits += 1
     };
-    _ := printf("|")
+    _ = printf("|")
   };
   printf(" hits=%d\n", hits);
   return hits

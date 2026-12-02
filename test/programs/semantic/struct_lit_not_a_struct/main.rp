@@ -1,10 +1,10 @@
-Point :: struct { x: i32, y: i32 };
-Color :: enum { Red };
-main :: fn -> i32 {
-  p := Point.{ 1, 2 };
-  a := p.{ 1, 2 };
-  b := i32.{ 1 };
-  c := Color.{ };
-  d := nope.{ 1 };
+Point = data { x: Int32, y: Int32 };
+Color = data { Red };
+main = fn -> Int32 {
+  p = Point.{ 1, 2 };
+  a = p.{ 1, 2 }; _ = a;
+  b = Int32.{ 1 }; _ = b;
+  c = Color.{ }; _ = c;
+  d = nope.{ 1 }; _ = d;
   return 0
 };

@@ -1,8 +1,8 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-main :: fn -> i32 {
-  Step :: enum { First, Second };
-  s := Step.Second;
+main = fn -> Int32 {
+  Step = data { First, Second };
+  s = Step.Second;
   printf("%d\n", s == Step.Second);
   return 0
 };

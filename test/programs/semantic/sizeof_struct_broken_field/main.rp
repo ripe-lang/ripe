@@ -1,7 +1,7 @@
-Holder :: struct {
-  bad -1 i32,
+Holder = data {
+  bad -1 Int32,
 };
 
-main :: fn -> i32 {
-  return cast(i32, sizeof(Holder))
+main = fn -> Int32 {
+  return $cast(Int32, $sizeof(Holder))
 };

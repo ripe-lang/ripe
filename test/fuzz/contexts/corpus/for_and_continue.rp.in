@@ -1,6 +1,6 @@
-main :: fn() -> i32 {
-  acc : i32 = 0;
-  for i := 0..4 {
+main = fn() -> Int32 {
+  acc : Int32 = 0;
+  for i = 0..4 {
     if i == 2 { continue };
     acc = acc + i
   };

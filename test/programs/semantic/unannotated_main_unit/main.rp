@@ -1,9 +1,9 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-announce :: fn(s: cstr) {
-  _ := printf(s)
+announce = fn(s: CString) {
+  _ = printf(s)
 };
 
-main :: fn {
+main = fn {
   announce("done\n")
 };

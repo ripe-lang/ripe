@@ -3,8 +3,8 @@
 {
 open Tokens
 
-let max_intsuf_len = String.length "isize"
-let max_floatsuf_len = String.length "f32"
+let max_intsuf_len = String.length "UInt64"
+let max_floatsuf_len = String.length "Float32"
 
 (* A span is a plain offset so the lexbuf needs no positions *)
 let lexbuf_of_string src =
@@ -21,7 +21,7 @@ let int_token suf text =
 (* The suffix parser stays OUT of the lexer rule *)
 let split_int_suffix text =
   let start = max 0 (String.length text - max_intsuf_len) in
-  let is_suffix_start = function 'i' | 'u' -> true | _ -> false in
+  let is_suffix_start = function 'I' | 'U' -> true | _ -> false in
   match String.find_first_index is_suffix_start ~start text with
   | None -> (text, None)
   | Some i ->
@@ -40,7 +40,7 @@ let decimal_int_token text =
 let float_token text =
   let len = String.length text in
   let start = len - max_floatsuf_len in
-  if start > 0 && text.[start] = 'f' then
+  if start > 0 && text.[start] = 'F' then
     let body, suffix = String.cut_first start text in
     FLOAT (float_of_string body, Some suffix)
   else FLOAT (float_of_string text, None)
@@ -65,8 +65,8 @@ let octdigs = octdig (octdig | '_')*
 let exp     = ['e' 'E'] ['+' '-']? decdigs
 let alpha   = ['a'-'z' 'A'-'Z' '_']
 let alnum   = alpha | decdig
-let intsuf  = ('i' | 'u') ("8" | "16" | "32" | "64" | "size")
-let floatsuf = 'f' ("32" | "64")
+let intsuf  = "Int" | ("Int" | "UInt") ("8" | "16" | "32" | "64") | "ISize" | "USize"
+let floatsuf = "Float" ("32" | "64")
 let white   = [' ' '\t']+
 let newline = '\r' | '\n' | "\r\n"
 
@@ -142,6 +142,7 @@ rule read_token = parse
   | ',' { COMMA }
   | '^' { CARET }
   | '@' { AT }
+  | '$' { DOLLAR }
   (* TODO(ede5): The lexer should take \u{...} escapes in chars and strings *)
   | "'\\0'" { CHAR 0 }
   | "'\\n'" { CHAR (Char.code '\n') }
@@ -214,7 +215,7 @@ and read_block_comment depth = parse
   | _ { read_block_comment depth lexbuf }
 
 {
-let read lexbuf =
+let lex lexbuf =
   let t = read_token lexbuf in
   let span = lexbuf_span lexbuf in
   begin match t with
@@ -222,4 +223,82 @@ let read lexbuf =
   | _ -> ()
   end;
   (t, span)
+
+type t = {
+  lexbuf : Lexing.lexbuf;
+  mutable last : token;
+  mutable last_hi : int;
+  mutable pending : (token * Span.t) option;
+  mutable depth : int;
+}
+
+let of_string src =
+  {
+    lexbuf = lexbuf_of_string src;
+    last = SEMI;
+    last_hi = 0;
+    pending = None;
+    depth = 0;
+  }
+
+let ends_step = function
+  | IDENT _ | INT _ | FLOAT _ | STRING _ | CHAR _ | TRUE | FALSE | BREAK
+  | CONTINUE | RETURN | RPAREN | RBRACKET | RBRACE | UNDERSCORE ->
+      true
+  | _ -> false
+
+let is_infix = function
+  | PLUS | MINUS | STAR | SLASH | PERCENT | EQ | NEQ | LT | GT | LTE | GTE
+  | AND | OR | AMP | PIPE | CARET | LSHIFT | RSHIFT ->
+      true
+  | _ -> false
+
+let has_line_break lexbuf lo hi =
+  let rec go i =
+    i < hi
+    && (match Bytes.get lexbuf.Lexing.lex_buffer i with
+       | '\n' | '\r' -> true
+       | _ -> go (i + 1))
+  in
+  go lo
+
+let space_at lexbuf i =
+  i < lexbuf.Lexing.lex_buffer_len
+  && match Bytes.get lexbuf.Lexing.lex_buffer i with
+     | ' ' | '\t' -> true
+     | _ -> false
+
+(* The space keeps -1 on its own line a value of its own *)
+let goes_on lexbuf (t, span) =
+  match t with
+  | RPAREN | RBRACKET | RBRACE -> true
+  | t -> is_infix t && space_at lexbuf (Span.hi span)
+
+let emit st ((t, span) as tok) =
+  begin match t with
+  | LPAREN | LBRACKET | LBRACE -> st.depth <- st.depth + 1
+  | RPAREN | RBRACKET | RBRACE -> st.depth <- st.depth - 1
+  | _ -> ()
+  end;
+  st.last <- t;
+  st.last_hi <- Span.hi span;
+  tok
+
+let read st =
+  match st.pending with
+  | Some tok ->
+      st.pending <- None;
+      emit st tok
+  | None ->
+      let tok = lex st.lexbuf in
+      if
+        ends_step st.last
+        && (if fst tok = EOF then st.depth <= 0
+            else has_line_break st.lexbuf st.last_hi (Span.lo (snd tok)))
+        && not (goes_on st.lexbuf tok)
+      then begin
+        st.pending <- Some tok;
+        emit st (SEMI, Span.make ~lo:st.last_hi ~hi:st.last_hi)
+      end
+      else emit st tok
 }

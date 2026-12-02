@@ -4,7 +4,7 @@ import sys
 
 import harness
 
-TYPES = ("i8", "i16", "i32", "i64", "u8", "u32", "bool", "f64")
+TYPES = ("Int8", "Int16", "Int32", "Int64", "UInt8", "UInt32", "Bool", "Float64")
 JUNK = (
     ",",
     ";;",
@@ -22,10 +22,10 @@ JUNK = (
 CLOSERS = (")", "}", "]", ")]", "}}")
 NAMES = "abcdefghijklmnopqrstuvwxyz"
 
-FIELD_TYPES = (("i32", "0"), ("[2]i32", "[0, 0]"))
-PARAM_TYPES = FIELD_TYPES + (("(i32) -> i32", "h0"),)
+FIELD_TYPES = (("Int32", "0"), ("Array(Int32, 2)", "[0, 0]"))
+PARAM_TYPES = FIELD_TYPES + (("(Int32) -> Int32", "h0"),)
 
-PRELUDE = "h0 :: fn(a: i32) -> i32 { return a };\n"
+PRELUDE = "h0 = fn(a: Int32) -> Int32 { return a };\n"
 
 RUNS = 1200
 
@@ -35,30 +35,30 @@ def struct_decl(i, n):
     body = "\n".join(f"  {NAMES[j]}: {t}," for j, (t, _) in enumerate(picks))
     args = ", ".join(lit for _, lit in picks)
 
-    return f"S{i} :: struct {{\n{body}\n}};", [f"s{i} := S{i}.{{ {args} }}"], []
+    return f"S{i} = data {{\n{body}\n}};", [f"s{i} = S{i}.{{ {args} }}"], []
 
 
 def enum_decl(i, n):
     body = "\n".join(f"  V{j}," for j in range(n))
 
-    return f"E{i} :: enum {{\n{body}\n}};", [f"_e{i} := E{i}.V0"], []
+    return f"E{i} = data {{\n{body}\n}};", [f"_e{i} = E{i}.V0"], []
 
 
 def func_decl(i, n):
     picks = [PARAM_TYPES[j % len(PARAM_TYPES)] for j in range(n)]
     ps = ", ".join(f"{NAMES[j]}: {t}" for j, (t, _) in enumerate(picks))
     args = ", ".join(lit for _, lit in picks)
-    text = f"f{i} :: fn({ps}) -> i32 {{\n  return 0;\n}};"
+    text = f"f{i} = fn({ps}) -> Int32 {{\n  return 0\n}};"
 
-    return text, [f"r{i} := f{i}({args})"], [f"r{i}"]
+    return text, [f"r{i} = f{i}({args})"], [f"r{i}"]
 
 
-# Main never calls this one because the linker has no symbol to find
+# The entry function skips imports because they have no local definition
 def import_decl(i, n):
     picks = [PARAM_TYPES[j % len(PARAM_TYPES)] for j in range(n)]
     ps = ", ".join(t for t, _ in picks)
 
-    return f'x{i} : ({ps}) -> i32 : extern "C";', [], []
+    return f'x{i} : ({ps}) -> Int32 = extern "C";', [], []
 
 
 BUILDERS = (struct_decl, enum_decl, func_decl, import_decl)
@@ -125,7 +125,7 @@ def corrupt(rng, text):
         lines[i] = lines[i].replace(":", "", 1)
         mode = "keeps"
     elif how == 2:
-        lines[i] = "  99: i32" if ":" in lines[i] else "  99"
+        lines[i] = "  99: Int32" if ":" in lines[i] else "  99"
         mode = "keeps"
     else:
         lines[i] += " " + rng.choice(JUNK)
@@ -138,14 +138,14 @@ def build_main(uses, terms):
     body = "".join(f"  {u};\n" for u in uses)
     total = " + ".join(terms) if terms else "0"
 
-    return f"main :: fn() -> i32 {{\n{body}  return {total};\n}};\n"
+    return f"main = fn() -> Int32 {{\n{body}  return {total}\n}};\n"
 
 
 def make_case(rng):
     if rng.random() < 0.15:
-        src = "P :: struct {\n  x: i32,\n};\n"
+        src = "P = data {\n  x: Int32,\n};\n"
         src += rng.choice(CLOSERS) + "\n"
-        src += "main :: fn() -> i32 {\n  p : P;\n  return p.x;\n};\n"
+        src += "main = fn() -> Int32 {\n  p : P;\n  return p.x\n};\n"
 
         return src, False, "delim", 1, None
 

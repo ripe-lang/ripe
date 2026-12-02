@@ -1,5 +1,5 @@
-main :: fn -> i32 {
-  n : i32 = 0;
-  _x := { for i := 0..3 { n = n + i } };
+main = fn -> Int {
+  n : Int = 0;
+  _ = { for i = 0..3 { n = n + i } };
   n
 };

@@ -1,11 +1,11 @@
-main :: fn -> i32 {
-  first := {
-    value :: fn -> i32 { 8 };
+main = fn -> Int32 {
+  first = {
+    value = fn -> Int32 { 8 };
     value()
   };
 
-  second := {
-    value :: fn -> i32 { 10 };
+  second = {
+    value = fn -> Int32 { 10 };
     value()
   };
 

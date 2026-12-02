@@ -1,6 +1,6 @@
-Point :: struct { x: i32 };
-main :: fn -> i32 {
-  Point := 3;
-  p := Point.{ x = 1 };
+Point = data { x: Int32 };
+main = fn -> Int32 {
+  Point = 3;
+  p = Point.{ x = 1 }; _ = p;
   return 0
 };

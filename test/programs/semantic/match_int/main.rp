@@ -1,6 +1,6 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-classify :: fn(n: i32) -> i32 {
+classify = fn(n: Int32) -> Int32 {
   return match n {
     0 => 100,
     1 => 200,
@@ -9,7 +9,7 @@ classify :: fn(n: i32) -> i32 {
   }
 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   printf("%d %d %d %d\n", classify(0), classify(1), classify(2), classify(7));
   return 0
 };

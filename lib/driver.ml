@@ -53,8 +53,7 @@ let file_tokens filename =
   let src = read_file filename in
   if not (String.is_valid_utf_8 src) then
     die (Printf.sprintf "not valid UTF-8: %s" filename);
-  let lexbuf = Lexer.lexbuf_of_string src in
-  dump_tokens Lexer.read lexbuf
+  dump_tokens Lexer.read (Lexer.of_string src)
 
 let load filename =
   try Program.load filename with

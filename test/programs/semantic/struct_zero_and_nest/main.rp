@@ -1,14 +1,14 @@
-Point :: struct { x: i32, y: i32 };
+Point = data { x: Int32, y: Int32 };
 
-Rect :: struct { origin: Point, w: i32, h: i32 };
+Rect = data { origin: Point, w: Int32, h: Int32 };
 
-area :: fn(r: Rect) -> i32 {
+area = fn(r: Rect) -> Int32 {
   return r.w * r.h
 };
 
-main :: fn -> i32 {
-  p := Point.{ x = 3, y = 4 };
-  q := Point.{ x = 1 };
-  r := Rect.{ origin = p, w = 2, h = 5 };
+main = fn -> Int32 {
+  p = Point.{ x = 3, y = 4 };
+  q = Point.{ x = 1 };
+  r = Rect.{ origin = p, w = 2, h = 5 };
   return p.x + p.y + q.x + q.y + area(r) + r.origin.x
 };

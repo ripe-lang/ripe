@@ -1,9 +1,9 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-Dir :: enum { North, East, South, West };
+Dir = data { North, East, South, West };
 
-main :: fn -> i32 {
-  route : [3]Dir = [Dir.North, Dir.West, Dir.East];
+main = fn -> Int32 {
+  route : Array(Dir, 3) = [Dir.North, Dir.West, Dir.East];
   route[1] = Dir.South;
   printf("%d %d %d\n", route[0] == Dir.North, route[1] == Dir.South, route[2] == Dir.East);
   return 0

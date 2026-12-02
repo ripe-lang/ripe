@@ -1,5 +1,5 @@
-puts :: extern "C";
+puts = extern "C";
 
-main :: fn {
+main = fn {
   puts("import")
 };

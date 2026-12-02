@@ -28,7 +28,6 @@ type binop =
   | Rshift
 
 type unop = Neg | Not | BitNot
-type binder = RunTime | CompileTime
 
 type expr_desc =
   | Int of int64 * string option
@@ -66,7 +65,6 @@ type expr_desc =
   | StructType of field list
   | EnumType of variant list
   | FuncType of abi * expr list * expr
-  | ArrayType of expr * expr
   | Hole
   | Extern of string spanned
 
@@ -83,12 +81,13 @@ and pattern_desc =
   | PatVariant of expr * pattern list
 
 and binding = {
-  bind_name : ident;
-  binder : binder;
+  bind_target : bind_target;
+  bind_plain : bool;
   bind_form : bind_form;
   bind_span : span;
 }
 
+and bind_target = BindName of ident | BindHole of span
 and bind_form = Typed of typ * expr | Inferred of expr | Declared of typ
 and typ = expr
 

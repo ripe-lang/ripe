@@ -1,1 +1,1 @@
-Color :: enum { Red, 9, Green };
+Color = data { Red, 9, Green };

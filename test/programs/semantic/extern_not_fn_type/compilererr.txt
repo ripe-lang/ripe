@@ -1,4 +1,4 @@
 error: type mismatch
   at main.rp:1:9
-    count : i32 : extern "C";
-            ^~~ expected function type, found i32
+    count : Int32 = extern "C";
+            ^~~~~ expected function type, found Int32

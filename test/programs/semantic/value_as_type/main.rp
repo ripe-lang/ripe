@@ -1,7 +1,7 @@
-f :: fn -> i32 { return 0 };
-main :: fn -> i32 {
-  p := 1;
-  a : p = 1;
-  b : f = 1;
+f = fn -> Int { return 0 };
+main = fn -> Int {
+  p = 1;
+  a : p = 1; _ = a;
+  b : f = 1; _ = b;
   return 0
 };

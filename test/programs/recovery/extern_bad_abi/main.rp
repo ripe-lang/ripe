@@ -1,1 +1,1 @@
-puts : (cstr) -> i32 : extern fn;
+puts : (CString) -> Int32 = extern fn;

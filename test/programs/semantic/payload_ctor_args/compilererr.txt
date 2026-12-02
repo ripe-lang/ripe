@@ -1,12 +1,12 @@
 error: wrong number of arguments
   at main.rp:4:15
-      s : Shape = Shape.Circle(1, 2);
+      s : Shape = Shape.Circle(1, 2); _ = s;
                   ^~~~~~~~~~~~~~~~~~ expected 1 argument, found 2
 error: type mismatch
-  at main.rp:5:21
-      t := Shape.Circle("a");
-                        ^~~ expected i32, found cstr
+  at main.rp:5:20
+      t = Shape.Circle("a"); _ = t;
+                       ^~~ expected Int32, found CString
 error: wrong number of arguments
   at main.rp:6:15
-      u : Shape = .Circle();
+      u : Shape = .Circle(); _ = u;
                   ^~~~~~~~~ expected 1 argument, found 0

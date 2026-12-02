@@ -1,4 +1,4 @@
-main : () -> i32 : fn() => {
-  add : (i32, i32) -> i32 : fn(x, y) => x + y;
+main : () -> Int32 = fn() => {
+  add : (Int32, Int32) -> Int32 = fn(x, y) => x + y;
   add(3, 4)
 };

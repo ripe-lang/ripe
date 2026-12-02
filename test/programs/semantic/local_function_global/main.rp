@@ -1,6 +1,6 @@
-base : i32 = 21;
+base : Int32 = 21;
 
-main :: fn -> i32 {
-  read :: fn -> i32 { base };
+main = fn -> Int32 {
+  read = fn -> Int32 { base };
   return read()
 };

@@ -1,9 +1,9 @@
-printf : (cstr, ..) -> i32 : extern "C";
-exit : (i32) -> never : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
+exit : (Int32) -> Never = extern "C";
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   printf("before\n");
-  _x : never = exit(4);
+  _x : Never = exit(4); _ = _x;
   printf("after\n");
   return 0
 };

@@ -67,16 +67,16 @@ type item =
     }
   | AliasItem of { decl : binding; body : typ; aliased : ty deferred ref }
 
-type named = Item of item | Builtin of ty
+type named = Item of item | Builtin of ty option
 
 type loop_result =
-  (* value := loop { continue } *)
+  (* value = loop { continue } *)
   | InferLoopResult
-  (* value : i64 = loop { break 5 } *)
+  (* value : Int64 = loop { break 5 } *)
   | ExpectLoopResult of ty
-  (* value := loop { if condition { break 1 } break 2 } *)
+  (* value = loop { if condition { break 1 } break 2 } *)
   | FlexibleLoopResult of ty * span * expr list
-  (* value := loop { if condition { break known_i32 } break known_i64 } *)
+  (* value = loop { if condition { break known_i32 } break known_i64 } *)
   | RigidLoopResult of ty * span * expr list
 
 type loop_ctx = {
@@ -133,42 +133,51 @@ let make_env ctx =
 let rec has_hole t =
   match t.edesc with
   | Hole -> true
-  | ArrayType (n, t) -> has_hole n || has_hole t
+  | Call (_, args) -> List.exists has_hole args
   | FuncType (_, ps, ret) -> List.exists has_hole ps || has_hole ret
   | _ -> false
 
-(* A :: of a fn is a function and any value that isn't a type errors as one *)
-let item_of_decl (Bind b) =
-  match (b.binder, bind_value b) with
-  | RunTime, _ ->
+(* A fn item is a function and any other item that isn't a type errors as one *)
+let item_of_decl uses (Bind b) =
+  let kind =
+    match Resolve.sym_at_opt uses b.bind_span with
+    | Some sym -> sym.Symbol.kind
+    | None -> Symbol.Global
+  in
+  match (kind, bind_value b) with
+  | Symbol.Global, _ ->
       GlobalItem
         { decl = b; declared_ty = ref Unstarted; typed = ref Unstarted }
-  | CompileTime, Some { edesc = Lambda lambda; _ } ->
+  | _, Some { edesc = Lambda lambda; _ } ->
       let func_annot =
         match b.bind_form with Typed (t, _) -> Some t | _ -> None
       in
       let def =
-        { func_name = b.bind_name; func_annot; lambda; func_span = b.bind_span }
+        {
+          func_name = Resolve.item_name b;
+          func_annot;
+          lambda;
+          func_span = b.bind_span;
+        }
       in
       FuncItem { def; fsig = ref Unstarted }
-  | CompileTime, Some { edesc = Extern abi; _ } ->
+  | _, Some { edesc = Extern abi; _ } ->
       ExternItem { decl = b; abi; fsig = ref Unstarted }
-  | CompileTime, Some { edesc = StructType fields; _ } ->
+  | _, Some { edesc = StructType fields; _ } ->
       let fields =
         List.map (fun f -> (Some f.field_name, f.field_typ)) fields
       in
-      let written = [ (b.bind_name, fields) ] in
+      let written = [ (Resolve.item_name b, fields) ] in
       AdtItem { decl = b; kind = Struct; written; info = ref Unstarted }
-  | CompileTime, Some { edesc = EnumType variants; _ } ->
+  | _, Some { edesc = EnumType variants; _ } ->
       let variant v =
         (v.variant_name, List.map (fun t -> (None, t)) v.variant_payload)
       in
       let written = List.map variant variants in
       AdtItem { decl = b; kind = Enum; written; info = ref Unstarted }
-  | CompileTime, Some value ->
-      (* TODO(4a55): a :: of a plain value like N :: 5 needs const eval *)
+  | _, Some value ->
       AliasItem { decl = b; body = value; aliased = ref Unstarted }
-  | CompileTime, None ->
+  | _, None ->
       Diagnostic.ice ~span:b.bind_span "compile time binding has no value"
 
 let sym env span = Resolve.sym_at env.ctx.symbols span
@@ -316,7 +325,7 @@ let common_ty current candidate =
 
 let unit_wanted span why d =
   Diagnostic.secondary span why d
-  |> Diagnostic.help "ignore the value with `_ :=`"
+  |> Diagnostic.help "ignore the value with `_ =`"
 
 let because cause d =
   match cause with
@@ -461,8 +470,8 @@ let check_int_lit ?cause e want target value =
   match adopt_int_lit e.espan want target false value with
   | Some typed -> typed
   | None ->
-      Diagnostic.emit (type_mismatch ?cause e.espan want (TInt I32));
-      mk e.espan (TInt I32) (TIntLit value)
+      Diagnostic.emit (type_mismatch ?cause e.espan want (TInt Integer));
+      mk e.espan (TInt Integer) (TIntLit value)
 
 let check_float_lit ?cause e want target value =
   match target with
@@ -485,8 +494,7 @@ let keyword_span span keyword =
 
 let adt_keyword_span e =
   match e.edesc with
-  | StructType _ -> keyword_span e.espan Tokens.STRUCT
-  | EnumType _ -> keyword_span e.espan Tokens.ENUM
+  | StructType _ | EnumType _ -> keyword_span e.espan Tokens.DATA
   | _ -> e.espan
 
 let type_as_value e =
@@ -499,20 +507,31 @@ let type_item ctx key =
   | Some ((Item (AdtItem _ | AliasItem _) | Builtin _) as named) -> Some named
   | Some (Item (FuncItem _ | ExternItem _ | GlobalItem _)) | None -> None
 
+let is_array env callee =
+  match callee.edesc with
+  | Ident _ -> (
+      match type_item env.ctx (key_at env.ctx callee.espan) with
+      | Some (Builtin None) -> true
+      | _ -> false)
+  | _ -> false
+
 let rec ty_of_ast env t =
   match t.edesc with
   | Ident name -> (
       match type_item env.ctx (key_at env.ctx t.espan) with
       | Some item -> named_ty env t.espan (Interner.text name) item
       | None -> value_as_type env t)
-  | ArrayType (({ edesc = Hole; _ } as size), _) -> ty_of_ast env size
-  | ArrayType (n, t) -> (
-      match ty_of_ast env t with
-      | ty when has_error ty -> TError
-      | ty -> (
-          match eval_array_size env n with
-          | Some len -> TArray (ty, len)
-          | None -> TError))
+  | Call (callee, args) when is_array env callee -> (
+      match args with
+      | [ _; ({ edesc = Hole; _ } as size) ] -> ty_of_ast env size
+      | [ elem; n ] -> (
+          match ty_of_ast env elem with
+          | ty when has_error ty -> TError
+          | ty -> (
+              match eval_array_size env n with
+              | Some len -> TArray (ty, len)
+              | None -> TError))
+      | _ -> array_arity t.espan args)
   | FuncType (abi, ps, ret) ->
       func_ty_of_ast abi ps (fun _ p -> ty_of_ast env p) (ty_of_ast env ret)
   | Unit -> TUnit
@@ -545,7 +564,7 @@ and fill_ty env t actual =
   match (t.edesc, resolve_ty actual) with
   | Hole, _ -> actual
   | _, TError -> TError
-  | ArrayType (n, t), TArray (a, len) -> (
+  | Call (callee, [ t; n ]), TArray (a, len) when is_array env callee -> (
       let len =
         match n.edesc with Hole -> Some len | _ -> eval_array_size env n
       in
@@ -651,7 +670,8 @@ and collect_func ctx item =
       let abi = resolve_named_abi name.value name.span in
       match b.bind_form with
       | Inferred _ | Declared _ ->
-          Diagnostic.emit (Diagnostic.error b.bind_name.span "missing type");
+          Diagnostic.emit
+            (Diagnostic.error (Resolve.item_name b).span "missing type");
           poisoned_sig
       | Typed (t, _) -> (
           match resolve_ty (ty_of_ast env t) with
@@ -676,8 +696,15 @@ and find_func env span =
   | Some s -> s
   | None -> Diagnostic.ice ~span "fn has no signature"
 
+and array_arity span args =
+  Diagnostic.emit
+    (Diagnostic.error span "wrong number of arguments"
+    |> Diagnostic.label "expected 2 arguments, found %d" (List.length args));
+  TError
+
 and named_ty env span shown = function
-  | Builtin ty -> ty
+  | Builtin (Some ty) -> ty
+  | Builtin None -> array_arity span []
   | Item (AdtItem _) -> TAdt (keyname_at env.ctx span shown, [])
   | Item (AliasItem { decl; body; aliased }) -> (
       match alias_body env.ctx decl body aliased with
@@ -690,7 +717,8 @@ and alias_body ctx b t aliased =
   match !aliased with
   | Completed ty -> Some ty
   | Running ->
-      Diagnostic.emit (Diagnostic.error b.bind_name.span "recursive type");
+      Diagnostic.emit
+        (Diagnostic.error (Resolve.item_name b).span "recursive type");
       None
   | Unstarted ->
       aliased := Running;
@@ -836,7 +864,7 @@ and synth_field env span te fname fspan =
 and synth env e =
   match e.edesc with
   | Int (n, suf) ->
-      let kind = match suf with Some s -> suffix_kind s | None -> I32 in
+      let kind = match suf with Some s -> suffix_kind s | None -> Integer in
       check_int_lit e (TInt kind) (TInt kind) n
   | UnOp (Neg, { edesc = Int (n, Some s); _ }) ->
       let kind = suffix_kind s in
@@ -861,6 +889,9 @@ and synth env e =
       | Func | LocalFunc | Extern | Global | Local | Param | ForVar | MatchBind
         ->
           mk e.espan (find_var env e.espan) (TIdent s))
+  | Call (callee, _) when is_array env callee ->
+      if has_error (ty_of_ast env e) then error_expr e.espan
+      else mk e.espan TType TTypeExpr
   | Call (callee, args) -> synth_call env e.espan callee args
   | BinOp (op, l, r) -> synth_binop env e.espan op l r
   | Assign (base, l, r) -> synth_assign env e.espan base l r
@@ -897,7 +928,7 @@ and synth env e =
   | Binding _ -> Diagnostic.ice ~span:e.espan "binding outside a block"
   | Lambda l -> check_lambda env e l None
   | StructType _ | EnumType _ -> mk e.espan TType TTypeExpr
-  | FuncType _ | ArrayType _ ->
+  | FuncType _ ->
       if has_error (ty_of_ast env e) then error_expr e.espan
       else mk e.espan TType TTypeExpr
   | Return init -> synth_return env e.espan init
@@ -1051,15 +1082,7 @@ and named_fields env span variant inits =
     if Option.exists (Hashtbl.mem seen) fname then None
     else Some (field_id, mk span (zero_init_ty env span ft) TZero)
   in
-  let rec defaults field_id = function
-    | [] -> []
-    | field :: rest -> (
-        let rest = defaults (field_id + 1) rest in
-        match default_field field_id field with
-        | Some entry -> entry :: rest
-        | None -> rest)
-  in
-  written_fields @ defaults 0 variant.field_tys
+  written_fields @ List.filter_mapi default_field variant.field_tys
 
 (* A positional literal must define every field *)
 and positional_fields env span variant inits =
@@ -1122,10 +1145,23 @@ and check_block env span body use =
 
 and check_elem env e use : local_env * texpr =
   match e.edesc with
-  | Binding { binder = CompileTime; _ } ->
+  | Binding b when Resolve.sym_at_opt env.ctx.symbols b.bind_span <> None ->
       verify_unit_result e.espan use;
       (env, mk e.espan TUnit TLocalDecl)
-  | Binding ({ binder = RunTime; _ } as b) ->
+  (* A plain = on a name the function has changes it *)
+  | Binding
+      {
+        bind_target = BindName name;
+        bind_plain = true;
+        bind_form = Inferred value;
+        _;
+      }
+    when (sym env name.span).Symbol.name_span <> name.span ->
+      let target = { edesc = Ident name.value; espan = name.span } in
+      let base = spanned None name.span in
+      let assign = { edesc = Assign (base, target, value); espan = e.espan } in
+      (env, check_value_for_use env assign use)
+  | Binding b ->
       let env', tbind = check_binding env b in
       if not (is_never tbind.ty) then verify_unit_result e.espan use;
       (env', tbind)
@@ -1137,7 +1173,6 @@ and check_scoped_block env span body use =
 
 (* An init that diverges makes the binding itself dead so it carries never *)
 and check_binding env b =
-  let nspan = b.bind_name.span in
   let t, te =
     match b.bind_form with
     | Typed (a, e) ->
@@ -1157,12 +1192,15 @@ and check_binding env b =
         (want, mk a.espan want TZero)
   in
   let node_ty = if is_never te.ty then TNever else TUnit in
-  ( extend_var env nspan t,
-    mk b.bind_span node_ty (TBinding (sym env nspan, t, te)) )
+  match b.bind_target with
+  | BindName { span; _ } ->
+      ( extend_var env span t,
+        mk b.bind_span node_ty (TBinding (Some (sym env span), t, te)) )
+  | BindHole _ -> (env, mk b.bind_span node_ty (TBinding (None, t, te)))
 
 and synth_return env span init =
   if is_never env.ret_ty then
-    Diagnostic.emit (Diagnostic.error span "return in a never function");
+    Diagnostic.emit (Diagnostic.error span "return in a Never function");
   match init with
   | None ->
       if not (is_never env.ret_ty || is_unit env.ret_ty) then
@@ -2114,10 +2152,10 @@ and check_func env fd =
   in
   let params = List.map (fun (_, t, span) -> (sym env span, t)) params_typed in
 
-  (* Codegen only knows how to turn nothing or an i32 into an exit code *)
+  (* Codegen only knows how to turn nothing or an int into an exit code *)
   let invalid_entry_return =
     match resolve_ty ret_ty with
-    | TError | TUnit | TInt I32 -> false
+    | TError | TUnit | TInt (Integer | I32) -> false
     | _ -> is_entry_point
   in
   if invalid_entry_return then begin
@@ -2128,8 +2166,8 @@ and check_func env fd =
     in
     Diagnostic.emit
       (Diagnostic.error span "type mismatch"
-      |> Diagnostic.label "expected %s or %s, found %s" (show_ty TUnit)
-           (show_ty (TInt I32)) (show_ty ret_ty))
+      |> Diagnostic.label "expected %s, %s or %s, found %s" (show_ty TUnit)
+           (show_ty (TInt Integer)) (show_ty (TInt I32)) (show_ty ret_ty))
   end;
 
   let func_env = push_scope { env with ret_ty; ret_cause = cause } in
@@ -2243,8 +2281,8 @@ let verify_type_cycles ctx =
       when Symbol.Table.mem cyclic (key_at ctx decl.bind_span) ->
         let noun = match kind with Struct -> "struct" | Enum -> "enum" in
         Diagnostic.emit
-          (Diagnostic.error decl.bind_name.span "recursive %s has infinite size"
-             noun)
+          (Diagnostic.error (Resolve.item_name decl).span
+             "recursive %s has infinite size" noun)
     | AdtItem _ | FuncItem _ | ExternItem _ | GlobalItem _ | AliasItem _ -> ()
   in
   List.iter report_cycle ctx.decls
@@ -2305,7 +2343,7 @@ let check_global env fact =
   {
     tglobal_key = key;
     tglobal_name =
-      link_name_at env b.bind_span (Interner.text b.bind_name.value);
+      link_name_at env b.bind_span (Interner.text (Resolve.item_name b).value);
     tglobal_ty = t;
     tglobal_init = tinit;
   }
@@ -2324,7 +2362,7 @@ let check_decls ctx =
         TFuncDecl tfd
     | ExternItem { decl = b; _ } ->
         let env = make_env ctx in
-        let name = Interner.text b.bind_name.value in
+        let name = Interner.text (Resolve.item_name b).value in
         TExternDecl
           (link_name_at env b.bind_span name, find_non_local env b.bind_span)
     | AdtItem { decl = b; kind; _ } ->
@@ -2336,7 +2374,7 @@ let check_decls ctx =
           | None -> Diagnostic.ice "type layout never filled"
         in
         let name =
-          keyname_at ctx b.bind_span (Interner.text b.bind_name.value)
+          keyname_at ctx b.bind_span (Interner.text (Resolve.item_name b).value)
         in
         if is_local_type ctx b then TLocalAdtDecl (name, kind, variants)
         else TAdtDecl (name, kind, variants)
@@ -2350,7 +2388,9 @@ let check_decls ctx =
           | Unstarted | Running -> Diagnostic.ice "alias body never resolved"
         in
         TTypeAliasDecl
-          (keyname_at ctx b.bind_span (Interner.text b.bind_name.value), ty)
+          ( keyname_at ctx b.bind_span
+              (Interner.text (Resolve.item_name b).value),
+            ty )
   in
   let decls = List.map check_decl ctx.decls in
   let lambdas =
@@ -2380,7 +2420,7 @@ let register_items ctx =
 
 (* The partial tree stays available so later checks can still run *)
 let analyze uses decls =
-  let decls = List.map item_of_decl (decls @ Resolve.local_decls uses) in
+  let decls = List.map (item_of_decl uses) (decls @ Resolve.local_decls uses) in
   let ctx = make_ctx uses decls in
   register_items ctx;
   reserve_adt_names ctx;

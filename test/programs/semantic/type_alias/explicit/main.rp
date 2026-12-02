@@ -1,2 +1,2 @@
-Code : type : i32;
-main : () -> Code : fn() => { 3 };
+Code : Type = Int32;
+main : () -> Code = fn() => { 3 };

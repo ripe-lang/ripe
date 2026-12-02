@@ -1,8 +1,8 @@
-Point :: struct {
+Point = data {
   x:
-  y: i32,
+  y: Int32,
 };
-main :: fn -> i32 {
-  p := Point.{ 5, 4 };
+main = fn -> Int32 {
+  p = Point.{ 5, 4 };
   return p.y
 };

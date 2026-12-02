@@ -1,4 +1,4 @@
 error: no variant
   at main.rp:3:16
-      c : Color = .Purple;
+      c : Color = .Purple; _ = c;
                    ^~~~~~ on enum Color

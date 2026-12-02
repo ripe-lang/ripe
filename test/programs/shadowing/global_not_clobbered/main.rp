@@ -1,11 +1,12 @@
-g : i32 = 0;
+g : Int32 = 0;
 
-bump :: fn(c: bool) {
-  if c { g : i32 = 5 };
-  g = 10
+bump = fn(c: Bool) {
+  if c { g : Int32 = 5; _ = g };
+  g = 10;
+  _ = g
 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   bump(true);
   return g
 };

@@ -1,7 +1,7 @@
-strlen : (cstr) -> i32 : extern "C";
+strlen : (CString) -> Int32 = extern "C";
 
-main :: fn -> i32 {
-  empty : cstr = "";
-  hello : cstr = "hello";
+main = fn -> Int32 {
+  empty : CString = "";
+  hello : CString = "hello";
   return strlen(empty) + strlen(hello)
 };

@@ -1,15 +1,15 @@
-exit : (i32) -> never : extern "C";
+exit : (Int32) -> Never = extern "C";
 
-Never :: never;
+Bottom = Never;
 
-die :: fn -> Never {
+die = fn -> Bottom {
   exit(7)
 };
 
-pick :: fn(b: bool) -> i32 {
+pick = fn(b: Bool) -> Int32 {
   if b { 1 } else { die() }
 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   return pick(false)
 };

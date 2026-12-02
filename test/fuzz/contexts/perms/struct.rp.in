@@ -1,2 +1,2 @@
-S :: struct { x: i32 %%D%% };
-main :: fn() -> i32 { return 0 };
+S = data { x: Int32 %%D%% };
+main = fn() -> Int32 { return 0 };

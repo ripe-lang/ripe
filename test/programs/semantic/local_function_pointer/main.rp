@@ -1,6 +1,6 @@
-main :: fn -> i32 {
-  handler : (i32) -> i32 = {
-    increment :: fn(value: i32) -> i32 { value + 1 };
+main = fn -> Int32 {
+  handler : (Int32) -> Int32 = {
+    increment = fn(value: Int32) -> Int32 { value + 1 };
     increment
   };
 

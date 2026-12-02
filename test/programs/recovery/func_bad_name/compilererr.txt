@@ -1,4 +1,4 @@
 error: expected declaration
   at main.rp:1:1
-    3scale :: fn(n: i32) -> i32 {
+    3scale = fn(n: Int32) -> Int32 {
     ^ found 3
