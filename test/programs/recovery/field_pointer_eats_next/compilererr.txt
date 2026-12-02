@@ -1,4 +1,0 @@
-error: expected `,` between fields
-  at main.rp:1:20
-    S :: struct { x: *y: i32 };
-                       ^ found :

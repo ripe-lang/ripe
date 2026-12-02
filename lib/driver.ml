@@ -53,8 +53,7 @@ let file_tokens filename =
   let src = read_file filename in
   if not (String.is_valid_utf_8 src) then
     die (Printf.sprintf "not valid UTF-8: %s" filename);
-  let lexbuf = Lexer.lexbuf_of_string src in
-  dump_tokens Lexer.read lexbuf
+  dump_tokens Lexer.read (Lexer.of_string src)
 
 let load filename =
   try Program.load filename with
@@ -120,7 +119,19 @@ let compile stage ~out _libraries filename =
     die ~code:3 "no backend yet"
   with
   | Exit -> ()
-  | Failure msg -> die msg
+  | Platform.UnknownHost -> die "cannot determine host platform"
+  | Config.ToolNotFound (environment, path) ->
+      die (environment ^ " not found: " ^ path)
+  | Config.NoToolchain host -> die ("no toolchain for " ^ host)
+  | Sys_error msg -> die msg
   | Diagnostic.Errors ds ->
       render_program program ds;
       exit 1
+
+(* An ICE has no span so the empty source never gets read *)
+let ice msg =
+  let ctx =
+    { Diagnostic.sm = Sourcemap.create ""; filename = ""; color = use_color () }
+  in
+  prerr_string (Diagnostic.render ctx (Diagnostic.internal None msg));
+  exit 1

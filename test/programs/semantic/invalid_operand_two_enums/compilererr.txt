@@ -1,7 +1,7 @@
 error: invalid operand
-  at main.rp:6:10
-      n := c + s;
-             ^ cannot apply `+` to Color and Shape
+  at main.rp:6:9
+      n = c + s; _ = n;
+            ^ cannot apply `+` to Color and Shape
 error: invalid operand
   at main.rp:7:8
       if c < s { return 1 };

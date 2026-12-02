@@ -1,4 +1,4 @@
-a : i32 = 2;
+a : Int = 2;
 b : _ = 3;
-c := 4;
-main :: fn -> i32 { a + b + c };
+c = 4;
+main = fn -> Int { a + b + c };

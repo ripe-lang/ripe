@@ -1,9 +1,9 @@
-sum_to :: fn(n: i32) -> i32 {
+sum_to = fn(n: Int32) -> Int32 {
   if n == 0 {
     0
   } else {
-    rest := sum_to(n - 1);
+    rest = sum_to(n - 1);
     n + rest
   }
 };
-main :: fn -> i32 { return sum_to(10) };
+main = fn -> Int32 { return sum_to(10) };

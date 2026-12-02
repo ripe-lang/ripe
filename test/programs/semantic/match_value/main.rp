@@ -1,13 +1,13 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-Size :: enum { Small, Large };
+Size = data { Small, Large };
 
-main :: fn -> i32 {
-  width := match Size.Large {
+main = fn -> Int32 {
+  width = match Size.Large {
     Size.Small => 10,
     Size.Large => 20,
   };
-  height := match Size.Small {
+  height = match Size.Small {
     Size.Small => 1,
     Size.Large => 2,
   };

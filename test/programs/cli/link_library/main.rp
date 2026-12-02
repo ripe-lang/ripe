@@ -1,2 +1,2 @@
-sqrt : (f64) -> f64 : extern "C";
-main :: fn -> i32 { cast(i32, sqrt(49.0)) };
+sqrt : (Float64) -> Float64 = extern "C";
+main = fn -> Int32 { $cast(Int32, sqrt(49.0)) };

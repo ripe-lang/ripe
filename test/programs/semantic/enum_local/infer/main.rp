@@ -1,7 +1,7 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-main : _ : fn() -> i32 => {
-  Step : _ : enum { First, Second };
+main : _ = fn() -> Int32 => {
+  Step : _ = data { First, Second };
   s : _ = Step.Second;
   printf("%d\n", s == Step.Second);
   return 0

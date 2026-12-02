@@ -1,6 +1,0 @@
-Point :: struct { x: i32, y: i32 };
-main :: fn -> i32 {
-  p : *Point = null;
-  p.x = 7;
-  return 0
-};

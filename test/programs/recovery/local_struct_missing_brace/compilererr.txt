@@ -1,4 +1,4 @@
 error: expected `{`
   at main.rp:3:5
-        a: i32,
+        a: Int32,
         ^ found a

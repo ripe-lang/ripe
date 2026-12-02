@@ -1,5 +1,5 @@
-main :: fn -> i32 {
-  a : isize = 40;
-  b : usize = 2;
-  return (cast(i32, a)) + (cast(i32, b))
+main = fn -> Int32 {
+  a : ISize = 40;
+  b : USize = 2;
+  return ($cast(Int32, a)) + ($cast(Int32, b))
 };

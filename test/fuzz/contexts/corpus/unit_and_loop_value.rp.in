@@ -1,12 +1,12 @@
-nothing :: fn() -> () {};
-Empty :: struct { };
-main :: fn() -> i32 {
-  a : i32 = 1;
-  b : i32 = 2;
+nothing = fn() -> () {};
+Empty = data { };
+main = fn() -> Int32 {
+  a : Int32 = 1;
+  b : Int32 = 2;
   nothing();
-  _e := Empty.{ };
-  g : [2][2]i32 = [[1, 2], [3, 4]];
-  n : i32;
+  _e = Empty.{ };
+  g : Array(Array(Int32, 2), 2) = [[1, 2], [3, 4]];
+  n : Int32;
   n = loop { break 5 };
   return a + g[1][0] + n
 };

@@ -1,8 +1,8 @@
-main :: fn() -> i32 {
-  n : i32 = 0;
-  loop @outer {
+main = fn() -> Int32 {
+  n : Int32 = 0;
+  loop :outer {
     n = n + 1;
-    if n > 2 { break @outer }
+    if n > 2 { break :outer }
   };
   return n
 };

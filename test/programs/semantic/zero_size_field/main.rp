@@ -1,28 +1,24 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-Empty :: struct {};
+Empty = data {};
 
-Sep :: struct { x: u32, u: (), e: Empty, z: [0]u32, y: u32 };
+Sep = data { x: UInt32, u: (), e: Empty, z: Array(UInt32, 0), y: UInt32 };
 
-Padding :: struct { a: u8, u: (), b: u64 };
+Padding = data { a: UInt8, u: (), b: UInt64 };
 
-DivRes :: struct { quot: i32, u: (), e: Empty, rem: i32 };
+DivRes = data { quot: Int32, u: (), e: Empty, rem: Int32 };
 
-div : (i32, i32) -> DivRes : extern "C";
+div : (Int32, Int32) -> DivRes = extern "C";
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   s : Sep = Sep.{ x = 1, u = (), e = Empty.{}, y = 2 };
   s.y = s.y + 40;
 
-  base : usize = cast(usize, &s.x);
-  printf("%d %d %d %d %d\n", s.x, s.y,
-         cast(i32, cast(usize, &s.u) - base),
-         cast(i32, cast(usize, &s.z) - base),
-         cast(i32, cast(usize, &s.y) - base));
-  printf("%d %d %d\n", cast(i32, sizeof(Sep)), cast(i32, sizeof(Padding)), cast(i32, sizeof(Empty)));
-  printf("%d %d\n", cast(i32, sizeof(())), cast(i32, sizeof([0]u32)));
+  printf("%d %d\n", s.x, s.y);
+  printf("%d %d %d\n", $cast(Int32, $sizeof(Sep)), $cast(Int32, $sizeof(Padding)), $cast(Int32, $sizeof(Empty)));
+  printf("%d %d\n", $cast(Int32, $sizeof(())), $cast(Int32, $sizeof(Array(UInt32, 0))));
 
   r : DivRes = div(17, 5);
-  printf("%d %d %d\n", r.quot, r.rem, cast(i32, sizeof(DivRes)));
+  printf("%d %d %d\n", r.quot, r.rem, $cast(Int32, $sizeof(DivRes)));
   return 0
 };

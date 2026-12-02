@@ -1,9 +1,9 @@
-maybe :: fn(c: bool) {
+maybe = fn(c: Bool) {
   if c { return };
   return
 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   maybe(true);
   maybe(false);
   return 7

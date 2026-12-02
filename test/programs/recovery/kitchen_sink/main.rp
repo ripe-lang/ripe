@@ -1,20 +1,20 @@
 // BROKEN: waiting on the new parser recovery
-Point :: struct { 99: i32,
-  y: i32 };
+Point = data { 99: Int32,
+  y: Int32 };
 
-Color :: enum { 88, Green };
+Color = data { 88, Green };
 
-LIMIT : i32 =
+LIMIT : Int32 =
 
-scale :: fn(n: i32) -> i32
+scale = fn(n: Int32) -> Int32
   return n * 2;
 
-bad :: fn -> i32 { z : i32 = ; return z };
+bad = fn -> Int32 { z : Int32 = ; return z };
 
-main :: fn -> i32 {
-  p := Point.{ 5, 4 };
-  c := Color.Green;
-  s := scale(2);
-  b := bad();
+main = fn -> Int32 {
+  p = Point.{ 5, 4 };
+  c = Color.Green;
+  s = scale(2);
+  b = bad();
   return p.y + s + b + LIMIT
 };

@@ -1,9 +1,9 @@
-Color :: enum { Red, Green, Blue };
+Color = data { Red, Green, Blue };
 
-describe :: fn(c: Color) -> i32 {
+describe = fn(c: Color) -> Int32 {
   return match c { }
 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   return describe(Color.Red)
 };

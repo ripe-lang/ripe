@@ -1,4 +1,4 @@
 error: type mismatch
-  at main.rp:3:33
-      g : extern "C" (i32) -> i32 = twice;
-                                    ^~~~~ expected extern "C" (i32) -> i32, found (i32) -> i32
+  at main.rp:3:37
+      g : extern "C" (Int32) -> Int32 = twice;
+                                        ^~~~~ expected extern "C" (Int32) -> Int32, found (Int32) -> Int32

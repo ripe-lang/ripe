@@ -1,9 +1,0 @@
-Point : type : struct { x: i32, y: i32 };
-
-PtPtr : type : *Point;
-
-main : () -> i32 : fn() => {
-  p : Point = Point.{ x = 10, y = 20 };
-  pp : PtPtr = &p;
-  return pp.x + pp.y
-};

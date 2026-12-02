@@ -1,1 +1,1 @@
-Point :: struct { x: i32; y: i32 };
+Point = data { x: Int32; y: Int32 };

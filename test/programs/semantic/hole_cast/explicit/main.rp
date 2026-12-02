@@ -1,5 +1,5 @@
-main : () -> i32 : fn() => {
-  big : i32 = 300;
-  small : u8 = cast(u8, big);
-  cast(i32, small)
+main : () -> Int32 = fn() => {
+  big : Int32 = 300;
+  small : UInt8 = $cast(UInt8, big);
+  $cast(Int32, small)
 };

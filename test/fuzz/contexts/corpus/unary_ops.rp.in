@@ -1,5 +1,4 @@
-main :: fn() -> i32 {
-  n : i32 = -5;
-  p : *i32 = &n;
-  return +n + -n + p.* + ~n + 6
+main = fn() -> Int32 {
+  n : Int32 = -5;
+  return +n + -n + ~n + 6
 };

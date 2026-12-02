@@ -1,8 +1,8 @@
-Point : type : struct { x: i32, y: i32 };
+Point : Type = data { x: Int32, y: Int32 };
 
-Pt : type : Point;
+Pt : Type = Point;
 
-main : () -> i32 : fn() => {
+main : () -> Int32 = fn() => {
   p : Pt = Point.{ x = 2, y = 3 };
   return p.x + p.y
 };

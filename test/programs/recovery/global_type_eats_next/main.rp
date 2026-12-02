@@ -1,2 +1,2 @@
-A : b: i32 = 1;
-main :: fn -> i32 { return 0 };
+A : b: Int32 = 1;
+main = fn -> Int32 { return 0 };

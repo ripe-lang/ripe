@@ -1,5 +1,5 @@
-strlen : (cstr) -> usize : extern "C";
-main :: fn -> i32 {
-  s : cstr = "ab\0cd";
-  cast(i32, strlen(s))
+strlen : (CString) -> USize = extern "C";
+main = fn -> Int32 {
+  s : CString = "ab\0cd";
+  $cast(Int32, strlen(s))
 };

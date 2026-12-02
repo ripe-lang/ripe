@@ -1,1 +1,0 @@
-printf : (cstr, ..) -> i32 : extern "C" fn(fmt) { 0 };

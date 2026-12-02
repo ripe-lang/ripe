@@ -2,10 +2,10 @@
    { tfunc_key = 0; tfunc_name = "add"; tfunc_entry_point = false;
      tfunc_params =
      [({ id = 2; name = "a"; link_name = "a"; kind = Param;
-         entry_point = false; span = (10,16); name_span = (10,16) },
+         entry_point = false; span = (9,17); name_span = (9,17) },
        (TInt I32));
        ({ id = 3; name = "b"; link_name = "b"; kind = Param;
-          entry_point = false; span = (18,24); name_span = (18,24) },
+          entry_point = false; span = (19,27); name_span = (19,27) },
         (TInt I32))
        ];
      tfunc_ret = (TInt I32);
@@ -18,19 +18,19 @@
                         (TIdent
                            { id = 2; name = "a"; link_name = "a";
                              kind = Param; entry_point = false;
-                             span = (10,16); name_span = (10,16) });
-                        ty = (TInt I32); tspan = (44,45) },
+                             span = (9,17); name_span = (9,17) });
+                        ty = (TInt I32); tspan = (49,50) },
                       { tdesc =
                         (TIdent
                            { id = 3; name = "b"; link_name = "b";
                              kind = Param; entry_point = false;
-                             span = (18,24); name_span = (18,24) });
-                        ty = (TInt I32); tspan = (48,49) }
+                             span = (19,27); name_span = (19,27) });
+                        ty = (TInt I32); tspan = (53,54) }
                       ));
-                   ty = (TInt I32); tspan = (44,49) }));
-        ty = TNever; tspan = (37,49) }
-       ];
-     tfunc_export = false; tfunc_abi = Ripe })
+                   ty = (TInt I32); tspan = (49,54) }));
+        ty = TNever; tspan = (42,54) }
+       ]
+     })
 (TFuncDecl
    { tfunc_key = 1; tfunc_name = "main"; tfunc_entry_point = true;
      tfunc_params = []; tfunc_ret = (TInt I32);
@@ -42,21 +42,21 @@
                       { tdesc =
                         (TIdent
                            { id = 0; name = "add"; link_name = "add";
-                             kind = Func; entry_point = false; span = (0,51);
+                             kind = Func; entry_point = false; span = (0,56);
                              name_span = (0,3) });
                         ty =
                         (TFunc
                            { sig_params = [(TInt I32); (TInt I32)];
                              sig_ret = (TInt I32); sig_abi = Ripe;
                              sig_arity = Fixed });
-                        tspan = (83,86) },
+                        tspan = (89,92) },
                       [{ tdesc = (TIntLit 1L); ty = (TInt I32);
-                         tspan = (87,88) };
+                         tspan = (93,94) };
                         { tdesc = (TIntLit 2L); ty = (TInt I32);
-                          tspan = (90,91) }
+                          tspan = (96,97) }
                         ],
                       None));
-                   ty = (TInt I32); tspan = (83,92) }));
-        ty = TNever; tspan = (76,92) }
-       ];
-     tfunc_export = false; tfunc_abi = Ripe })
+                   ty = (TInt I32); tspan = (89,98) }));
+        ty = TNever; tspan = (82,98) }
+       ]
+     })

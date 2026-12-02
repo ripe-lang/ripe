@@ -1,6 +1,6 @@
-add : (_, i32) -> i32 : fn(x: i32, y) => x + y;
+add : (_, Int32) -> Int32 = fn(x: Int32, y) => x + y;
 
-main : _ : fn() -> i32 => {
-  mul : (_, i32) -> i32 = fn(x: i32, y) => x * y;
+main : _ = fn() -> Int32 => {
+  mul : (_, Int32) -> Int32 = fn(x: Int32, y) => x * y;
   add(1, 2) + mul(3, 4)
 };

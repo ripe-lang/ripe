@@ -1,25 +1,25 @@
-PRESENT : i32 = 1;
-WRITABLE : i32 = 2;
-USER : i32 = 4;
+PRESENT : Int32 = 1;
+WRITABLE : Int32 = 2;
+USER : Int32 = 4;
 
-has_flag :: fn(flags: i32, flag: i32) -> bool {
+has_flag = fn(flags: Int32, flag: Int32) -> Bool {
   return flags & flag != 0
 };
 
-set_flag :: fn(flags: i32, flag: i32) -> i32 {
+set_flag = fn(flags: Int32, flag: Int32) -> Int32 {
   return flags | flag
 };
 
-clear_flag :: fn(flags: i32, flag: i32) -> i32 {
+clear_flag = fn(flags: Int32, flag: Int32) -> Int32 {
   return flags & ~flag
 };
 
-align_up :: fn(val: i32, align: i32) -> i32 {
+align_up = fn(val: Int32, align: Int32) -> Int32 {
   return val + align - 1 & ~(align - 1)
 };
 
-main :: fn -> i32 {
-  flags : i32 = 0;
+main = fn -> Int32 {
+  flags : Int32 = 0;
   flags = set_flag(flags, PRESENT);
   flags = set_flag(flags, WRITABLE);
   flags = clear_flag(flags, WRITABLE);

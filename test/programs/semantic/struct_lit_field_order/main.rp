@@ -1,29 +1,28 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-Pair :: struct {
-  x: i32,
-  y: i32,
+Pair = data {
+  x: Int32,
+  y: Int32,
 };
 
-Triple :: struct {
-  a: i32,
-  b: i32,
-  c: i32,
+Triple = data {
+  a: Int32,
+  b: Int32,
+  c: Int32,
 };
-
-log : i32 = 0;
 
 reordered : Pair = Pair.{ y = 2, x = 1 };
 partial : Triple = Triple.{ c = 3, a = 1 };
 
-mark :: fn(v: i32) -> i32 {
-  log = log * 10 + v;
+mark = fn(v: Int32) -> Int32 {
+  printf("%d", v);
   return v
 };
 
-main :: fn -> i32 {
-  written := Pair.{ y = mark(1), x = mark(2) };
-  printf("order %d\n", log);
+main = fn -> Int32 {
+  printf("order ");
+  written = Pair.{ y = mark(1), x = mark(2) };
+  printf("\n");
   printf("written %d %d\n", written.x, written.y);
   printf("global %d %d\n", reordered.x, reordered.y);
   printf("partial %d %d %d\n", partial.a, partial.b, partial.c);

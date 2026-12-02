@@ -7,48 +7,42 @@ TYPE = "%%T%%"
 LIT = "%%L%%"
 
 SHAPES = (
-    ("i32", "0"),
-    ("*i32", "null"),
-    ("[2]i32", "[0, 0]"),
-    ("(i32) -> i32", "h0"),
-    ("*[2]i32", "null"),
-    ("[2]*i32", "[null, null]"),
-    ("never", "spin()"),
-    ('extern "C" (i32) -> i32', "hc"),
-    ("**i32", "null"),
-    ("ptr", "null"),
-    ("bool", "true"),
-    ("char", "'a'"),
-    ("f64", "1.0"),
-    ("cstr", '"s"'),
+    ("Int32", "0"),
+    ("Array(Int32, 2)", "[0, 0]"),
+    ("(Int32) -> Int32", "h0"),
+    ("Never", "spin()"),
+    ('extern "C" (Int32) -> Int32', "abs"),
+    ("Bool", "true"),
+    ("Char", "'a'"),
+    ("Float64", "1.0"),
+    ("CString", '"s"'),
     ("Pt", "Pt.{ x = 0 }"),
     ("Word", "0"),
 )
 
 PRELUDE = (
-    "h0 :: fn(a: i32) -> i32 { return a };\n"
-    'hc :: extern "C" fn(a: i32) -> i32 { return a };\n'
-    "spin :: fn() -> never { loop {} };\n"
-    "Pt :: struct { x: i32 };\n"
-    "Word :: i32;\n"
+    "h0 = fn(a: Int32) -> Int32 { return a };\n"
+    'abs : (Int32) -> Int32 = extern "C";\n'
+    "spin = fn() -> Never { loop {} };\n"
+    "Pt = data { x: Int32 };\n"
+    "Word = Int32;\n"
 )
 
 HOLE_SHAPES = (
     ("_", "0"),
-    ("[_]i32", "[0, 0]"),
-    ("[2]_", "[0, 0]"),
-    ("[_]_", "[0, 0]"),
-    ("(_) -> i32", "h0"),
-    ("(i32) -> _", "h0"),
-    ('extern "C" (_) -> _', "hc"),
+    ("Array(Int32, _)", "[0, 0]"),
+    ("Array(_, 2)", "[0, 0]"),
+    ("Array(_, _)", "[0, 0]"),
+    ("(_) -> Int32", "h0"),
+    ("(Int32) -> _", "h0"),
+    ('extern "C" (_) -> _', "abs"),
 )
 
 HOLE_READS = {"local", "global"}
 
 SKIP = {
-    ("ret", "never"),
-    ("local_ret", "never"),
-    ("cast", "[2]*i32"),
+    ("ret", "Never"),
+    ("local_ret", "Never"),
 }
 
 CORRUPTIONS = {

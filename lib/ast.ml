@@ -17,7 +17,7 @@ type 'a spanned = { value : 'a; span : span }
 
 let spanned value span = { value; span }
 
-(* The Point of Point :: struct { x: i32 } *)
+(* The Point of Point = data { x: Int32 } *)
 type ident = name spanned [@@deriving show { with_path = false }]
 type loop_label = name spanned [@@deriving show { with_path = false }]
 
@@ -67,24 +67,14 @@ let show_binop_sym = function
   | Lshift -> "<<"
   | Rshift -> ">>"
 
-type unop = Neg | Not | BitNot | Deref | AddressOf
-[@@deriving show { with_path = false }]
+type unop = Neg | Not | BitNot [@@deriving show { with_path = false }]
 
-let show_unop_sym = function
-  | Neg -> "-"
-  | Not -> "!"
-  | BitNot -> "~"
-  | Deref -> "*"
-  | AddressOf -> "&"
-
-(* The = of x := 5 and the second : of N :: 5 *)
-type binder = RunTime | CompileTime [@@deriving show { with_path = false }]
+let show_unop_sym = function Neg -> "-" | Not -> "!" | BitNot -> "~"
 
 type expr_desc =
   | Int of int64 * string option
   | Float of float * string option
   | Bool of bool
-  | Null
   | Char of int
   | String of string
   | Ident of name
@@ -94,9 +84,6 @@ type expr_desc =
   | UnOp of unop * expr
   | Range of expr * expr
   | RangeInclusive of expr * expr
-  | RangeFrom of expr
-  | RangeTo of expr
-  | RangeToInclusive of expr
   | RangeFull
   | Path of path
   | FieldAccess of expr * name spanned
@@ -119,10 +106,7 @@ type expr_desc =
   | Lambda of lambda
   | StructType of field list
   | EnumType of variant list
-  | PointerType of expr
   | FuncType of abi * expr list * expr
-  | ArrayType of expr * expr
-  | SliceType of expr
   | Hole
   | Extern of string spanned
 
@@ -141,15 +125,18 @@ and pattern_desc =
   | PatBind of name
   | PatVariant of expr * pattern list
 
-(* x : i32 = 5, x := 5, N :: 5, main :: fn { } *)
+(* x : Int32 = 5, x = 5, main = fn { } *)
 and binding = {
-  bind_name : ident;
-  binder : binder;
+  bind_target : bind_target;
+  bind_plain : bool;
   bind_form : bind_form;
   bind_span : span;
 }
 
-(* x : i32 = 5, x := 5, x : i32 *)
+(* The x of x = 5 or the _ of _ = 5 *)
+and bind_target = BindName of ident | BindHole of span
+
+(* x : Int32 = 5, x : _ = 5, x : Int32 *)
 and bind_form = Typed of typ * expr | Inferred of expr | Declared of typ
 
 (* The i32 of x : i32 = 5 *)
@@ -160,7 +147,6 @@ and lambda = {
   lambda_params : param list;
   lambda_ret : typ option;
   lambda_body : block;
-  lambda_abi : abi;
   lambda_span : span;
 }
 
@@ -170,11 +156,11 @@ and field = { field_name : ident; field_typ : typ }
 (* Red, Circle(i32) *)
 and variant = { variant_name : ident; variant_payload : typ list }
 
-(* The "C" of total :: extern "C" fn(p: Pair) -> i32 { p.a + p.b } *)
+(* The "C" of extern "C" (i32) -> i32 *)
 and abi = NoAbi | NamedAbi of string spanned
 [@@deriving show { with_path = false }]
 
-(* main :: fn { }, count := 0, puts : (CStr) -> i32 : extern "C" *)
+(* main = fn { }, count = 0, puts : (CString) -> Int32 = extern "C" *)
 type decl = Bind of binding [@@deriving show { with_path = false }]
 
 let path_expr p =

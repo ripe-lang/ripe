@@ -45,14 +45,12 @@ type token =
   | FOR
   | BREAK
   | CONTINUE
-  | STRUCT
+  | DATA
   | EXTERN
   | FUNC
   | CARET
   | TRUE
   | FALSE
-  | NULL
-  | SIZEOF
   | LPAREN
   | RPAREN
   | LBRACE
@@ -68,13 +66,12 @@ type token =
   | EOF
   | ERROR of string
   | LOOP
-  | ENUM
   | MATCH
   | FATARROW
   | UNDERSCORE
-  | CAST
   | AT
   | ARROW
+  | DOLLAR
 
 let keywords =
   [
@@ -87,15 +84,11 @@ let keywords =
     ("false", FALSE);
     ("break", BREAK);
     ("continue", CONTINUE);
-    ("sizeof", SIZEOF);
-    ("null", NULL);
     ("extern", EXTERN);
-    ("struct", STRUCT);
+    ("data", DATA);
     ("fn", FUNC);
     ("loop", LOOP);
-    ("enum", ENUM);
     ("match", MATCH);
-    ("cast", CAST);
   ]
 
 module KeywordTable = Hashtbl.Make (String)
@@ -173,11 +166,11 @@ let show_token = function
   | SEMI -> ";"
   | AT -> "@"
   | ARROW -> "->"
+  | DOLLAR -> "$"
   | EOF -> "<eof>"
   | ERROR s -> "<error: " ^ s ^ ">"
   | ( RETURN | IF | ELSE | WHILE | FOR | TRUE | FALSE | BREAK | CONTINUE
-    | SIZEOF | NULL | EXTERN | STRUCT | FUNC | LOOP | ENUM | MATCH | CAST ) as t
-    ->
+    | EXTERN | DATA | FUNC | LOOP | MATCH ) as t ->
       fst (List.find (fun (_, t') -> t' = t) keywords)
 
 let show_found_token token =

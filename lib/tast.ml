@@ -8,7 +8,6 @@ type texpr_desc =
   | TIntLit of int64
   | TFloatLit of float
   | TBoolLit of bool
-  | TNullLit
   | TCStrLit of string
   | TStrLit of string
   | TCharLit of int
@@ -25,15 +24,13 @@ type texpr_desc =
   | TArrayLit of texpr list
   | TIndex of texpr * texpr
   | TLen of texpr
-  | TSliceExpr of texpr * texpr * texpr
-  | TDataPtr of texpr
   | TZero
   | TBuild of Keyname.t * int64 * (int * texpr) list
   | TVariant of Keyname.t * int64
   | TBlock of tblock
   | TIf of (texpr * tblock) list * tblock option
   | TFor of Symbol.t * ty * texpr * tblock
-  | TBinding of Symbol.t * ty * texpr
+  | TBinding of Symbol.t option * ty * texpr
   | TReturn of texpr option
   | TBreak of int * texpr option
   | TContinue of int
@@ -68,8 +65,6 @@ type tfunc_def = {
   tfunc_params : (Symbol.t * ty) list;
   tfunc_ret : ty;
   tfunc_body : tblock;
-  tfunc_export : bool;
-  tfunc_abi : func_abi;
 }
 [@@deriving show { with_path = false }]
 

@@ -1,5 +1,5 @@
-main :: fn -> i32 {
-  Coord :: i32;
+main = fn -> Int32 {
+  Coord = Int32;
   x : Coord = 6;
   return x
 };

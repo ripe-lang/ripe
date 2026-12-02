@@ -32,38 +32,31 @@ let%expect_test "layout: scalars measure as wide as they align" =
       TFloat F64;
       TBool;
       TChar;
-      TPointer (TInt I32);
-      TPtr;
       TCStr;
       TUnit;
       TNever;
     ];
   [%expect
     {|
-    i8 size 1 align 1
-    i16 size 2 align 2
-    i32 size 4 align 4
-    i64 size 8 align 8
-    usize size 8 align 8
-    f32 size 4 align 4
-    f64 size 8 align 8
-    bool size 1 align 1
-    char size 4 align 4
-    *i32 size 8 align 8
-    ptr size 8 align 8
-    cstr size 8 align 8
-    () size 0 align 1
-    never size 0 align 1
+    Int8 size 1 align 1
+    Int16 size 2 align 2
+    Int32 size 4 align 4
+    Int64 size 8 align 8
+    USize size 8 align 8
+    Float32 size 4 align 4
+    Float64 size 8 align 8
+    Bool size 1 align 1
+    Char size 4 align 4
+    CString size 8 align 8
+    Unit size 0 align 1
+    Never size 0 align 1
     |}]
 
-let%expect_test "layout: a str and a slice are a pointer and a length" =
+let%expect_test "layout: a str is a pointer and a length" =
   let structs = Layout.create () in
-  List.iter (measure structs) [ TStr; TSlice (TInt I8); TSlice (TFloat F64) ];
-  [%expect
-    {|
-    str size 16 align 8
-    []i8 size 16 align 8
-    []f64 size 16 align 8
+  List.iter (measure structs) [ TStr ];
+  [%expect {|
+    String size 16 align 8
     |}]
 
 let%expect_test "layout: a field pads out to its own alignment" =
@@ -137,10 +130,10 @@ let%expect_test "layout: an array is its stride times its length" =
     ];
   [%expect
     {|
-    [3]i8 size 3 align 1
-    [3]i32 size 12 align 4
-    [4][2]i16 size 16 align 2
-    [0]i32 size 0 align 4
+    Array(Int8, 3) size 3 align 1
+    Array(Int32, 3) size 12 align 4
+    Array(Array(Int16, 2), 4) size 16 align 2
+    Array(Int32, 0) size 0 align 4
     |}]
 
 let%expect_test "layout: a padded element still strides by its full size" =
@@ -151,7 +144,7 @@ let%expect_test "layout: a padded element still strides by its full size" =
   measure structs (TArray (t, 3));
   [%expect {|
     stride 8
-    [3]Pair size 24 align 4
+    Array(Pair, 3) size 24 align 4
     |}]
 
 let%expect_test "layout: an alias measures as the type behind it" =
@@ -160,7 +153,7 @@ let%expect_test "layout: an alias measures as the type behind it" =
   measure structs (TArray (TAlias (keyname 1 "Word", TInt I64), 2));
   [%expect {|
     Word size 8 align 8
-    [2]Word size 16 align 8
+    Array(Word, 2) size 16 align 8
     |}]
 
 let%expect_test "layout: redefining fields drops the cached measurement" =
@@ -202,7 +195,7 @@ let%expect_test "layout: the recorded fields come back in order" =
   print_newline ();
   Printf.printf "%d\n" (Iarray.length fields);
   [%expect {|
-    i8 f64 bool
+    Int8 Float64 Bool
     3
     |}]
 
@@ -218,7 +211,7 @@ let%expect_test "layout: a field type comes back by index" =
   ignore (define structs name [ TInt I8; TFloat F64; TBool ]);
   let at field = show_ty (Layout.field_ty structs name ~variant:0 ~field) in
   Printf.printf "%s %s %s\n" (at 0) (at 1) (at 2);
-  [%expect {| i8 f64 bool |}]
+  [%expect {| Int8 Float64 Bool |}]
 
 let%expect_test "layout: a field index past the end is a compiler bug" =
   let structs = Layout.create () in
@@ -240,10 +233,8 @@ let%expect_test "layout: an aggregate is addressed by pointer" =
     [
       TInt I64;
       TStr;
-      TSlice (TInt I8);
       TArray (TInt I8, 2);
       point;
-      TPointer point;
       TUnit;
       TAdt (shape, []);
       TAdt (color, []);
@@ -256,13 +247,11 @@ let%expect_test "layout: an aggregate is addressed by pointer" =
     tys;
   [%expect
     {|
-    aggregate i64 = false
-    aggregate str = true
-    aggregate []i8 = true
-    aggregate [2]i8 = true
+    aggregate Int64 = false
+    aggregate String = true
+    aggregate Array(Int8, 2) = true
     aggregate Point = true
-    aggregate *Point = false
-    aggregate () = false
+    aggregate Unit = false
     aggregate Shape = true
     aggregate Color = false
     |}]

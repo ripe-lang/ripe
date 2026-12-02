@@ -1,6 +1,6 @@
-Code : type : i32;
+Code : Type = Int32;
 
-main : () -> Code : fn() => {
+main : () -> Code = fn() => {
   5
 };
 

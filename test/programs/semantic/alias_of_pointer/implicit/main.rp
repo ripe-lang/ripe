@@ -1,7 +1,0 @@
-IntPtr :: *i32;
-
-main :: fn -> i32 {
-  x := 7;
-  p : IntPtr = &x;
-  return p.*
-};

@@ -1,9 +1,8 @@
-add : (_, i32) -> _ : fn(x: i32, y) -> i32 { return x + y };
-gs : [_]i32 = [1, 2, 3];
-main :: fn() -> i32 {
-  xs : [2]_ = [4, 5];
-  p : *_ = &xs;
-  f : (i32, _) -> i32 = add;
-  small : u8 = cast(_, gs[0]);
-  return f(xs[1], cast(_, small))
+add : (_, Int32) -> _ = fn(x: Int32, y) -> Int32 { return x + y };
+gs : Array(Int32, _) = [1, 2, 3];
+main = fn() -> Int32 {
+  xs : Array(_, 2) = [4, 5];
+  f : (Int32, _) -> Int32 = add;
+  small : UInt8 = $cast(_, gs[0]);
+  return f(xs[1], $cast(_, small))
 };

@@ -1,12 +1,12 @@
-Named :: struct { s: str, n: i32 };
+Named = data { s: String, n: Int32 };
 
-give :: fn -> str {
+give = fn -> String {
   return "returned"
 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   box : Named = Named.{ s = "field", n = 1 };
-  arr : [2]str = ["one", "three"];
-  r : str = give();
-  return cast(i32, box.s.len + arr[0].len + arr[1].len + r.len + sizeof(str))
+  arr : Array(String, 2) = ["one", "three"];
+  r : String = give();
+  return $cast(Int32, box.s.len + arr[0].len + arr[1].len + r.len + $sizeof(String))
 };

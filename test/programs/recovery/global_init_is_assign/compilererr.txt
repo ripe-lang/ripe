@@ -1,4 +1,4 @@
-error: cannot assign to type
-  at main.rp:1:10
-    total := i32 = 3;
-             ^~~
+error: expected `;`
+  at main.rp:1:15
+    total = Int32 = 3;
+                  ^ found =

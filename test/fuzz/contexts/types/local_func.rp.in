@@ -1,4 +1,4 @@
-main :: fn() -> i32 {
-  g :: fn(a: %%T%%) -> i32 { return 0 };
+main = fn() -> Int32 {
+  g = fn(a: %%T%%) -> Int32 { return 0 };
   return g(%%L%%)
 };

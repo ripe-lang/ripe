@@ -1,4 +1,4 @@
 error: expected `{`
-  at main.rp:2:3
-      a1 : i32 = n;
-      ^~ found a1
+  at main.rp:1:31
+    helper = fn(n: Int32) -> Int32
+                                  ^ found end of line

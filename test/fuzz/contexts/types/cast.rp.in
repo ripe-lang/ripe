@@ -1,2 +1,2 @@
-main :: fn() -> i32 { _v := cast(%%T%%, %%L%%);
+main = fn() -> Int32 { _v = $cast(%%T%%, %%L%%);
   return 0 };

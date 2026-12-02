@@ -1,12 +1,12 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-main :: fn -> i32 {
-  a : f32 = 1.5f32;
-  b : f64 = 2.5f64;
-  c := 1f32;
-  d := 1e3f64;
-  e : f32 = -4.5f32;
-  f : f64 = 1_000.5f64;
-  printf("%f %f %f %f %f %f\n", cast(f64, a), b, cast(f64, c), d, cast(f64, e), f);
+main = fn -> Int32 {
+  a : Float32 = 1.5Float32;
+  b : Float64 = 2.5Float64;
+  c = 1Float32;
+  d = 1e3Float64;
+  e : Float32 = -4.5Float32;
+  f : Float64 = 1_000.5Float64;
+  printf("%f %f %f %f %f %f\n", $cast(Float64, a), b, $cast(Float64, c), d, $cast(Float64, e), f);
   return 0
 };

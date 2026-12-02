@@ -1,11 +1,11 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int = extern "C";
 
-main :: fn -> i32 {
-  n := 0;
-  loop @outer {
+main = fn -> Int {
+  n = 0;
+  loop :outer {
     loop {
       n += 1;
-      if n == 4 { break @outer }
+      if n == 4 { break :outer }
     }
   };
   printf("n=%d\n", n);

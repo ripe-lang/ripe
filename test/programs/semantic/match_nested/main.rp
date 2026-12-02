@@ -1,9 +1,9 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-Shape :: enum { Dot, Line, Box };
-Size :: enum { Small, Large };
+Shape = data { Dot, Line, Box };
+Size = data { Small, Large };
 
-area :: fn(shape: Shape, size: Size) -> i32 {
+area = fn(shape: Shape, size: Size) -> Int32 {
   return match shape {
     Shape.Dot => 0,
     Shape.Line => match size {
@@ -17,7 +17,7 @@ area :: fn(shape: Shape, size: Size) -> i32 {
   }
 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   printf("%d %d %d %d\n", area(Shape.Dot, Size.Small), area(Shape.Line, Size.Large), area(Shape.Box, Size.Small), area(Shape.Box, Size.Large));
   return 0
 };

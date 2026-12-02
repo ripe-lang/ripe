@@ -1,7 +1,7 @@
-main :: fn -> i32 {
-  x := {
-    inner := {
-      a := 2;
+main = fn -> Int {
+  x = {
+    inner = {
+      a = 2;
       a + 3
     };
     inner * 4

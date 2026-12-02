@@ -1,9 +1,9 @@
 // BROKEN: waiting on the new parser recovery
-main :: fn -> i32 {
-  Point :: struct {
-    x: i32,
+main = fn -> Int32 {
+  Point = data {
+    x: Int32,
 
-  a : i32 = 1;
-  b : i32 = 2;
+  a : Int32 = 1;
+  b : Int32 = 2;
   return a + b
 };

@@ -1,9 +1,9 @@
-Point :: struct { x: i32, y: i32 };
+Point = data { x: Int32, y: Int32 };
 
-Pt :: Point;
+Pt = Point;
 
 g : Pt = Point.{ x = 2, y = 3 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   return g.x + g.y
 };

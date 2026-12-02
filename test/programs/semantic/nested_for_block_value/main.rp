@@ -1,9 +1,9 @@
-compute :: fn -> i32 {
-  total : i32 = 0;
-  for i := 0..3 {
-    sub : i32 = {
-      s : i32 = 0;
-      for j := 0..3 {
+compute = fn -> Int32 {
+  total : Int32 = 0;
+  for i = 0..3 {
+    sub : Int32 = {
+      s : Int32 = 0;
+      for j = 0..3 {
         if (i + j) % 2 == 0 {
           s = s + 1
         }
@@ -14,4 +14,4 @@ compute :: fn -> i32 {
   };
   return total
 };
-main :: fn -> i32 { return compute() };
+main = fn -> Int32 { return compute() };

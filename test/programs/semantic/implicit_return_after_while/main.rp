@@ -1,11 +1,11 @@
-gcd :: fn(a: i32, b: i32) -> i32 {
-  x : i32 = a;
-  y : i32 = b;
+gcd = fn(a: Int32, b: Int32) -> Int32 {
+  x : Int32 = a;
+  y : Int32 = b;
   while y != 0 {
-    t : i32 = y;
+    t : Int32 = y;
     y = x % y;
     x = t
   };
   x
 };
-main :: fn -> i32 { return gcd(48, 36) };
+main = fn -> Int32 { return gcd(48, 36) };

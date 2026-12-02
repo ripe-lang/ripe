@@ -1,0 +1,1 @@
+-e ast -o /nonexistent/dir/out.txt

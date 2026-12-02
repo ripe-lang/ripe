@@ -2,5 +2,4 @@
 
 exception Failed
 
-val parse :
-  (Lexing.lexbuf -> Tokens.token * Ast.span) -> Lexing.lexbuf -> Ast.decl list
+val parse : ('a -> Tokens.token * Ast.span) -> 'a -> Ast.decl list

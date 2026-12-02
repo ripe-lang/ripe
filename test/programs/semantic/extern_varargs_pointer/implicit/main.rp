@@ -1,6 +1,6 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-main :: fn {
-  pf := printf;
-  _ := pf("%d %d\n", 1, 2)
+main = fn {
+  pf = printf;
+  _ = pf("%d %d\n", 1, 2)
 };

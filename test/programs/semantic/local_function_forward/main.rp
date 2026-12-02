@@ -1,9 +1,9 @@
-main :: fn -> i32 {
-  first :: fn(value: i32) -> i32 {
+main = fn -> Int32 {
+  first = fn(value: Int32) -> Int32 {
     second(value)
   };
 
-  second :: fn(value: i32) -> i32 {
+  second = fn(value: Int32) -> Int32 {
     value + 1
   };
 

@@ -1,53 +1,55 @@
 (Bind
-   { bind_name = { value = add; span = (0,3) }; binder = CompileTime;
+   { bind_target = (BindName { value = add; span = (0,3) });
+     bind_plain = true;
      bind_form =
      (Inferred
         { edesc =
           (Lambda
              { lambda_params =
-               [{ param_name = { value = a; span = (10,11) };
-                  param_typ = { edesc = (Ident i32); espan = (13,16) };
-                  param_span = (10,16) };
-                 { param_name = { value = b; span = (18,19) };
-                   param_typ = { edesc = (Ident i32); espan = (21,24) };
-                   param_span = (18,24) }
+               [{ param_name = { value = a; span = (9,10) };
+                  param_typ = { edesc = (Ident Int32); espan = (12,17) };
+                  param_span = (9,17) };
+                 { param_name = { value = b; span = (19,20) };
+                   param_typ = { edesc = (Ident Int32); espan = (22,27) };
+                   param_span = (19,27) }
                  ];
-               lambda_ret = (Some { edesc = (Ident i32); espan = (29,32) });
+               lambda_ret = (Some { edesc = (Ident Int32); espan = (32,37) });
                lambda_body =
                [{ edesc =
                   (Return
                      (Some { edesc =
-                             (BinOp ({ value = Add; span = (46,47) },
-                                { edesc = (Ident a); espan = (44,45) },
-                                { edesc = (Ident b); espan = (48,49) }));
-                             espan = (44,49) }));
-                  espan = (37,49) }
+                             (BinOp ({ value = Add; span = (51,52) },
+                                { edesc = (Ident a); espan = (49,50) },
+                                { edesc = (Ident b); espan = (53,54) }));
+                             espan = (49,54) }));
+                  espan = (42,54) }
                  ];
-               lambda_abi = NoAbi; lambda_span = (7,51) });
-          espan = (7,51) });
-     bind_span = (0,51) })
+               lambda_span = (6,56) });
+          espan = (6,56) });
+     bind_span = (0,56) })
 (Bind
-   { bind_name = { value = main; span = (54,58) }; binder = CompileTime;
+   { bind_target = (BindName { value = main; span = (59,63) });
+     bind_plain = true;
      bind_form =
      (Inferred
         { edesc =
           (Lambda
              { lambda_params = [];
-               lambda_ret = (Some { edesc = (Ident i32); espan = (68,71) });
+               lambda_ret = (Some { edesc = (Ident Int32); espan = (72,77) });
                lambda_body =
                [{ edesc =
                   (Return
                      (Some { edesc =
-                             (Call ({ edesc = (Ident add); espan = (83,86) },
-                                [{ edesc = (Int (1L, None)); espan = (87,88)
+                             (Call ({ edesc = (Ident add); espan = (89,92) },
+                                [{ edesc = (Int (1L, None)); espan = (93,94)
                                    };
-                                  { edesc = (Int (2L, None)); espan = (90,91)
+                                  { edesc = (Int (2L, None)); espan = (96,97)
                                     }
                                   ]
                                 ));
-                             espan = (83,92) }));
-                  espan = (76,92) }
+                             espan = (89,98) }));
+                  espan = (82,98) }
                  ];
-               lambda_abi = NoAbi; lambda_span = (62,94) });
-          espan = (62,94) });
-     bind_span = (54,94) })
+               lambda_span = (66,100) });
+          espan = (66,100) });
+     bind_span = (59,100) })

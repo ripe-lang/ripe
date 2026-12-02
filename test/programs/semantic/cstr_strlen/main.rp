@@ -1,6 +1,6 @@
-strlen : (cstr) -> i64 : extern "C";
+strlen : (CString) -> Int64 = extern "C";
 
-main :: fn -> i32 {
-  s : cstr = "hello";
-  return cast(i32, strlen(s))
+main = fn -> Int32 {
+  s : CString = "hello";
+  return $cast(Int32, strlen(s))
 };

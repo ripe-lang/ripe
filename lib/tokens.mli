@@ -45,14 +45,12 @@ type token =
   | FOR
   | BREAK
   | CONTINUE
-  | STRUCT
+  | DATA
   | EXTERN
   | FUNC
   | CARET
   | TRUE
   | FALSE
-  | NULL
-  | SIZEOF
   | LPAREN
   | RPAREN
   | LBRACE
@@ -68,13 +66,12 @@ type token =
   | EOF
   | ERROR of string
   | LOOP
-  | ENUM
   | MATCH
   | FATARROW
   | UNDERSCORE
-  | CAST
   | AT
   | ARROW
+  | DOLLAR
 
 val keywords : (string * token) list
 val find_keyword : string -> token option

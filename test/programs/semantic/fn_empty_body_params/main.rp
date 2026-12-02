@@ -1,2 +1,2 @@
-f :: fn(x: i32) { };
-main :: fn -> i32 { f(1); 3 };
+f = fn(x: Int32) { };
+main = fn -> Int32 { f(1); 3 };

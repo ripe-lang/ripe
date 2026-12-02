@@ -1,5 +1,5 @@
-main :: fn -> i32 {
-  x : i32 = 1;
-  x : i32 = x + 4;
+main = fn -> Int32 {
+  x : Int32 = 1;
+  x : Int32 = x + 4;
   return x
 };

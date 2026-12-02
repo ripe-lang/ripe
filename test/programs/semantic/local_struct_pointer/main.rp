@@ -1,4 +1,0 @@
-main :: fn -> i32 {
-  Node :: struct { value: i32, next: *Node };
-  return sizeof(Node)
-};

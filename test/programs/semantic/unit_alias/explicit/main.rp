@@ -1,9 +1,9 @@
-Nothing : type : ();
+Nothing : Type = ();
 
-hello : () -> Nothing : fn() => {
+hello : () -> Nothing = fn() => {
 };
 
-main : () -> i32 : fn() => {
+main : () -> Int32 = fn() => {
   hello();
   return 3
 };

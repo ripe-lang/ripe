@@ -9,4 +9,4 @@ error: wrong number of fields
 error: type mismatch
   at main.rp:15:20
       return Pair.{ 1, true }
-                       ^~~~ expected i32, found bool
+                       ^~~~ expected Int32, found Bool

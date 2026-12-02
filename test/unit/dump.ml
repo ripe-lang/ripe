@@ -24,7 +24,6 @@ let rec dump_expr e =
   | Int (n, suf) -> Int64.to_string n ^ Option.value ~default:"" suf
   | Float (f, suf) -> string_of_float f ^ Option.value ~default:"" suf
   | Bool b -> string_of_bool b
-  | Null -> "null"
   | Char c -> Ripe.Tokens.show_token (CHAR c)
   | String s -> "\"" ^ s ^ "\""
   | Ident s -> Ripe.Interner.text s
@@ -46,9 +45,6 @@ let rec dump_expr e =
   | UnOp (op, e) -> "(" ^ Ripe.Ast.show_unop_sym op ^ " " ^ dump_expr e ^ ")"
   | Range (l, r) -> "(.. " ^ dump_expr l ^ " " ^ dump_expr r ^ ")"
   | RangeInclusive (l, r) -> "(..= " ^ dump_expr l ^ " " ^ dump_expr r ^ ")"
-  | RangeFrom l -> "(.. " ^ dump_expr l ^ ")"
-  | RangeTo r -> "(.. " ^ dump_expr r ^ ")"
-  | RangeToInclusive r -> "(..= " ^ dump_expr r ^ ")"
   | RangeFull -> "(..)"
   | Path p ->
       let path, member = Ripe.Ast.path_split p in
@@ -95,10 +91,10 @@ let rec dump_expr e =
       ^ Ripe.Interner.text name.value
       ^ " " ^ dump_expr iter ^ " " ^ dump_block body ^ ")"
   | Binding b ->
-      let head =
-        match b.binder with RunTime -> "(bind " | CompileTime -> "(:: "
-      in
-      head ^ dump_ident b.bind_name
+      "(bind "
+      ^ (match b.bind_target with
+        | Ripe.Ast.BindName name -> dump_ident name
+        | Ripe.Ast.BindHole _ -> "_")
       ^ (match Ripe.Ast.bind_value b with
         | Some e -> " " ^ dump_expr e
         | None -> "")
@@ -140,9 +136,6 @@ let rec dump_expr e =
             ^ ")"
       in
       "(enum_type" ^ String.concat "" (List.map variant variants) ^ ")"
-  | PointerType t -> "*" ^ dump_expr t
-  | ArrayType (n, t) -> "[" ^ dump_expr n ^ "]" ^ dump_expr t
-  | SliceType t -> "[]" ^ dump_expr t
   | FuncType (_, params, ret) ->
       let ps = String.concat ", " (List.map dump_expr params) in
       "(" ^ ps ^ ") -> " ^ dump_expr ret
@@ -164,9 +157,9 @@ and dump_block body =
 
 let dump_tokens src =
   Diag.fresh ();
-  let lexbuf = Ripe.Lexer.lexbuf_of_string src in
+  let lexer = Ripe.Lexer.of_string src in
   let rec go () =
-    let t, _ = Ripe.Lexer.read lexbuf in
+    let t, _ = Ripe.Lexer.read lexer in
     print_endline (tok_str t);
     if t <> Ripe.Tokens.EOF then go ()
   in

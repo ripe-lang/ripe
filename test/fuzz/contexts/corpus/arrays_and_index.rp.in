@@ -1,5 +1,5 @@
-main :: fn() -> i32 {
-  a : [3]i32 = [1, 2, 3];
-  i : i32 = 1;
+main = fn() -> Int32 {
+  a : Array(Int32, 3) = [1, 2, 3];
+  i : Int32 = 1;
   return a[i] + a[0]
 };

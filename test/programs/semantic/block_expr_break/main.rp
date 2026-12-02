@@ -1,8 +1,8 @@
-main :: fn -> i32 {
-  last := 0;
-  i := 0;
+main = fn -> Int {
+  last = 0;
+  i = 0;
   while i < 10 {
-    v := {
+    v = {
       if i == 4 { break };
       i * i
     };

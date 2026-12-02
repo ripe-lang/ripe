@@ -1,16 +1,12 @@
-error: expected a value
-  at main.rp:4:8
-      q := Point;
-           ^~~~~ found type
 error: type mismatch
-  at main.rp:5:13
-      n := take(Point);
-                ^~~~~ expected Point, found type
+  at main.rp:5:12
+      n = take(Point); _ = n;
+               ^~~~~ expected Point, found Type
 error: invalid operand
   at main.rp:6:8
       if 1 == Point { return 1 };
-           ^~ cannot apply `==` to i32 and type
+           ^~ cannot apply `==` to Int and Type
 error: no variant
-  at main.rp:7:14
-      m := Point.x;
-                 ^ on struct Point
+  at main.rp:7:13
+      m = Point.x; _ = m;
+                ^ on struct Point

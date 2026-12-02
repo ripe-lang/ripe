@@ -1,6 +1,6 @@
-Code :: i32;
+Code = Int32;
 
-main :: fn -> Code {
+main = fn -> Code {
   5
 };
 

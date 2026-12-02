@@ -1,7 +1,10 @@
-point :: struct { x: i32, y: i32 };
+point = data { x: Int32, y: Int32 };
 
-main :: fn() -> i32 {
-  point :: fn() -> i32 { return 0 };
-  point : i32 = 42;
-  return point
+main = fn() -> Int32 {
+  point = fn() -> Int32 { return 0 };
+  {
+    point : Int32 = 42;
+    return point
+  };
+  return point()
 };

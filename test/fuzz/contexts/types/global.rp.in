@@ -1,2 +1,2 @@
 G : %%T%% = %%L%%;
-main :: fn() -> i32 { return 0 };
+main = fn() -> Int32 { return 0 };

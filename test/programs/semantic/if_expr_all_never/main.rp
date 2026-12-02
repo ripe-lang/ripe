@@ -1,6 +1,6 @@
-exit : (i32) -> never : extern "C";
+exit : (Int32) -> Never = extern "C";
 
-main :: fn -> i32 {
-  _y := if true { exit(3) } else { exit(4) };
+main = fn -> Int32 {
+  _ = if true { exit(3) } else { exit(4) };
   return 99
 };

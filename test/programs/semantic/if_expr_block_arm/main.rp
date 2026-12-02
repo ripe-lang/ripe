@@ -1,7 +1,7 @@
-main :: fn -> i32 {
-  n := 7;
-  scaled := if n > 5 {
-    factor := 4;
+main = fn -> Int {
+  n = 7;
+  scaled = if n > 5 {
+    factor = 4;
     n * factor
   } else {
     n

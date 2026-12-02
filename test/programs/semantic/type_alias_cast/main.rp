@@ -1,6 +1,6 @@
-MyInt :: i64;
+MyInt = Int64;
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   x : MyInt = 9;
-  return cast(i32, x)
+  return $cast(Int32, x)
 };

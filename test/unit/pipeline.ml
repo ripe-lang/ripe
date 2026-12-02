@@ -1,8 +1,8 @@
 (* SPDX-License-Identifier: Apache-2.0 *)
 
 let parse_src src =
-  let lexbuf = Ripe.Lexer.lexbuf_of_string src in
-  try Ripe.Parser.parse Ripe.Lexer.read lexbuf with Ripe.Parser.Failed -> []
+  let lexer = Ripe.Lexer.of_string src in
+  try Ripe.Parser.parse Ripe.Lexer.read lexer with Ripe.Parser.Failed -> []
 
 let parse src = fst (Diag.run_stage (fun () -> parse_src src))
 
@@ -35,7 +35,7 @@ let only_func_body src =
 
 (* This wraps src in `return ...` so callers can write bare expressions *)
 let parse_expr src =
-  let wrapped = "_f :: fn() { return " ^ src ^ " };" in
+  let wrapped = "_f = fn() { return " ^ src ^ " };" in
   try
     match only_func_body wrapped with
     | Some [ { edesc = Return (Some e); _ } ] ->

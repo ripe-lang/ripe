@@ -1,5 +1,5 @@
 error: match is not exhaustive
   at main.rp:2:16
       return match n {
-                   ^ on i32
+                   ^ on Int32
 help: add `_ => { }`

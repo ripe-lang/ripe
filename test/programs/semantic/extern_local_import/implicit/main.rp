@@ -1,4 +1,4 @@
-main :: fn {
-  puts :: extern "C";
+main = fn {
+  puts = extern "C";
   puts("local import")
 };

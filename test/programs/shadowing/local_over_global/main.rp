@@ -1,7 +1,7 @@
-g : i32 = 3;
+g : Int32 = 3;
 
-main :: fn -> i32 {
-  g : i32 = 7;
+main = fn -> Int32 {
+  g : Int32 = 7;
   g = g + 1;
   return g
 };

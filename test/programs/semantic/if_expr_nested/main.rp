@@ -1,10 +1,10 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int = extern "C";
 
-tier :: fn(n: i32) -> i32 {
-  t := if n >= 100 {
+tier = fn(n: Int) -> Int {
+  t = if n >= 100 {
     if n >= 200 {
       if n >= 300 {
-        base := 3;
+        base = 3;
         base + 1
       } else {
         3
@@ -18,7 +18,7 @@ tier :: fn(n: i32) -> i32 {
   return t
 };
 
-main :: fn -> i32 {
+main = fn -> Int {
   printf("%d %d %d %d\n", tier(50), tier(150), tier(250), tier(350));
   return 0
 };

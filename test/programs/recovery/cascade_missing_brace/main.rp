@@ -1,7 +1,7 @@
 // BROKEN: waiting on the new parser recovery
-helper :: fn(n: i32) -> i32
-  a1 : i32 = n;
-  a2 : i32 = a1 + n;
+helper = fn(n: Int32) -> Int32
+  a1 : Int32 = n;
+  a2 : Int32 = a1 + n;
   return a2
 };
-main :: fn -> i32 { return helper(2) };
+main = fn -> Int32 { return helper(2) };

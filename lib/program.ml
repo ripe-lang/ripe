@@ -11,6 +11,6 @@ let load filename =
   if not (String.is_valid_utf_8 src) then raise (InvalidUtf8 filename);
   if String.length src > Span.max_offset then raise (SourceTooLarge filename);
   let source_map = Sourcemap.create src in
-  let lexbuf = Lexer.lexbuf_of_string src in
-  let decls = try Parser.parse Lexer.read lexbuf with Parser.Failed -> [] in
+  let lexer = Lexer.of_string src in
+  let decls = try Parser.parse Lexer.read lexer with Parser.Failed -> [] in
   { filename; source_map; decls }

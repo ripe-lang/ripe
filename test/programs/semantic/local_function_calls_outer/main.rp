@@ -1,6 +1,6 @@
-main :: fn -> i32 {
-  outer :: fn(value: i32) -> i32 {
-    inner :: fn(value: i32) -> i32 {
+main = fn -> Int32 {
+  outer = fn(value: Int32) -> Int32 {
+    inner = fn(value: Int32) -> Int32 {
       if value == 0 { 16 } else { outer(value - 1) }
     };
 

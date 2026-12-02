@@ -1,21 +1,20 @@
-count : i32 = 0;
+printf : (CString, ..) -> Int32 = extern "C";
 
-bump :: fn(v: bool) -> bool {
-  count = count + 1;
+bump = fn(v: Bool) -> Bool {
+  printf("bump\n");
   return v
 };
 
-main :: fn -> i32 {
-  a : bool = false && bump(true);
-  b : bool = true || bump(true);
+main = fn -> Int32 {
+  a : Bool = false && bump(true);
+  b : Bool = true || bump(true);
   if a { return 1 };
   if !b { return 2 };
-  if count != 0 { return 3 };
+  printf("skipped\n");
 
-  c : bool = true && bump(true);
-  d : bool = false || bump(false);
+  c : Bool = true && bump(true);
+  d : Bool = false || bump(false);
   if !c { return 4 };
   if d { return 5 };
-  if count != 2 { return 6 };
   return 0
 };

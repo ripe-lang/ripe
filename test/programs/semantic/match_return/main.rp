@@ -1,9 +1,9 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-Color :: enum { Red, Green, Blue };
+Color = data { Red, Green, Blue };
 
 // Every arm leaves the function so nothing follows the match
-code :: fn(c: Color) -> i32 {
+code = fn(c: Color) -> Int32 {
   match c {
     Color.Red => return 1,
     Color.Green => return 2,
@@ -11,7 +11,7 @@ code :: fn(c: Color) -> i32 {
   }
 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   printf("%d %d %d\n", code(Color.Red), code(Color.Green), code(Color.Blue));
   return 0
 };

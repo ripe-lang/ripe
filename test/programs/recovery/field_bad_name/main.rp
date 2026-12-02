@@ -1,1 +1,1 @@
-S :: struct { 9x: i32 };
+S = data { 9x: Int32 };

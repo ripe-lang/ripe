@@ -1,7 +1,7 @@
 error: undefined type
-  at main.rp:3:8
-      p : *nosuch = null;
-           ^~~~~~
+  at main.rp:3:7
+      p : nosuch = _;
+          ^~~~~~
 error: undefined type
   at main.rp:4:10
       a : [1]nosuch = _;

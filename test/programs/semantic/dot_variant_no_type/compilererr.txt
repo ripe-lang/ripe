@@ -1,4 +1,4 @@
 error: missing type
-  at main.rp:2:8
-      d := .Blue;
-           ^~~~~
+  at main.rp:2:7
+      d = .Blue; _ = d;
+          ^~~~~

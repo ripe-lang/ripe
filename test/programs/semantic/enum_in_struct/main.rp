@@ -1,11 +1,11 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-Kind :: enum { Circle, Square };
+Kind = data { Circle, Square };
 
-Shape :: struct { kind: Kind, size: i32 };
+Shape = data { kind: Kind, size: Int32 };
 
-main :: fn -> i32 {
-  s := Shape.{ kind = Kind.Square, size = 3 };
+main = fn -> Int32 {
+  s = Shape.{ kind = Kind.Square, size = 3 };
   printf("%d %d\n", s.kind == Kind.Square, s.size);
   return 0
 };

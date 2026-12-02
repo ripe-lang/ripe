@@ -1,38 +1,29 @@
 global : () = ();
 
-pass :: fn(value: ()) -> () { value };
+pass = fn(value: ()) -> () { value };
 
-make :: fn -> () { () };
+make = fn -> () { () };
 
-number :: fn -> (i32) { 4 };
+number = fn -> (Int) { 4 };
 
-block_value :: fn -> i32 { { x := 5; x } };
+block_value = fn -> Int { { x = 5; x } };
 
-explicit_return :: fn -> () { return () };
+explicit_return = fn -> () { return () };
 
-assign :: fn {
+assign = fn {
   value : () = ();
   value = ();
   pass(value)
 };
 
-indirect :: fn(g: (()) -> ()) { g(global) };
+indirect = fn(g: (()) -> ()) { g(global) };
 
-addressable :: fn -> i32 {
-  value : () = ();
-  p : *() = &value;
-  q : *() = &value;
-  if p == null { return 0 };
-  if p != q { return 0 };
-  return 1
-};
-
-main :: fn -> i32 {
-  value := make();
+main = fn -> Int {
+  value = make();
   pass(value);
   explicit_return();
   assign();
   indirect(pass);
-  return cast(i32, sizeof(())) + cast(i32, sizeof((()))) + cast(i32, sizeof(((((())))))) +
-    cast(i32, sizeof((i32))) + number() + block_value() + addressable()
+  return $cast(Int, $sizeof(())) + $cast(Int, $sizeof((()))) + $cast(Int, $sizeof(((((())))))) +
+    $cast(Int, $sizeof((Int))) + number() + block_value()
 };

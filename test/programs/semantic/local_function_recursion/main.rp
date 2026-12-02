@@ -1,5 +1,5 @@
-main :: fn -> i32 {
-  count :: fn(value: i32) -> i32 {
+main = fn -> Int32 {
+  count = fn(value: Int32) -> Int32 {
     if value == 0 { 0 } else { 1 + count(value - 1) }
   };
 

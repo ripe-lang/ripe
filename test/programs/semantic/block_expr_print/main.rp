@@ -1,8 +1,8 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-main :: fn -> i32 {
-  msg := {
-    n := 6;
+main = fn -> Int32 {
+  msg = {
+    n = 6;
     n * 7
   };
   printf("answer=%d\n", msg);

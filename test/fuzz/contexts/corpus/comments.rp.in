@@ -1,7 +1,7 @@
 // A line comment
-main :: fn() -> i32 {
+main = fn() -> Int32 {
   /* A block comment
      across lines */
-  n : i32 = 1; // trailing
+  n : Int32 = 1; // trailing
   return n
 };

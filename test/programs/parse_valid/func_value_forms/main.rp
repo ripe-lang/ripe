@@ -1,14 +1,14 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
-square :: fn(x: i32) -> i32 => x * x;
-add :: fn(a: i32, b: i32) -> i32 {
+square = fn(x: Int32) -> Int32 => x * x;
+add = fn(a: Int32, b: Int32) -> Int32 {
   a + b
 };
-seven :: fn -> i32 { 7 };
-hi :: fn() { _ := printf("hi\n") };
+seven = fn -> Int32 { 7 };
+hi = fn() { _ = printf("hi\n") };
 
-main :: fn() -> i32 {
-  twice :: fn(x: i32) -> i32 => x + x;
+main = fn() -> Int32 {
+  twice = fn(x: Int32) -> Int32 => x + x;
   hi();
   add(square(3), twice(seven()))
 };

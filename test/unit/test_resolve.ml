@@ -3,128 +3,133 @@
 open Spanutils
 open Pipeline
 
-let decl_name_span (Ripe.Ast.Bind b) = (b.bind_name, b.bind_span)
+let decl_name_span (Ripe.Ast.Bind b) = (Ripe.Resolve.item_name b, b.bind_span)
 
 let%expect_test "resolve: global and function collide" =
   run_src {|
-x : i32 = 1;
-x :: fn() -> i32 { return 0 };
+x : Int32 = 1;
+x = fn() -> Int32 { return 0 };
 |};
   [%expect
     {|
     error: already defined
       at <test>:3:1
-        x :: fn() -> i32 { return 0 };
+        x = fn() -> Int32 { return 0 };
         ^
       at <test>:2:1
-        x : i32 = 1;
+        x : Int32 = 1;
         ^ previous definition here
     |}]
 
 let%expect_test "resolve: collision reported in either order" =
   run_src {|
-x :: fn() -> i32 { return 0 };
-x : i32 = 1;
+x = fn() -> Int32 { return 0 };
+x : Int32 = 1;
 |};
   [%expect
     {|
     error: already defined
       at <test>:3:1
-        x : i32 = 1;
+        x : Int32 = 1;
         ^
       at <test>:2:1
-        x :: fn() -> i32 { return 0 };
+        x = fn() -> Int32 { return 0 };
         ^ previous definition here
     |}]
 
 let%expect_test "resolve: duplicate function same signature" =
   run_src {|
-f :: fn() {};
-f :: fn() {};
+f = fn() {};
+f = fn() {};
 |};
   [%expect
     {|
     error: already defined
       at <test>:3:1
-        f :: fn() {};
+        f = fn() {};
         ^
       at <test>:2:1
-        f :: fn() {};
+        f = fn() {};
         ^ previous definition here
     |}]
 
 let%expect_test "resolve: duplicate function different signature" =
   run_src
     {|
-f :: fn() -> i32 { return 0 };
-f :: fn(a: i32) -> i32 { return a };
+f = fn() -> Int32 { return 0 };
+f = fn(a: Int32) -> Int32 { return a };
 |};
   [%expect
     {|
     error: already defined
       at <test>:3:1
-        f :: fn(a: i32) -> i32 { return a };
+        f = fn(a: Int32) -> Int32 { return a };
         ^
       at <test>:2:1
-        f :: fn() -> i32 { return 0 };
+        f = fn() -> Int32 { return 0 };
         ^ previous definition here
     |}]
 
 let%expect_test "resolve: nested block shadow does not leak" =
   run_src
     {|
-main :: fn() -> i32 {
-  x : i32 = 1;
-  { x : i32 = 2 };
+main = fn() -> Int32 {
+  x : Int32 = 1;
+  { x : Int32 = 2; _ = x };
   return x
 };
 |};
   [%expect {| ok |}]
 
-let%expect_test "resolve: same scope redeclare reads old binding" =
+let%expect_test "resolve: same scope redeclare is an error" =
   run_src
     {|
-main :: fn() -> i32 {
-  x : i32 = 1;
-  x : i32 = x + 4;
+main = fn() -> Int32 {
+  x : Int32 = 1;
+  x : Int32 = x + 4;
   return x
 };
 |};
-  [%expect {| ok |}]
+  [%expect
+    {|
+    error: already defined
+      at <test>:4:3
+          x : Int32 = x + 4;
+          ^
+      at <test>:3:3
+          x : Int32 = 1;
+          ^ previous definition here
+    |}]
 
 let%expect_test "resolve: loop variable is scoped to the loop" =
   run_src
     {|
-main :: fn() -> i32 {
-  i : i32 = 99;
-  for i := 0..3 { };
+main = fn() -> Int32 {
+  i : Int32 = 99;
+  for i = 0..3 { };
   return i
 };
 |};
   [%expect {| ok |}]
 
-let%expect_test "resolve: cannot assign to a function name" =
-  run_src {|
-g :: fn() {};
-main :: fn() -> i32 {
+let%expect_test "resolve: = on a function name declares a local" =
+  run_src
+    {|
+g = fn() {};
+main = fn() -> Int32 {
   g = g;
+  _ = g;
   return 0
 };
 |};
-  [%expect
-    {|
-    error: cannot assign to function
-      at <test>:4:3
-          g = g;
-          ^
-    |}]
+  [%expect {| ok |}]
 
 let%expect_test "resolve: a binding shadowing a global is assignable" =
   run_src
     {|
-C : i32 = 5;
-main :: fn() -> i32 {
-  C : i32 = 1;
+C : Int32 = 5;
+main = fn() -> Int32 {
+  C : Int32 = 1;
   C = 2;
   return C
 };
@@ -133,65 +138,65 @@ main :: fn() -> i32 {
 
 let%expect_test "resolve: duplicate parameter names" =
   run_src {|
-f :: fn(a: i32, a: i32) -> i32 { return a };
+f = fn(a: Int32, a: Int32) -> Int32 { return a };
 |};
   [%expect
     {|
     error: already defined
-      at <test>:2:17
-        f :: fn(a: i32, a: i32) -> i32 { return a };
-                        ^~~~~~
-      at <test>:2:9
-        f :: fn(a: i32, a: i32) -> i32 { return a };
-                ^~~~~~ previous definition here
+      at <test>:2:18
+        f = fn(a: Int32, a: Int32) -> Int32 { return a };
+                         ^~~~~~~~
+      at <test>:2:8
+        f = fn(a: Int32, a: Int32) -> Int32 { return a };
+               ^~~~~~~~ previous definition here
     |}]
 
 let%expect_test "resolve: function called before its definition" =
   run_src
     {|
-main :: fn() -> i32 { return g() };
-g :: fn() -> i32 { return 7 };
+main = fn() -> Int32 { return g() };
+g = fn() -> Int32 { return 7 };
 |};
   [%expect {| ok |}]
 
 let%expect_test "resolve: poison variable lets type checking continue" =
   run_src
-    {|f :: fn() -> i32 { return missing };
-g :: fn() -> i32 { return true };|};
+    {|f = fn() -> Int32 { return missing };
+g = fn() -> Int32 { return true };|};
   [%expect
     {|
     error: undefined variable
-      at <test>:1:27
-        f :: fn() -> i32 { return missing };
-                                  ^~~~~~~
+      at <test>:1:28
+        f = fn() -> Int32 { return missing };
+                                   ^~~~~~~
     error: type mismatch
-      at <test>:2:27
-        g :: fn() -> i32 { return true };
-                                  ^~~~ expected i32, found bool
+      at <test>:2:28
+        g = fn() -> Int32 { return true };
+                                   ^~~~ expected Int32, found Bool
     |}]
 
 let%expect_test "resolve: poison type lets type checking continue" =
-  run_src {|f :: fn(x: Missing) {};
-g :: fn() -> i32 { return true };|};
+  run_src {|f = fn(x: Missing) {};
+g = fn() -> Int32 { return true };|};
   [%expect
     {|
     error: undefined type
-      at <test>:1:12
-        f :: fn(x: Missing) {};
-                   ^~~~~~~
+      at <test>:1:11
+        f = fn(x: Missing) {};
+                  ^~~~~~~
     error: type mismatch
-      at <test>:2:27
-        g :: fn() -> i32 { return true };
-                                  ^~~~ expected i32, found bool
+      at <test>:2:28
+        g = fn() -> Int32 { return true };
+                                   ^~~~ expected Int32, found Bool
     |}]
 
 let%expect_test "resolve: shadow inside if body does not leak" =
   run_src
     {|
-main :: fn() -> i32 {
-  x : i32 = 1;
+main = fn() -> Int32 {
+  x : Int32 = 1;
   if x > 0 {
-    x : i32 = 2;
+    x : Int32 = 2;
     x = x + 1
   };
   return x
@@ -202,10 +207,10 @@ main :: fn() -> i32 {
 let%expect_test "resolve: shadow inside while body does not leak" =
   run_src
     {|
-main :: fn() -> i32 {
-  x : i32 = 0;
+main = fn() -> Int32 {
+  x : Int32 = 0;
   while x < 3 {
-    y : i32 = x;
+    y : Int32 = x;
     x = y + 1
   };
   return x
@@ -216,10 +221,10 @@ main :: fn() -> i32 {
 let%expect_test "resolve: local inside for body does not leak" =
   run_src
     {|
-main :: fn() -> i32 {
-  sum : i32 = 0;
-  for i := 0..3 {
-    t : i32 = i;
+main = fn() -> Int {
+  sum : Int = 0;
+  for i = 0..3 {
+    t : Int = i;
     sum = sum + t
   };
   return sum
@@ -230,9 +235,9 @@ main :: fn() -> i32 {
 let%expect_test "resolve: loop variable is not visible after the loop" =
   run_src
     {|
-main :: fn() -> i32 {
-  s : i32 = 0;
-  for i := 0..3 { s = s + i };
+main = fn() -> Int {
+  s : Int = 0;
+  for i = 0..3 { s = s + i };
   return i
 };
 |};
@@ -247,86 +252,87 @@ main :: fn() -> i32 {
 let%expect_test "resolve: extern and function names coexist" =
   run_src
     {|
-puts : (cstr) -> i32 : extern "C";
-main :: fn() -> i32 { return 0 };
+puts : (CString) -> Int32 = extern "C";
+main = fn() -> Int32 { return 0 };
 |};
   [%expect {| ok |}]
 
 let%expect_test "resolve: same local name in two functions" =
   run_src
     {|
-a :: fn() -> i32 {
-  x : i32 = 1;
+a = fn() -> Int32 {
+  x : Int32 = 1;
   return x
 };
-b :: fn() -> i32 {
-  x : i32 = 2;
+b = fn() -> Int32 {
+  x : Int32 = 2;
   return x
 };
-main :: fn() -> i32 { return a() + b() };
+main = fn() -> Int32 { return a() + b() };
 |};
   [%expect {| ok |}]
 
 let%expect_test "resolve: call to an undefined function" =
   run_src {|
-main :: fn() -> i32 { return nope() };
+main = fn() -> Int32 { return nope() };
 |};
   [%expect
     {|
     error: undefined function
-      at <test>:2:30
-        main :: fn() -> i32 { return nope() };
-                                     ^~~~
+      at <test>:2:31
+        main = fn() -> Int32 { return nope() };
+                                      ^~~~
     |}]
 
 let%expect_test "resolve: global is visible in a function" =
   run_src {|
-C : i32 = 5;
-main :: fn() -> i32 { return C };
+C : Int32 = 5;
+main = fn() -> Int32 { return C };
 |};
   [%expect {| ok |}]
 
 let%expect_test "resolve: nested block reads the enclosing param" =
   run_src
     {|
-f :: fn(a: i32) -> i32 {
+f = fn(a: Int32) -> Int32 {
   {
-    a : i32 = a + 1;
+    a : Int32 = a + 1;
     return a
   }
 };
-main :: fn() -> i32 { return f(1) };
+main = fn() -> Int32 { return f(1) };
 |};
   [%expect {| ok |}]
 
 let%expect_test "resolve: a local function may call a later sibling" =
   run_src
-    {|f :: fn() -> i32 {
-  first :: fn(x: i32) -> i32 { second(x) };
-  second :: fn(x: i32) -> i32 { x + 1 };
+    {|f = fn() -> Int32 {
+  first = fn(x: Int32) -> Int32 { second(x) };
+  second = fn(x: Int32) -> Int32 { x + 1 };
   first(4)
 };|};
   [%expect {| ok |}]
 
 let%expect_test "resolve: a local function cannot capture a variable" =
   run_src
-    {|f :: fn() -> i32 {
-  x := 4;
-  read :: fn() -> i32 { x };
+    {|f = fn() -> Int32 {
+  x = 4;
+  read = fn() -> Int32 { x };
   read()
 };|};
   [%expect
     {|
     error: cannot capture variable
-      at <test>:3:25
-          read :: fn() -> i32 { x };
-                                ^
+      at <test>:3:26
+          read = fn() -> Int32 { x };
+                                 ^
     |}]
 
 let%expect_test "resolve: a local declaration stays in its block" =
-  run_src {|f :: fn() {
-  { Coord :: i32 };
+  run_src {|f = fn() {
+  { Coord = Int32 };
   x : Coord = 1
+  _ = x
 };|};
   [%expect
     {|
@@ -338,22 +344,22 @@ let%expect_test "resolve: a local declaration stays in its block" =
 
 let%expect_test "resolve: a captured variable shadows a module function" =
   run_src
-    {|x :: fn() -> i32 { 7 };
-outer :: fn() -> i32 {
-  x := 1;
-  inner :: fn() -> i32 { x() };
+    {|x = fn() -> Int32 { 7 };
+outer = fn() -> Int32 {
+  x = 1;
+  inner = fn() -> Int32 { x() };
   inner()
 };|};
   [%expect
     {|
     error: cannot capture variable
-      at <test>:4:26
-          inner :: fn() -> i32 { x() };
-                                 ^
+      at <test>:4:27
+          inner = fn() -> Int32 { x() };
+                                  ^
     |}]
 
 let%expect_test "resolve: a span with no symbol comes back empty" =
-  let src = {|target :: fn() -> i32 { return 1 };|} in
+  let src = {|target = fn() -> Int32 { return 1 };|} in
   let decls, uses = resolve_src src in
   let _, recorded = decl_name_span (List.hd decls) in
   let show what sp =
@@ -375,7 +381,7 @@ let%expect_test "resolve: a span with no symbol comes back empty" =
     |}]
 
 let%expect_test "resolve: a symbol keeps its key and source name" =
-  let src = {|target :: fn() -> i32 { return 1 };|} in
+  let src = {|target = fn() -> Int32 { return 1 };|} in
   let decls, uses = resolve_src src in
   let _, recorded = decl_name_span (List.hd decls) in
   let sym = Ripe.Resolve.sym_at uses recorded in
@@ -387,8 +393,8 @@ let%expect_test "resolve: a symbol keeps its key and source name" =
 
 let%expect_test "resolve: a function declared in a body is lifted out" =
   let src =
-    {|outer :: fn() -> i32 {
-  inner :: fn() -> i32 { return 1 };
+    {|outer = fn() -> Int32 {
+  inner = fn() -> Int32 { return 1 };
   return inner()
 };|}
   in
@@ -406,24 +412,26 @@ let%expect_test "resolve: a function declared in a body is lifted out" =
     |}]
 
 let%expect_test "resolve: nothing is lifted when no body declares one" =
-  let _, uses = resolve_src {|target :: fn() -> i32 { return 1 };|} in
+  let _, uses = resolve_src {|target = fn() -> Int32 { return 1 };|} in
   Printf.printf "%d\n" (List.length (Ripe.Resolve.local_decls uses));
   [%expect {| 0 |}]
 
 let%expect_test "resolve: the builtin types are all in scope" =
-  let _, uses = resolve_src {|f :: fn() -> i32 { return 1 };|} in
+  let _, uses = resolve_src {|f = fn() -> Int32 { return 1 };|} in
   let builtins = Ripe.Resolve.builtins uses in
-  let name (_, t) = Ripe.Types.show_ty t in
+  let name (_, b) =
+    match b with Some t -> Ripe.Types.show_ty t | None -> "Array"
+  in
   print_endline (String.concat " " (List.map name builtins));
   Printf.printf "%d\n" (List.length builtins);
   [%expect
     {|
-    i8 i16 i32 i64 u8 u16 u32 u64 isize usize f32 f64 bool char cstr str never ptr type
-    19
+    Int Int8 Int16 Int32 Int64 UInt8 UInt16 UInt32 UInt64 ISize USize Float32 Float64 Bool Char CString String Never Type Array Unit
+    21
     |}]
 
 let%expect_test "resolve: the dump lists what each name resolved to" =
-  let _, uses = resolve_src {|f :: fn(a: i32) -> i32 { return a };|} in
+  let _, uses = resolve_src {|f = fn(a: Int32) -> Int32 { return a };|} in
   print_string (Ripe.Resolve.dump uses);
   [%expect
     {|
@@ -435,45 +443,45 @@ let%expect_test "resolve: the dump lists what each name resolved to" =
     * #-id: built in declaration
     * kind name: resolved definition
 
-    (0,35) -> #0 Func f
-    (8,14) -> #1 Param a
-    (11,14) -> #-4 Type i32
-    (19,22) -> #-4 Type i32
-    (32,33) -> #1 Param a
+    (0,38) -> #0 Func f
+    (7,15) -> #1 Param a
+    (10,15) -> #-5 Type Int32
+    (20,25) -> #-5 Type Int32
+    (35,36) -> #1 Param a
     |}]
 
 let%expect_test "resolve: a param, for var or match binding can't be captured" =
   run_src
-    {|take :: fn(a: i32) {
-  f :: fn() -> i32 { a };
-  _ := f
+    {|take = fn(a: Int32) {
+  f = fn() -> Int32 { a };
+  _ = f
 };
-walk :: fn(xs: [2]i32) {
-  for v := xs {
-    g :: fn() -> i32 { v };
-    _ := g
+walk = fn(xs: Array(Int32, 2)) {
+  for v = xs {
+    g = fn() -> Int32 { v };
+    _ = g
   }
 };
-pick :: fn(n: i32) {
+pick = fn(n: Int32) {
   match n {
     m => {
-      h :: fn() -> i32 { m };
-      _ := h
+      h = fn() -> Int32 { m };
+      _ = h
     },
   }
 };|};
   [%expect
     {|
     error: cannot capture variable
-      at <test>:2:22
-          f :: fn() -> i32 { a };
-                             ^
+      at <test>:2:23
+          f = fn() -> Int32 { a };
+                              ^
     error: cannot capture variable
-      at <test>:7:24
-            g :: fn() -> i32 { v };
-                               ^
+      at <test>:7:25
+            g = fn() -> Int32 { v };
+                                ^
     error: cannot capture variable
-      at <test>:14:26
-              h :: fn() -> i32 { m };
-                                 ^
+      at <test>:14:27
+              h = fn() -> Int32 { m };
+                                  ^
     |}]

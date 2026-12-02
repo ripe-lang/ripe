@@ -1,4 +1,4 @@
-main :: fn {
-  c := true;
+main = fn {
+  c = true;
   if c { 1 }
 };

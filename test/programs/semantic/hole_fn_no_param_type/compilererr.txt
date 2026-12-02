@@ -1,12 +1,12 @@
 error: cannot infer type
-  at main.rp:1:26
-    add : (_, _) -> i32 : fn(x, y) => x + y;
-                             ^
+  at main.rp:1:28
+    add : (_, _) -> Int32 = fn(x, y) => x + y;
+                               ^
 error: cannot infer type
-  at main.rp:1:29
-    add : (_, _) -> i32 : fn(x, y) => x + y;
-                                ^
+  at main.rp:1:31
+    add : (_, _) -> Int32 = fn(x, y) => x + y;
+                                  ^
 error: cannot infer type
-  at main.rp:4:30
-      mul : (_, i32) -> i32 = fn(x, y) => x * y;
-                                 ^
+  at main.rp:4:34
+      mul : (_, Int32) -> Int32 = fn(x, y) => x * y;
+                                     ^

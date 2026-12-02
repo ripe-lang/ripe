@@ -3,16 +3,11 @@
 open Ast
 open Types
 
-(* A type needs exact equality but NULL works with any pointer *)
+(* A type needs exact equality *)
 let rec compatible ~want ~got =
   match (resolve_ty want, resolve_ty got) with
   | a, b when has_error a || has_error b -> true
   | _, TNever -> true
-  | (TPointer _ | TPtr), TNull -> true
-  | TCStr, TPointer (TInt I8) | TPointer (TInt I8), TCStr -> true
-  | TPointer a, TPointer b -> ty_equal a b
-  | TSlice a, TArray (b, _) -> compatible ~want:a ~got:b
-  | TSlice a, TSlice b -> compatible ~want:a ~got:b
   | TFunc f, TFunc g ->
       (f.sig_abi = g.sig_abi || f.sig_abi = AbiError || g.sig_abi = AbiError)
       && f.sig_arity = g.sig_arity
@@ -28,22 +23,13 @@ let rec compatible ~want ~got =
 let is_lvalue te =
   match te.Tast.tdesc with
   | Tast.TIdent _ | Tast.TFieldAccess _ | Tast.TIndex _ -> true
-  | Tast.TUnOp (Deref, _) -> true
   | _ -> false
 
-(* A deref stops the walk since the pointee isn't owned by this binding *)
 let rec root_lvalue te =
   match te.Tast.tdesc with
   | Tast.TIdent _ -> Some te
-  | Tast.TFieldAccess (base, _) -> root_through base
-  | Tast.TIndex (base, _) -> root_through base
+  | Tast.TFieldAccess (base, _) | Tast.TIndex (base, _) -> root_lvalue base
   | _ -> None
-
-(* A walk through a pointer or slice lands on memory this binding doesn't own *)
-and root_through base =
-  match resolve_ty base.Tast.ty with
-  | TPointer _ | TSlice _ -> None
-  | _ -> root_lvalue base
 
 let root_binding te =
   match root_lvalue te with
@@ -54,9 +40,7 @@ let is_numeric t =
   if has_error t then true
   else match resolve_ty t with TInt _ | TFloat _ -> true | _ -> false
 
-(* A pointer is just an address so p < q asks which one sits earlier in memory *)
-let is_ordered t =
-  match resolve_ty t with TPointer _ | TChar -> true | _ -> is_numeric t
+let is_ordered t = match resolve_ty t with TChar -> true | _ -> is_numeric t
 
 let is_integer t =
   if has_error t then true
@@ -70,12 +54,9 @@ let rec is_comparable t =
   if has_error t then true
   else
     match t with
-    | TInt _ | TFloat _ | TBool | TChar | TCStr | TPointer _ | TPtr | TNull
-    | TAdt _ ->
-        true
+    | TInt _ | TFloat _ | TBool | TChar | TCStr | TAdt _ -> true
     | TAlias (_, base) -> is_comparable base
-    | TError | TStr | TNever | TFunc _ | TArray _ | TSlice _ | TUnit | TType ->
-        false
+    | TError | TStr | TNever | TFunc _ | TArray _ | TUnit | TType -> false
 
 let binop_accepts = function
   | Add | Sub | Mul | Div -> is_numeric
@@ -87,7 +68,7 @@ let binop_accepts = function
 let unop_accepts = function
   | Neg -> is_numeric
   | BitNot -> is_integer
-  | Not | Deref | AddressOf -> fun _ -> true
+  | Not -> fun _ -> true
 
 let rec is_num_lit e =
   match e.edesc with
@@ -97,6 +78,7 @@ let rec is_num_lit e =
 
 let widens_to ~src ~tgt =
   match (resolve_ty src, resolve_ty tgt) with
+  | TInt Integer, _ | _, TInt Integer -> false
   | TInt src_kind, TInt tgt_kind ->
       int_kind_size src_kind < int_kind_size tgt_kind
       && (is_unsigned src || not (is_unsigned tgt))
@@ -107,7 +89,7 @@ let signed_ty_above = function
   | I8 | U8 -> Some (TInt I16)
   | I16 | U16 -> Some (TInt I32)
   | I32 | U32 -> Some (TInt I64)
-  | I64 | U64 | Isize | Usize -> None
+  | Integer | I64 | U64 | Isize | Usize -> None
 
 let common_numeric_ty left right =
   if ty_equal left right then Some left
@@ -115,6 +97,7 @@ let common_numeric_ty left right =
   else if widens_to ~src:right ~tgt:left then Some left
   else
     match (resolve_ty left, resolve_ty right) with
+    | TInt Integer, _ | _, TInt Integer -> None
     | TInt left_kind, TInt right_kind when is_unsigned left <> is_unsigned right
       ->
         let unsigned_kind =
@@ -131,14 +114,13 @@ type cast_class = Numeric | Ptr | Aggregate
 let cast_class t =
   match resolve_ty t with
   | TInt _ | TFloat _ | TBool | TChar -> Numeric
-  | TPointer _ | TPtr | TCStr | TNull | TFunc _ -> Ptr
-  | TStr | TNever | TAdt _ | TArray _ | TSlice _ | TError | TUnit | TType ->
-      Aggregate
+  | TCStr | TFunc _ -> Ptr
+  | TStr | TNever | TAdt _ | TArray _ | TError | TUnit | TType -> Aggregate
   | TAlias _ -> Diagnostic.ice "resolve_ty left an alias"
 
 let holds_address t = match resolve_ty t with TInt _ -> is_wide t | _ -> false
 
-(* A pointer bit pattern is not a float and an aggregate only casts to itself *)
+(* An address is not a float and an aggregate only casts to itself *)
 let cast_ok ~src ~tgt =
   let cast_classes_ok () =
     match (cast_class src, cast_class tgt) with

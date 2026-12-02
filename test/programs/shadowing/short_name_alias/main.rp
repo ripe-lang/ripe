@@ -1,9 +1,9 @@
-Small :: i32;
+Small = Int32;
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   a : Small = 5;
-  if sizeof(Small) == 4 {
-    return cast(i32, a)
+  if $sizeof(Small) == 4 {
+    return $cast(Int32, a)
   };
   return 0
 };

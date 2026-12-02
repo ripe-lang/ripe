@@ -1,12 +1,12 @@
-set :: fn(x: i32) {
+set = fn(x: Int32) {
   x = 56
 };
 
-bump :: fn(x: i32) {
+bump = fn(x: Int32) {
   x += 1
 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   set(34);
   bump(34);
   return 0

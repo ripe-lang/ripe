@@ -1,4 +1,4 @@
 error: expected `,` between arms
-  at main.rp:5:5
-        _ => 0,
-        ^ found _
+  at main.rp:4:15
+        1 => { 1 }
+                  ^ found end of line

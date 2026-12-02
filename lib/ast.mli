@@ -27,14 +27,12 @@ type binop =
   | Lshift
   | Rshift
 
-type unop = Neg | Not | BitNot | Deref | AddressOf
-type binder = RunTime | CompileTime
+type unop = Neg | Not | BitNot
 
 type expr_desc =
   | Int of int64 * string option
   | Float of float * string option
   | Bool of bool
-  | Null
   | Char of int
   | String of string
   | Ident of name
@@ -44,9 +42,6 @@ type expr_desc =
   | UnOp of unop * expr
   | Range of expr * expr
   | RangeInclusive of expr * expr
-  | RangeFrom of expr
-  | RangeTo of expr
-  | RangeToInclusive of expr
   | RangeFull
   | Path of path
   | FieldAccess of expr * name spanned
@@ -69,10 +64,7 @@ type expr_desc =
   | Lambda of lambda
   | StructType of field list
   | EnumType of variant list
-  | PointerType of expr
   | FuncType of abi * expr list * expr
-  | ArrayType of expr * expr
-  | SliceType of expr
   | Hole
   | Extern of string spanned
 
@@ -89,12 +81,13 @@ and pattern_desc =
   | PatVariant of expr * pattern list
 
 and binding = {
-  bind_name : ident;
-  binder : binder;
+  bind_target : bind_target;
+  bind_plain : bool;
   bind_form : bind_form;
   bind_span : span;
 }
 
+and bind_target = BindName of ident | BindHole of span
 and bind_form = Typed of typ * expr | Inferred of expr | Declared of typ
 and typ = expr
 
@@ -102,7 +95,6 @@ and lambda = {
   lambda_params : param list;
   lambda_ret : typ option;
   lambda_body : block;
-  lambda_abi : abi;
   lambda_span : span;
 }
 

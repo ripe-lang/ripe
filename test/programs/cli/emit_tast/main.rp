@@ -1,7 +1,7 @@
-add :: fn(a: i32, b: i32) -> i32 {
+add = fn(a: Int32, b: Int32) -> Int32 {
   return a + b
 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   return add(1, 2)
 };

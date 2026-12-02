@@ -1,14 +1,14 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int32 = extern "C";
 
 // The named cases cover the whole type so no else arm is needed
-pick :: fn(flag: bool) -> i32 {
+pick = fn(flag: Bool) -> Int32 {
   return match flag {
     true => 1,
     false => 0,
   }
 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   printf("%d %d\n", pick(true), pick(false));
   return 0
 };

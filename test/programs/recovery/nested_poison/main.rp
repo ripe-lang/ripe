@@ -1,17 +1,13 @@
 // BROKEN: `= _` isn't built yet (the Underscore rule)
-main :: fn -> i32 {
-  p : *nosuch = null;
-  a : [1]nosuch = _;
+main = fn -> Int32 {
+  p : nosuch = _;
+  a : Array(nosuch, 1) = _;
   f : () -> nosuch = _;
-  _x := p.field;
-  _y := p.*;
-  _z := f();
-  _w := a[0];
-  _v := cast(i32, p);
-  _u := -p;
-  _t := a.ptr;
-  _s := a[0..1];
-  _r := [p, p];
-  _q := &p;
+  _ = p.field;
+  _ = f();
+  _ = a[0];
+  _ = $cast(Int32, p);
+  _ = -p;
+  _ = [p, p];
   return 0
 };

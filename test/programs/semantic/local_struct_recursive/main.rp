@@ -1,4 +1,4 @@
-main :: fn -> i32 {
-  Node :: struct { next: Node };
+main = fn -> Int32 {
+  Node = data { next: Node };
   return 0
 };

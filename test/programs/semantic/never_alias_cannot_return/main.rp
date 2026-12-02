@@ -1,9 +1,9 @@
-Never :: never;
+Bottom = Never;
 
-die :: fn -> Never {
+die = fn -> Bottom {
   return die()
 };
 
-main :: fn -> i32 {
+main = fn -> Int32 {
   return 0
 };

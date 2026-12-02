@@ -1,5 +1,5 @@
-f :: fn(x: i32) -> i32 { return x + 1 };
+f = fn(x: Int32) -> Int32 { return x + 1 };
 
-apply :: fn(g: (i32) -> i32, v: i32) -> i32 { return g(v) };
+apply = fn(g: (Int32) -> Int32, v: Int32) -> Int32 { return g(v) };
 
-main :: fn -> i32 { return apply(f, 4) };
+main = fn -> Int32 { return apply(f, 4) };

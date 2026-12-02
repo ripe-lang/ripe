@@ -1,5 +1,5 @@
-main :: fn -> i32 {
-  n := 2;
+main = fn -> Int32 {
+  n = 2;
   match n {
     1 => { 1 }
     _ => 0,

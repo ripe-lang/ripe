@@ -1,12 +1,12 @@
-printf : (cstr, ..) -> i32 : extern "C";
+printf : (CString, ..) -> Int = extern "C";
 
-main :: fn -> i32 {
-  i := 0;
-  found := loop @outer {
-    j := 0;
+main = fn -> Int {
+  i = 0;
+  found = loop :outer {
+    j = 0;
     loop {
       j += 1;
-      if j == 4 { break @outer i * 100 + j }
+      if j == 4 { break :outer i * 100 + j }
     }
   };
   printf("found=%d\n", found);

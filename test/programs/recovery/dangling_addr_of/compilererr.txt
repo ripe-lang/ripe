@@ -1,4 +1,0 @@
-error: undefined variable
-  at main.rp:4:3
-      p.* = 6;
-      ^

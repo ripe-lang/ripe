@@ -1,4 +1,4 @@
 error: expected identifier
-  at main.rp:1:19
-    Point :: struct { 99: i32,
-                      ^~ found 99
+  at main.rp:1:16
+    Point = data { 99: Int32,
+                   ^~ found 99

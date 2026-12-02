@@ -1,13 +1,13 @@
-Box :: struct { text: str, value: i32 };
+Box = data { text: String, value: Int32 };
 
-G : str = "global";
-M : str = "mutable";
+G : String = "global";
+M : String = "mutable";
 B : Box = Box.{ text = "boxed", value = 7 };
-E : str = "";
+E : String = "";
 
-main :: fn -> i32 {
-  total : usize = G.len + M.len + B.text.len + E.len;
-  M = "changed";
-  total = total + M.len;
-  return cast(i32, total + cast(usize, B.value))
+main = fn -> Int32 {
+  total : USize = G.len + M.len + B.text.len + E.len;
+  m : String = "changed";
+  total = total + m.len;
+  return $cast(Int32, total + $cast(USize, B.value))
 };
