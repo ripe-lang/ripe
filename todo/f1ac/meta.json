@@ -1,7 +1,7 @@
 {
   "assignee": "",
   "blocks": [],
-  "created_at": "2026-08-24 02:40:23.205744",
+  "created_at": "2026-12-02 00:12:24.141496",
   "depends": [],
   "id": "f1ac",
   "priority": "low",
@@ -9,5 +9,5 @@
   "status": "open",
   "tags": [],
   "title": "unit only enums are still fixed ints and flags don't exist",
-  "updated_at": "2026-10-24 04:02:43.047376"
+  "updated_at": "2026-12-02 00:12:24.141496"
 }

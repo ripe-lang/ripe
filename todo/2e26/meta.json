@@ -1,7 +1,7 @@
 {
   "assignee": "",
   "blocks": [],
-  "created_at": "2026-08-24 02:40:23.206720",
+  "created_at": "2026-12-02 00:12:24.141411",
   "depends": [],
   "id": "2e26",
   "priority": "low",
@@ -9,5 +9,5 @@
   "status": "open",
   "tags": [],
   "title": "every enum tag is an i32 until a backing type can be written down",
-  "updated_at": "2026-10-19 17:28:26.081818"
+  "updated_at": "2026-12-02 00:12:24.141411"
 }
