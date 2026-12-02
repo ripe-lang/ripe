@@ -15,7 +15,7 @@ help: <what to do about it>
 You build this using the pipeline (never by hand).
 
 ```ocaml
-error "type mismatch" |> at span |> label "expected i32, found void"
+error "type mismatch" |> at span |> label "expected Int32, found ()"
 ```
 
 ## Rules
@@ -35,7 +35,7 @@ invalid operand
 **Primary label** carries the values.
 
 ```text
-cannot apply `+` to bool
+cannot apply `+` to Bool
 expected `;`
 cannot zero init this type
 ```
@@ -52,7 +52,7 @@ declared private here
 
 ```text
 prefix with an underscore: _p
-use `_ := ...` when this is intentional
+ignore the value with `_ =`
 ```
 
 Most of the time you'll be using:
@@ -77,7 +77,7 @@ The point is to be obvious and minimal about where the fault is at.
 ```text
 error: no field
     return p.zebra;
-             ^~~~~ on struct pt
+             ^~~~~ on struct Point
 ```
 
 You should point to the smallest span that can identify the failure, not the whole thing:
@@ -85,7 +85,7 @@ You should point to the smallest span that can identify the failure, not the who
 ```text
 error: no field
     return p.zebra;
-           ^~~~~~~ on struct pt
+           ^~~~~~~ on struct Point
 ```
 
 The AST carries a name span for this, such as `func_name_span`, `struct_name_span`, etc.
@@ -93,7 +93,7 @@ The AST carries a name span for this, such as `func_name_span`, `struct_name_spa
 ```text
 error: already defined
   at t.rp:6:1
-    wide :: fn(a: i32, b: i32) -> i32 {
+    wide = fn(a: Int32, b: Int32) -> Int32 {
     ^~~~
 ```
 
@@ -114,9 +114,9 @@ This is not about grouping all unused variables into one message: but rather one
 
 ```text
 error: undefined variable
-  at main.rp:2:8
-    n := missing;
-         ^~~~~~~
+  at main.rp:2:7
+    n = missing;
+        ^~~~~~~
 
 (and not a second error for n + 1 on a type we don't know)
 ```
@@ -128,7 +128,7 @@ Self explanatory. The elide points toward the caret with `...`.
 ```text
   at wide.rp:2:196
       ... + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1
-                                                   ^ expected *i8, found i32
+                                                   ^ expected Bool, found Int32
 ```
 
 ### 6. Helpers
