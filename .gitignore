@@ -4,3 +4,4 @@ __pycache__
 /dist/
 design/
 x86-backend/
+*.md
