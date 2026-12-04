@@ -1,5 +1,5 @@
 puts : _ = extern "C";
 
-main : _ = fn() => {
+main : _ = fn() -> Unit => {
   puts("import")
 };

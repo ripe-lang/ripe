@@ -1,10 +1,10 @@
 Point = data { x: Int32, y: Int32 };
 
-clobber_array = fn(a: Array(Int32, 3)) {
+clobber_array = fn(a: Array(Int32, 3)) -> Unit {
   a[0] = 99
 };
 
-clobber_struct = fn(p: Point) {
+clobber_struct = fn(p: Point) -> Unit {
   p.x = 99
 };
 

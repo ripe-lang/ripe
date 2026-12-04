@@ -10,13 +10,13 @@ block_value = fn -> Int { { x = 5; x } };
 
 explicit_return = fn -> () { return () };
 
-assign = fn {
+assign = fn -> Unit {
   value : () = ();
   value = ();
   pass(value)
 };
 
-indirect = fn(g: (()) -> ()) { g(global) };
+indirect = fn(g: (()) -> ()) -> Unit { g(global) };
 
 main = fn -> Int {
   value = make();

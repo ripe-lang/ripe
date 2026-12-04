@@ -1,6 +1,6 @@
 g : Int32 = 0;
 
-bump = fn(c: Bool) {
+bump = fn(c: Bool) -> Unit {
   if c { g : Int32 = 5; _ = g };
   g = 10;
   _ = g

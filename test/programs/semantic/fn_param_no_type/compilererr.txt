@@ -1,8 +1,8 @@
 error: cannot infer type
   at main.rp:1:11
-    same = fn(a) => a;
+    same = fn(a) -> Int32 => a;
               ^
 error: cannot infer type
   at main.rp:3:14
-      other = fn(b) => b
+      other = fn(b) -> Int32 => b
                  ^

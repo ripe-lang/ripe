@@ -3,71 +3,71 @@
 open Pipeline
 
 let%expect_test "typecheck: break outside loop" =
-  run_src "f = fn() { break };";
+  run_src "f = fn() -> Unit { break };";
   [%expect
     {|
     error: `break` outside a loop
-      at <test>:1:12
-        f = fn() { break };
-                   ^~~~~
+      at <test>:1:20
+        f = fn() -> Unit { break };
+                           ^~~~~
     |}]
 
 let%expect_test "typecheck: continue outside loop" =
-  run_src "f = fn() { continue };";
+  run_src "f = fn() -> Unit { continue };";
   [%expect
     {|
     error: `continue` outside a loop
-      at <test>:1:12
-        f = fn() { continue };
-                   ^~~~~~~~
+      at <test>:1:20
+        f = fn() -> Unit { continue };
+                           ^~~~~~~~
     |}]
 
 let%expect_test "typecheck: unbound variable" =
-  run_src "f = fn() { x };";
+  run_src "f = fn() -> Unit { x };";
   [%expect
     {|
     error: undefined variable
-      at <test>:1:12
-        f = fn() { x };
-                   ^
+      at <test>:1:20
+        f = fn() -> Unit { x };
+                           ^
     |}]
 
 let%expect_test "typecheck: type mismatch in a binding" =
-  run_src "f = fn() { x : Bool = 42; _ = x };";
+  run_src "f = fn() -> Unit { x : Bool = 42; _ = x };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:23
-        f = fn() { x : Bool = 42; _ = x };
-                              ^~ expected Bool, found Int
+      at <test>:1:31
+        f = fn() -> Unit { x : Bool = 42; _ = x };
+                                      ^~ expected Bool, found Int
     |}]
 
 let%expect_test "typecheck: int literal a float can't hold exactly" =
-  run_src "f = fn() { x : Float32 = 16777217; _ = x };";
+  run_src "f = fn() -> Unit { x : Float32 = 16777217; _ = x };";
   [%expect
     {|
     error: literal loses precision
-      at <test>:1:26
-        f = fn() { x : Float32 = 16777217; _ = x };
-                                 ^~~~~~~~ becomes 16777216
+      at <test>:1:34
+        f = fn() -> Unit { x : Float32 = 16777217; _ = x };
+                                         ^~~~~~~~ becomes 16777216
     help: write 16777217.0 to round
     |}]
 
 let%expect_test "typecheck: float suffix disagrees with the annotation" =
-  run_src "f = fn() { x : Float64 = 1.5Float32; _ = x };";
+  run_src "f = fn() -> Unit { x : Float64 = 1.5Float32; _ = x };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: wrong number of arguments" =
   run_src {|
-g = fn() {};
-f = fn() { g(1) };
+g = fn() -> Unit {};
+f = fn() -> Unit { g(1) };
 |};
   [%expect
     {|
     error: wrong number of arguments
-      at <test>:3:12
-        f = fn() { g(1) };
-                   ^~~~ expected 0 arguments, found 1
+      at <test>:3:20
+        f = fn() -> Unit { g(1) };
+                           ^~~~ expected 0 arguments, found 1
     |}]
 
 let%expect_test "typecheck: identity function" =
@@ -75,7 +75,7 @@ let%expect_test "typecheck: identity function" =
   [%expect {| ok |}]
 
 let%expect_test "typecheck: break inside while" =
-  run_src "f = fn() { while true { break } };";
+  run_src "f = fn() -> Unit { while true { break } };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: a diverging binding ends a value block" =
@@ -87,22 +87,23 @@ f = fn() -> Int32 { _ = d() };
 
 let%expect_test "typecheck: forward reference" =
   run_src {|
-f = fn() { g() };
-g = fn() {};
+f = fn() -> Unit { g() };
+g = fn() -> Unit {};
 |};
   [%expect {| ok |}]
 
 let%expect_test "typecheck: call no args" =
   run_src {|
-g = fn() {};
-f = fn() { g() };
+g = fn() -> Unit {};
+f = fn() -> Unit { g() };
 |};
   [%expect {| ok |}]
 
 let%expect_test "typecheck: call with args" =
-  run_src {|
-add = fn(x: Int32, y: Int32) {};
-f = fn() { add(1, 2) };
+  run_src
+    {|
+add = fn(x: Int32, y: Int32) -> Unit {};
+f = fn() -> Unit { add(1, 2) };
 |};
   [%expect {| ok |}]
 
@@ -110,7 +111,7 @@ let%expect_test "typecheck: fn ptr assign and call" =
   run_src
     {|
 add = fn(a: Int32, b: Int32) -> Int32 { return a + b };
-f = fn() {
+f = fn() -> Unit {
   op : (Int32, Int32) -> Int32 = add;
   _ = op(1, 2)
 };
@@ -121,7 +122,7 @@ let%expect_test "typecheck: fn ptr inferred from function name" =
   run_src
     {|
 add = fn(a: Int32, b: Int32) -> Int32 { return a + b };
-f = fn() {
+f = fn() -> Unit {
   op = add;
   _ = op(1, 2)
 };
@@ -132,7 +133,7 @@ let%expect_test "typecheck: fn ptr signature mismatch" =
   run_src
     {|
 add = fn(a: Int32, b: Int32) -> Int32 { return a + b };
-f = fn() {
+f = fn() -> Unit {
   op : (Int32) -> Int32 = add
   _ = op
 };
@@ -147,7 +148,7 @@ f = fn() {
 
 let%expect_test "typecheck: non-callable variable" =
   run_src {|
-f = fn() {
+f = fn() -> Unit {
   x : Int32 = 5;
   x(1)
 };
@@ -164,7 +165,7 @@ let%expect_test "typecheck: a value shadowing a type hides it in a cast" =
   run_src
     {|
 word = Int64;
-f = fn() {
+f = fn() -> Unit {
   word : Int32 = 5;
   _ = $cast(word, word)
 };
@@ -178,9 +179,10 @@ f = fn() {
     |}]
 
 let%expect_test "typecheck: a value shadowing a fn is not a call" =
-  run_src {|
-f = fn() {
-  point = fn() {};
+  run_src
+    {|
+f = fn() -> Unit {
+  point = fn() -> Unit {};
   point : Int32 = 5;
   point(1)
 };
@@ -192,7 +194,7 @@ f = fn() {
           point : Int32 = 5;
           ^~~~~
       at <test>:3:3
-          point = fn() {};
+          point = fn() -> Unit {};
           ^~~~~ previous definition here
     error: not callable
       at <test>:5:3
@@ -203,9 +205,9 @@ f = fn() {
 let%expect_test "typecheck: a shadowed fn wins the note over a type" =
   run_src
     {|
-f = fn() {
+f = fn() -> Unit {
   point = data { x: Int32, y: Int32 };
-  point = fn() {};
+  point = fn() -> Unit {};
   point : Int32 = 5;
   point(1)
 };
@@ -214,7 +216,7 @@ f = fn() {
     {|
     error: already defined
       at <test>:4:3
-          point = fn() {};
+          point = fn() -> Unit {};
           ^~~~~
       at <test>:3:3
           point = data { x: Int32, y: Int32 };
@@ -235,8 +237,8 @@ f = fn() {
 let%expect_test "typecheck: a value in an inner block hides the fn it calls" =
   run_src
     {|
-f = fn() {
-  point = fn() {};
+f = fn() -> Unit {
+  point = fn() -> Unit {};
   { point : Int32 = 5;
     point(1) }
 };
@@ -248,7 +250,7 @@ f = fn() {
             point(1) }
             ^~~~~ found Int32
       at <test>:3:3
-          point = fn() {};
+          point = fn() -> Unit {};
           ^~~~~ shadowed by the value
     help: rename the value
     |}]
@@ -258,7 +260,7 @@ let%expect_test "typecheck: fn ptr as parameter" =
     {|
 add = fn(a: Int32, b: Int32) -> Int32 { return a + b };
 apply = fn(f: (Int32, Int32) -> Int32, a: Int32, b: Int32) -> Int32 { return f(a, b) };
-g = fn() { _ = apply(add, 1, 2) };
+g = fn() -> Unit { _ = apply(add, 1, 2) };
 |};
   [%expect {| ok |}]
 
@@ -266,7 +268,7 @@ let%expect_test "typecheck: fn ptr wrong arity at call" =
   run_src
     {|
 add = fn(a: Int32, b: Int32) -> Int32 { return a + b };
-f = fn() {
+f = fn() -> Unit {
   op : (Int32, Int32) -> Int32 = add;
   _ = op(1)
 };
@@ -282,7 +284,7 @@ f = fn() {
 let%expect_test "typecheck: fn ptr forward reference" =
   run_src
     {|
-f = fn() {
+f = fn() -> Unit {
   op : (Int32, Int32) -> Int32 = add;
   _ = op(1, 2)
 };
@@ -295,7 +297,7 @@ let%expect_test "typecheck: fn ptr returning fn ptr" =
     {|
 add = fn(a: Int32, b: Int32) -> Int32 { return a + b };
 get_op = fn() -> (Int32, Int32) -> Int32 { return add };
-f = fn() {
+f = fn() -> Unit {
   op = get_op();
   _ = op(1, 2)
 };
@@ -303,9 +305,10 @@ f = fn() {
   [%expect {| ok |}]
 
 let%expect_test "typecheck: unit fn ptr zero args" =
-  run_src {|
-noop = fn() {};
-f = fn() {
+  run_src
+    {|
+noop = fn() -> Unit {};
+f = fn() -> Unit {
   p : () -> () = noop;
   p()
 };
@@ -347,7 +350,7 @@ let%expect_test "typecheck: write to a binding's struct field" =
   run_src
     {|
 P = data { x: Int32, y: Int32 };
-f = fn() {
+f = fn() -> Unit {
   p : P = P.{ x = 1, y = 2 };
   p.x = 5
 };
@@ -355,8 +358,9 @@ f = fn() {
   [%expect {| ok |}]
 
 let%expect_test "typecheck: write to a binding's array element" =
-  run_src {|
-f = fn() {
+  run_src
+    {|
+f = fn() -> Unit {
   arr : Array(Int32, 3) = [1, 2, 3];
   arr[0] = 9
 };
@@ -412,13 +416,13 @@ a : Array(Int32, 0 - 1);
 
 let%expect_test "typecheck: bad array size in a param errors once" =
   run_src {|
-f = fn(a: Array(Int32, 0 - 1)) {};
+f = fn(a: Array(Int32, 0 - 1)) -> Unit {};
 |};
   [%expect
     {|
     error: invalid array size
       at <test>:2:24
-        f = fn(a: Array(Int32, 0 - 1)) {};
+        f = fn(a: Array(Int32, 0 - 1)) -> Unit {};
                                ^~~~~ expected a literal
     |}]
 
@@ -509,7 +513,7 @@ let%expect_test "typecheck: int arithmetic ok" =
 let%expect_test "typecheck: mixed int widths" =
   run_src
     {|
-f = fn() {
+f = fn() -> Unit {
   a : Int32 = 1;
   b : Int64 = 2;
   c = a + b
@@ -519,13 +523,13 @@ f = fn() {
   [%expect {| ok |}]
 
 let%expect_test "typecheck: bool arithmetic rejected" =
-  run_src "f = fn() { x = true + false; _ = x };";
+  run_src "f = fn() -> Unit { x = true + false; _ = x };";
   [%expect
     {|
     error: invalid operand
-      at <test>:1:21
-        f = fn() { x = true + false; _ = x };
-                            ^ cannot apply `+` to Bool
+      at <test>:1:29
+        f = fn() -> Unit { x = true + false; _ = x };
+                                    ^ cannot apply `+` to Bool
     |}]
 
 let%expect_test "typecheck: comparison yields bool" =
@@ -533,27 +537,27 @@ let%expect_test "typecheck: comparison yields bool" =
   [%expect {| ok |}]
 
 let%expect_test "typecheck: logical and/or require bool" =
-  run_src "f = fn() { x = 1 && 2; _ = x };";
+  run_src "f = fn() -> Unit { x = 1 && 2; _ = x };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:16
-        f = fn() { x = 1 && 2; _ = x };
-                       ^ expected Bool, found Int
+      at <test>:1:24
+        f = fn() -> Unit { x = 1 && 2; _ = x };
+                               ^ expected Bool, found Int
     error: type mismatch
-      at <test>:1:21
-        f = fn() { x = 1 && 2; _ = x };
-                            ^ expected Bool, found Int
+      at <test>:1:29
+        f = fn() -> Unit { x = 1 && 2; _ = x };
+                                    ^ expected Bool, found Int
     |}]
 
 let%expect_test "typecheck: not on non-bool" =
-  run_src "f = fn() { x = !1; _ = x };";
+  run_src "f = fn() -> Unit { x = !1; _ = x };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:17
-        f = fn() { x = !1; _ = x };
-                        ^ expected Bool, found Int
+      at <test>:1:25
+        f = fn() -> Unit { x = !1; _ = x };
+                                ^ expected Bool, found Int
     |}]
 
 let%expect_test "typecheck: shift on int ok" =
@@ -565,13 +569,13 @@ let%expect_test "typecheck: shift literal takes target type" =
   [%expect {| ok |}]
 
 let%expect_test "typecheck: bitwise on bool rejected" =
-  run_src "f = fn() { x = true & false; _ = x };";
+  run_src "f = fn() -> Unit { x = true & false; _ = x };";
   [%expect
     {|
     error: invalid operand
-      at <test>:1:21
-        f = fn() { x = true & false; _ = x };
-                            ^ cannot apply `&` to Bool
+      at <test>:1:29
+        f = fn() -> Unit { x = true & false; _ = x };
+                                    ^ cannot apply `&` to Bool
     |}]
 
 let%expect_test "typecheck: int to int cast" =
@@ -583,41 +587,37 @@ let%expect_test "typecheck: sizeof has usize type" =
   [%expect {| ok |}]
 
 let%expect_test ("typecheck: cast cstr to float rejected" [@tags "disabled"]) =
-  run_src {|f = fn() { x : Float32 = "hi"Float32() };|};
+  run_src {|f = fn() -> Unit { x : Float32 = "hi"Float32() };|};
   [%expect
     {|
-    error: type mismatch
-      at <test>:1:23
-        f = fn() { x : Float32 = "hi"Float32() };
-                              ^~~~ expected Float32, found *Int8
     error: expected `;`
-      at <test>:1:27
-        f = fn() { x : Float32 = "hi"Float32() };
-                                  ^~~ found Float32
+      at <test>:1:38
+        f = fn() -> Unit { x : Float32 = "hi"Float32() };
+                                             ^~~~~~~ found Float32
     |}]
 
 let%expect_test "typecheck: cast struct to float rejected" =
   run_src
     {|
 S = data { x: Int32 };
-f = fn() { s : S; y : Float64 = $cast(Float64, s); _ = y };
+f = fn() -> Unit { s : S; y : Float64 = $cast(Float64, s); _ = y };
 |};
   [%expect
     {|
     error: invalid conversion
-      at <test>:3:33
-        f = fn() { s : S; y : Float64 = $cast(Float64, s); _ = y };
-                                        ^~~~~~~~~~~~~~~~~ cannot convert S to Float64
+      at <test>:3:41
+        f = fn() -> Unit { s : S; y : Float64 = $cast(Float64, s); _ = y };
+                                                ^~~~~~~~~~~~~~~~~ cannot convert S to Float64
     |}]
 
 let%expect_test "typecheck: cast int to bool rejected" =
-  run_src "f = fn() { b : Bool = $cast(Bool, 256); _ = b };";
+  run_src "f = fn() -> Unit { b : Bool = $cast(Bool, 256); _ = b };";
   [%expect
     {|
     error: invalid conversion
-      at <test>:1:23
-        f = fn() { b : Bool = $cast(Bool, 256); _ = b };
-                              ^~~~~~~~~~~~~~~~ cannot convert Int to Bool
+      at <test>:1:31
+        f = fn() -> Unit { b : Bool = $cast(Bool, 256); _ = b };
+                                      ^~~~~~~~~~~~~~~~ cannot convert Int to Bool
     help: compare with zero: `x != 0`
     |}]
 
@@ -632,17 +632,13 @@ let%expect_test "typecheck: missing return value" =
     |}]
 
 let%expect_test "typecheck: return value in unit fn" =
-  run_src "f = fn() { return 1 };";
+  run_src "f = fn() -> Unit { return 1 };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:19
-        f = fn() { return 1 };
-                          ^ expected Unit, found Int
-      at <test>:1:1
-        f = fn() { return 1 };
-        ^ no `->` so it gives ()
-    help: ignore the value with `_ =`
+      at <test>:1:27
+        f = fn() -> Unit { return 1 };
+                                  ^ expected Unit, found Int
     |}]
 
 let%expect_test "typecheck: return type mismatch" =
@@ -656,23 +652,23 @@ let%expect_test "typecheck: return type mismatch" =
     |}]
 
 let%expect_test "typecheck: if condition must be bool" =
-  run_src "f = fn() { if 1 {} };";
+  run_src "f = fn() -> Unit { if 1 {} };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:15
-        f = fn() { if 1 {} };
-                      ^ expected Bool, found Int
+      at <test>:1:23
+        f = fn() -> Unit { if 1 {} };
+                              ^ expected Bool, found Int
     |}]
 
 let%expect_test "typecheck: while condition must be bool" =
-  run_src "f = fn() { while 1 {} };";
+  run_src "f = fn() -> Unit { while 1 {} };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:18
-        f = fn() { while 1 {} };
-                         ^ expected Bool, found Int
+      at <test>:1:26
+        f = fn() -> Unit { while 1 {} };
+                                 ^ expected Bool, found Int
     |}]
 
 let%expect_test "typecheck: if/else ok" =
@@ -680,13 +676,13 @@ let%expect_test "typecheck: if/else ok" =
   [%expect {| ok |}]
 
 let%expect_test "typecheck: nested loops break ok" =
-  run_src "f = fn() { while true { while true { break } } };";
+  run_src "f = fn() -> Unit { while true { while true { break } } };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: redeclare local in an inner block shadows" =
   run_src
     {|
-f = fn() {
+f = fn() -> Unit {
   x : Int32 = 1;
   {
     x : Int32 = 2;
@@ -727,18 +723,18 @@ f = fn() -> Int32 {
   [%expect {| ok |}]
 
 let%expect_test "typecheck: type annot mismatch on a binding" =
-  run_src "f = fn() { x : Bool = 1; _ = x };";
+  run_src "f = fn() -> Unit { x : Bool = 1; _ = x };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:23
-        f = fn() { x : Bool = 1; _ = x };
-                              ^ expected Bool, found Int
+      at <test>:1:31
+        f = fn() -> Unit { x : Bool = 1; _ = x };
+                                      ^ expected Bool, found Int
     |}]
 
 let%expect_test "typecheck: use before decl" =
   run_src {|
-f = fn() {
+f = fn() -> Unit {
   x;
   x : Int32 = 1
   _ = x
@@ -754,7 +750,7 @@ f = fn() {
 
 let%expect_test "typecheck: a failed check does not cascade" =
   run_src {|
-f = fn() {
+f = fn() -> Unit {
   n : Int32 = 1;
   _ = n.x + 1
 };
@@ -791,7 +787,7 @@ f = fn(p: Pt) -> Int32 { return p.z };
 
 let%expect_test "typecheck: field access on non-struct" =
   run_src {|
-f = fn() {
+f = fn() -> Unit {
   x : Int32 = 1;
   y = x.foo
   _ = y
@@ -807,109 +803,109 @@ f = fn() {
 
 let%expect_test "typecheck: duplicate function" =
   run_src {|
-f = fn() {};
-f = fn() {};
+f = fn() -> Unit {};
+f = fn() -> Unit {};
 |};
   [%expect
     {|
     error: already defined
       at <test>:3:1
-        f = fn() {};
+        f = fn() -> Unit {};
         ^
       at <test>:2:1
-        f = fn() {};
+        f = fn() -> Unit {};
         ^ previous definition here
     |}]
 
 let%expect_test "typecheck: arg type mismatch" =
   run_src {|
-g = fn(x: Int32) {};
-f = fn() { g(true) };
+g = fn(x: Int32) -> Unit {};
+f = fn() -> Unit { g(true) };
 |};
   [%expect
     {|
     error: type mismatch
-      at <test>:3:14
-        f = fn() { g(true) };
-                     ^~~~ expected Int32, found Bool
+      at <test>:3:22
+        f = fn() -> Unit { g(true) };
+                             ^~~~ expected Int32, found Bool
     |}]
 
 let%expect_test "typecheck: extern decl callable" =
   run_src
     {|
 puts : (CString) -> Int32 = extern "C";
-f = fn() {
+f = fn() -> Unit {
   _ = puts("hi")
 };
 |};
   [%expect {| ok |}]
 
 let%expect_test "typecheck: array literal inferred" =
-  run_src "f = fn() { a = [1, 2, 3]; _ = a[0] };";
+  run_src "f = fn() -> Unit { a = [1, 2, 3]; _ = a[0] };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: array annotated ok" =
-  run_src "f = fn() { a : Array(Int32, 3) = [1, 2, 3]; _ = a[0] };";
+  run_src "f = fn() -> Unit { a : Array(Int32, 3) = [1, 2, 3]; _ = a[0] };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: array element type mismatch" =
-  run_src "f = fn() { a : Array(Int32, 2) = [1, true]; _ = a };";
+  run_src "f = fn() -> Unit { a : Array(Int32, 2) = [1, true]; _ = a };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:38
-        f = fn() { a : Array(Int32, 2) = [1, true]; _ = a };
-                                             ^~~~ expected Int32, found Bool
+      at <test>:1:46
+        f = fn() -> Unit { a : Array(Int32, 2) = [1, true]; _ = a };
+                                                     ^~~~ expected Int32, found Bool
     |}]
 
 let%expect_test "typecheck: array wrong element count" =
-  run_src "f = fn() { a : Array(Int32, 3) = [1, 2]; _ = a };";
+  run_src "f = fn() -> Unit { a : Array(Int32, 3) = [1, 2]; _ = a };";
   [%expect
     {|
     error: wrong number of arguments
-      at <test>:1:34
-        f = fn() { a : Array(Int32, 3) = [1, 2]; _ = a };
-                                         ^~~~~~ expected 3 elements, found 2
+      at <test>:1:42
+        f = fn() -> Unit { a : Array(Int32, 3) = [1, 2]; _ = a };
+                                                 ^~~~~~ expected 3 elements, found 2
     |}]
 
 let%expect_test "typecheck: heterogeneous inferred literal" =
-  run_src "f = fn() { a = [1, true]; _ = a[0] };";
+  run_src "f = fn() -> Unit { a = [1, true]; _ = a[0] };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:17
-        f = fn() { a = [1, true]; _ = a[0] };
-                        ^ expected Bool, found Int
+      at <test>:1:25
+        f = fn() -> Unit { a = [1, true]; _ = a[0] };
+                                ^ expected Bool, found Int
     |}]
 
 let%expect_test "typecheck: empty array literal needs annotation" =
-  run_src "f = fn() { a = []; _ = a };";
+  run_src "f = fn() -> Unit { a = []; _ = a };";
   [%expect
     {|
     error: missing type
-      at <test>:1:16
-        f = fn() { a = []; _ = a };
-                       ^~
+      at <test>:1:24
+        f = fn() -> Unit { a = []; _ = a };
+                               ^~
     |}]
 
 let%expect_test "typecheck: index non-array" =
-  run_src "f = fn() { x : Int32 = 0; x[0] };";
+  run_src "f = fn() -> Unit { x : Int32 = 0; x[0] };";
   [%expect
     {|
     error: cannot index
-      at <test>:1:27
-        f = fn() { x : Int32 = 0; x[0] };
-                                  ^~~~ on Int32
+      at <test>:1:35
+        f = fn() -> Unit { x : Int32 = 0; x[0] };
+                                          ^~~~ on Int32
     |}]
 
 let%expect_test "typecheck: index non-integer" =
-  run_src "f = fn() { a : Array(Int32, 2) = [1, 2]; _ = a[true] };";
+  run_src "f = fn() -> Unit { a : Array(Int32, 2) = [1, 2]; _ = a[true] };";
   [%expect
     {|
     error: invalid index
-      at <test>:1:48
-        f = fn() { a : Array(Int32, 2) = [1, 2]; _ = a[true] };
-                                                       ^~~~ expected integer, found Bool
+      at <test>:1:56
+        f = fn() -> Unit { a : Array(Int32, 2) = [1, 2]; _ = a[true] };
+                                                               ^~~~ expected integer, found Bool
     |}]
 
 let%expect_test "typecheck: index result type" =
@@ -931,41 +927,41 @@ let%expect_test "typecheck: len mismatched with i32" =
     |}]
 
 let%expect_test "typecheck: array no such field" =
-  run_src "f = fn() { a : Array(Int32, 2) = [1, 2]; a.foo };";
+  run_src "f = fn() -> Unit { a : Array(Int32, 2) = [1, 2]; a.foo };";
   [%expect
     {|
     error: no field
-      at <test>:1:44
-        f = fn() { a : Array(Int32, 2) = [1, 2]; a.foo };
-                                                   ^~~ on Array(Int32, 2)
+      at <test>:1:52
+        f = fn() -> Unit { a : Array(Int32, 2) = [1, 2]; a.foo };
+                                                           ^~~ on Array(Int32, 2)
     |}]
 
 let%expect_test "typecheck: assign to index" =
-  run_src "f = fn() { a : Array(Int32, 2) = [1, 2]; a[0] = 9 };";
+  run_src "f = fn() -> Unit { a : Array(Int32, 2) = [1, 2]; a[0] = 9 };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: index element assign type mismatch" =
-  run_src "f = fn() { a : Array(Int32, 2) = [1, 2]; a[0] = true };";
+  run_src "f = fn() -> Unit { a : Array(Int32, 2) = [1, 2]; a[0] = true };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:49
-        f = fn() { a : Array(Int32, 2) = [1, 2]; a[0] = true };
-                                                        ^~~~ expected Int32, found Bool
+      at <test>:1:57
+        f = fn() -> Unit { a : Array(Int32, 2) = [1, 2]; a[0] = true };
+                                                                ^~~~ expected Int32, found Bool
     |}]
 
 let%expect_test "typecheck: for over range ok (branch 2)" =
-  run_src "f = fn() { for i = 0..5 { x = i; _ = x } };";
+  run_src "f = fn() -> Unit { for i = 0..5 { x = i; _ = x } };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: for over inclusive range ok (branch 2)" =
-  run_src "f = fn() { for i = 0..=5 { x = i; _ = x } };";
+  run_src "f = fn() -> Unit { for i = 0..=5 { x = i; _ = x } };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: for over array binds element type" =
   run_src
     {|
-f = fn() {
+f = fn() -> Unit {
   a : Array(Int32, 3) = [1, 2, 3];
   for x = a { y : Int32 = x; _ = y }
 };
@@ -975,7 +971,7 @@ f = fn() {
 let%expect_test "typecheck: for over array wrong element use" =
   run_src
     {|
-f = fn() {
+f = fn() -> Unit {
   a : Array(Int32, 3) = [1, 2, 3];
   for x = a { y : Bool = x; _ = y }
 };
@@ -989,28 +985,29 @@ f = fn() {
     |}]
 
 let%expect_test "typecheck: for over non-iterable" =
-  run_src "f = fn() { for x = 5 { y = x; _ = y } };";
+  run_src "f = fn() -> Unit { for x = 5 { y = x; _ = y } };";
   [%expect
     {|
     error: cannot iterate
-      at <test>:1:20
-        f = fn() { for x = 5 { y = x; _ = y } };
-                           ^ on Int
+      at <test>:1:28
+        f = fn() -> Unit { for x = 5 { y = x; _ = y } };
+                                   ^ on Int
     |}]
 
 let%expect_test "typecheck: range bounds must be integers (branch 2)" =
-  run_src "f = fn() { for i = true..5 { x = i; _ = x } };";
+  run_src "f = fn() -> Unit { for i = true..5 { x = i; _ = x } };";
   [%expect
     {|
     error: invalid range bound
-      at <test>:1:20
-        f = fn() { for i = true..5 { x = i; _ = x } };
-                           ^~~~ expected integer, found Bool
+      at <test>:1:28
+        f = fn() -> Unit { for i = true..5 { x = i; _ = x } };
+                                   ^~~~ expected integer, found Bool
     |}]
 
 let%expect_test "typecheck: range literal bends to typed endpoint (branch 1)" =
-  run_src {|
-f = fn() {
+  run_src
+    {|
+f = fn() -> Unit {
   n : Int64 = 5;
   for i = 0..n { x = i; _ = x }
 };
@@ -1020,7 +1017,7 @@ f = fn() {
 let%expect_test "typecheck: range over len needs no cast (branch 1)" =
   run_src
     {|
-f = fn() {
+f = fn() -> Unit {
   a : Array(Int32, 4) = [1, 2, 3, 4];
   for i = 0..a.len { a[i] = 0 }
 };
@@ -1029,8 +1026,9 @@ f = fn() {
 
 let%expect_test
     "typecheck: typed left endpoint bends the literal right (branch 2)" =
-  run_src {|
-f = fn() {
+  run_src
+    {|
+f = fn() -> Unit {
   n : Int64 = 5;
   for i = n..10 { x = i; _ = x }
 };
@@ -1040,7 +1038,7 @@ f = fn() {
 let%expect_test "typecheck: two typed endpoints still must match (branch 2)" =
   run_src
     {|
-f = fn() {
+f = fn() -> Unit {
   m : Int32 = 0;
   n : Int64 = 5;
   for i = m..n { x = i; _ = x }
@@ -1049,11 +1047,11 @@ f = fn() {
   [%expect {| ok |}]
 
 let%expect_test "typecheck: break inside for" =
-  run_src "f = fn() { for i = 0..5 { break } };";
+  run_src "f = fn() -> Unit { for i = 0..5 { break } };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: continue inside for" =
-  run_src "f = fn() { for i = 0..5 { continue } };";
+  run_src "f = fn() -> Unit { for i = 0..5 { continue } };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: compound assign to array element" =
@@ -1069,13 +1067,14 @@ let%expect_test "typecheck: multidimensional array" =
   [%expect {| ok |}]
 
 let%expect_test "typecheck: multidim wrong inner count" =
-  run_src "f = fn() { m : Array(Array(Int32, 2), 2) = [[1,2],[3]]; _ = m };";
+  run_src
+    "f = fn() -> Unit { m : Array(Array(Int32, 2), 2) = [[1,2],[3]]; _ = m };";
   [%expect
     {|
     error: wrong number of arguments
-      at <test>:1:51
-        f = fn() { m : Array(Array(Int32, 2), 2) = [[1,2],[3]]; _ = m };
-                                                          ^~~ expected 2 elements, found 1
+      at <test>:1:59
+        f = fn() -> Unit { m : Array(Array(Int32, 2), 2) = [[1,2],[3]]; _ = m };
+                                                                  ^~~ expected 2 elements, found 1
     |}]
 
 let%expect_test "typecheck: global array" =
@@ -1116,13 +1115,13 @@ let%expect_test "typecheck: range as value is an error" =
     |}]
 
 let%expect_test "typecheck: range in condition is an error" =
-  run_src "f = fn() { if 0..5 { } };";
+  run_src "f = fn() -> Unit { if 0..5 { } };";
   [%expect
     {|
     error: misplaced range
-      at <test>:1:15
-        f = fn() { if 0..5 { } };
-                      ^~~~ only in a `for`
+      at <test>:1:23
+        f = fn() -> Unit { if 0..5 { } };
+                              ^~~~ only in a `for`
     |}]
 
 let%expect_test "typecheck: for over array literal" =
@@ -1219,7 +1218,7 @@ let%expect_test "typecheck: struct literal unknown field" =
   run_src
     {|
 Pt = data { x: Int32, y: Int32 };
-f = fn() {
+f = fn() -> Unit {
   p = Pt.{ z = 1 }
   _ = p
 };
@@ -1236,7 +1235,7 @@ let%expect_test "typecheck: struct literal duplicate field" =
   run_src
     {|
 Pt = data { x: Int32, y: Int32 };
-f = fn() {
+f = fn() -> Unit {
   p = Pt.{ x = 1, x = 2 }
   _ = p
 };
@@ -1253,7 +1252,7 @@ let%expect_test "typecheck: struct literal wrong field type" =
   run_src
     {|
 Pt = data { x: Int32, y: Int32 };
-f = fn() {
+f = fn() -> Unit {
   p = Pt.{ x = true }
   _ = p
 };
@@ -1268,7 +1267,7 @@ f = fn() {
 
 let%expect_test "typecheck: undefined struct literal" =
   run_src {|
-f = fn() {
+f = fn() -> Unit {
   p = nope.{ x = 1 }
   _ = p
 };
@@ -1325,7 +1324,7 @@ let%expect_test "typecheck: positional struct literal too few fields" =
   run_src
     {|
 Pt = data { x: Int32, y: Int32 };
-f = fn() {
+f = fn() -> Unit {
   p = Pt.{ 1 }
   _ = p
 };
@@ -1342,7 +1341,7 @@ let%expect_test "typecheck: positional struct literal too many fields" =
   run_src
     {|
 Pt = data { x: Int32, y: Int32 };
-f = fn() {
+f = fn() -> Unit {
   p = Pt.{ 1, 2, 3 }
   _ = p
 };
@@ -1359,7 +1358,7 @@ let%expect_test "typecheck: positional struct literal wrong field type" =
   run_src
     {|
 Pt = data { x: Int32, y: Int32 };
-f = fn() {
+f = fn() -> Unit {
   p = Pt.{ 1, true }
   _ = p
 };
@@ -1397,7 +1396,7 @@ let%expect_test "typecheck: positional literal of a fieldless struct" =
   run_src {|
 E = data {
 };
-f = fn() {
+f = fn() -> Unit {
   _ = E.{ };
   _ = E.{ 1 }
 };
@@ -1443,14 +1442,14 @@ let%expect_test "typecheck: type alias mismatch across types" =
     {|
 MyInt = Int64;
 f = fn(x: MyInt) -> Int32 { return 0 };
-g = fn() { _ = f(true) };
+g = fn() -> Unit { _ = f(true) };
 |};
   [%expect
     {|
     error: type mismatch
-      at <test>:4:18
-        g = fn() { _ = f(true) };
-                         ^~~~ expected MyInt, found Bool
+      at <test>:4:26
+        g = fn() -> Unit { _ = f(true) };
+                                 ^~~~ expected MyInt, found Bool
     |}]
 
 let%expect_test "typecheck: cstr parameter accepts string literal" =
@@ -1465,7 +1464,7 @@ let%expect_test "typecheck: extern variadic accepts extra args" =
   run_src
     {|
 printf : (CString, ..) -> Int32 = extern "C";
-f = fn() { _ = printf("%d %d", 1, 2) };
+f = fn() -> Unit { _ = printf("%d %d", 1, 2) };
 |};
   [%expect {| ok |}]
 
@@ -1474,7 +1473,7 @@ let%expect_test "typecheck: nested struct field type mismatch" =
     {|
 Inner = data { a: Int32 };
 Outer = data { i: Inner };
-f = fn() {
+f = fn() -> Unit {
   o : Outer = Outer.{ i = Inner.{ a = 1 } };
   o.i.a = true
 };
@@ -1508,16 +1507,17 @@ f = fn() -> Int32 { return origin().x };
   [%expect {| ok |}]
 
 let%expect_test "typecheck: unit call result cannot be assigned" =
-  run_src {|
-g = fn() { };
-f = fn() { x : Int32 = g(); _ = x };
+  run_src
+    {|
+g = fn() -> Unit { };
+f = fn() -> Unit { x : Int32 = g(); _ = x };
 |};
   [%expect
     {|
     error: type mismatch
-      at <test>:3:24
-        f = fn() { x : Int32 = g(); _ = x };
-                               ^~~ expected Int32, found Unit
+      at <test>:3:32
+        f = fn() -> Unit { x : Int32 = g(); _ = x };
+                                       ^~~ expected Int32, found Unit
     |}]
 
 let%expect_test "typecheck: struct field whose type is another struct" =
@@ -1568,8 +1568,8 @@ f = fn() -> Int32 {
 let%expect_test "typecheck: array size mismatch as argument" =
   run_src
     {|
-take = fn(a: Array(Int32, 4)) {};
-f = fn() {
+take = fn(a: Array(Int32, 4)) -> Unit {};
+f = fn() -> Unit {
   a : Array(Int32, 3) = [1, 2, 3];
   take(a)
 };
@@ -1586,18 +1586,18 @@ let%expect_test "typecheck: extern variadic requires the fixed args" =
   run_src
     {|
 printf : (CString, ..) -> Int32 = extern "C";
-f = fn() { _ = printf() };
+f = fn() -> Unit { _ = printf() };
 |};
   [%expect
     {|
     error: wrong number of arguments
-      at <test>:3:16
-        f = fn() { _ = printf() };
-                       ^~~~~~~~ expected at least 1 argument, found 0
+      at <test>:3:24
+        f = fn() -> Unit { _ = printf() };
+                               ^~~~~~~~ expected at least 1 argument, found 0
     |}]
 
 let%expect_test "typecheck: continue inside while" =
-  run_src "f = fn() { while true { continue } };";
+  run_src "f = fn() -> Unit { while true { continue } };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: bool relational comparison rejected" =
@@ -1637,7 +1637,7 @@ f = fn() -> Bool {
 
 let%expect_test "typecheck: unit equality rejected" =
   run_src {|
-g = fn() {};
+g = fn() -> Unit {};
 f = fn() -> Bool {
   return g() == g()
 };
@@ -2039,13 +2039,13 @@ let%expect_test "typecheck: int literal suffix pins the type" =
   [%expect {| ok |}]
 
 let%expect_test "typecheck: int literal suffix that mismatches the target" =
-  run_src "f = fn() { x : UInt8 = 5UInt16; _ = x };";
+  run_src "f = fn() -> Unit { x : UInt8 = 5UInt16; _ = x };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:24
-        f = fn() { x : UInt8 = 5UInt16; _ = x };
-                               ^~~~~~~ expected UInt8, found UInt16
+      at <test>:1:32
+        f = fn() -> Unit { x : UInt8 = 5UInt16; _ = x };
+                                       ^~~~~~~ expected UInt8, found UInt16
     |}]
 
 let%expect_test "typecheck: int literal suffix out of range" =
@@ -2069,56 +2069,56 @@ let%expect_test "typecheck: negative unsigned suffix" =
     |}]
 
 let%expect_test "typecheck: assignment in condition is not a value" =
-  run_src "f = fn() { b : Bool = false; if b = true { } };";
+  run_src "f = fn() -> Unit { b : Bool = false; if b = true { } };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:33
-        f = fn() { b : Bool = false; if b = true { } };
-                                        ^~~~~~~~ expected Bool, found Unit
+      at <test>:1:41
+        f = fn() -> Unit { b : Bool = false; if b = true { } };
+                                                ^~~~~~~~ expected Bool, found Unit
     help: use `==` to compare
     |}]
 
 let%expect_test "typecheck: chained assignment is not a value" =
-  run_src "f = fn() { a : Int32 = 0; b : Int32 = 0; a = b = 5 };";
+  run_src "f = fn() -> Unit { a : Int32 = 0; b : Int32 = 0; a = b = 5 };";
   [%expect
     {|
     error: expected `;`
-      at <test>:1:48
-        f = fn() { a : Int32 = 0; b : Int32 = 0; a = b = 5 };
-                                                       ^ found =
+      at <test>:1:56
+        f = fn() -> Unit { a : Int32 = 0; b : Int32 = 0; a = b = 5 };
+                                                               ^ found =
     |}]
 
 let%expect_test "typecheck: assign to for loop variable" =
-  run_src "f = fn() { for i = 0..3 { i = 99 } };";
+  run_src "f = fn() -> Unit { for i = 0..3 { i = 99 } };";
   [%expect
     {|
     error: cannot assign to immutable
-      at <test>:1:27
-        f = fn() { for i = 0..3 { i = 99 } };
-                                  ^
+      at <test>:1:35
+        f = fn() -> Unit { for i = 0..3 { i = 99 } };
+                                          ^
     |}]
 
 let%expect_test "typecheck: a never binding needs a diverging init" =
-  run_src "f = fn() { x : Never = 0; _ = x };";
+  run_src "f = fn() -> Unit { x : Never = 0; _ = x };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:24
-        f = fn() { x : Never = 0; _ = x };
-                               ^ expected Never, found Int
+      at <test>:1:32
+        f = fn() -> Unit { x : Never = 0; _ = x };
+                                       ^ expected Never, found Int
     |}]
 
 let%expect_test "typecheck: never as a binding type" =
   run_src
     {|
 d = fn() -> Never { loop {} };
-f = fn() { _x : Never = d(); _ = _x };
+f = fn() -> Unit { _x : Never = d(); _ = _x };
 |};
   [%expect {| ok |}]
 
 let%expect_test "typecheck: never as a param type" =
-  run_src "f = fn(_x: Never) {};";
+  run_src "f = fn(_x: Never) -> Unit {};";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: never as a field type" =
@@ -2128,37 +2128,38 @@ let%expect_test "typecheck: never as a field type" =
 let%expect_test "typecheck: a never field cannot be zero init" =
   run_src {|
 S = data { x: Never };
-f = fn() { _s : S; _ = _s };
+f = fn() -> Unit { _s : S; _ = _s };
 |};
   [%expect
     {|
     error: cannot zero init this type
-      at <test>:3:17
-        f = fn() { _s : S; _ = _s };
-                        ^ on S
+      at <test>:3:25
+        f = fn() -> Unit { _s : S; _ = _s };
+                                ^ on S
     |}]
 
 let%expect_test "typecheck: an omitted never field cannot be zero init" =
-  run_src {|
+  run_src
+    {|
 S = data { x: Never, y: Int32 };
-f = fn() { _ = S.{ y = 1 } };
+f = fn() -> Unit { _ = S.{ y = 1 } };
 |};
   [%expect
     {|
     error: cannot zero init this type
-      at <test>:3:16
-        f = fn() { _ = S.{ y = 1 } };
-                       ^~~~~~~~~~~ on Never
+      at <test>:3:24
+        f = fn() -> Unit { _ = S.{ y = 1 } };
+                               ^~~~~~~~~~~ on Never
     |}]
 
 let%expect_test "typecheck: a never element cannot be zero init" =
-  run_src "f = fn() { _a : Array(Never, 2); _ = _a };";
+  run_src "f = fn() -> Unit { _a : Array(Never, 2); _ = _a };";
   [%expect
     {|
     error: cannot zero init this type
-      at <test>:1:17
-        f = fn() { _a : Array(Never, 2); _ = _a };
-                        ^~~~~~~~~~~~~~~ on Array(Never, 2)
+      at <test>:1:25
+        f = fn() -> Unit { _a : Array(Never, 2); _ = _a };
+                                ^~~~~~~~~~~~~~~ on Array(Never, 2)
     |}]
 
 let%expect_test "typecheck: return in a never function is rejected" =
@@ -2201,7 +2202,7 @@ let%expect_test "typecheck: function pointer may return never" =
   run_src
     {|
 exit : (Int32) -> Never = extern "C";
-f = fn() { stop : extern "C" (Int32) -> Never = exit;
+f = fn() -> Unit { stop : extern "C" (Int32) -> Never = exit;
  stop(1) };
 |};
   [%expect {| ok |}]
@@ -2405,13 +2406,13 @@ let%expect_test "collapse: nested value block anchors its type" =
   [%expect {| ok |}]
 
 let%expect_test "typecheck: char is distinct from i32" =
-  run_src "f = fn() { x : Int32 = 'A'; _ = x };";
+  run_src "f = fn() -> Unit { x : Int32 = 'A'; _ = x };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:24
-        f = fn() { x : Int32 = 'A'; _ = x };
-                               ^~~ expected Int32, found Char
+      at <test>:1:32
+        f = fn() -> Unit { x : Int32 = 'A'; _ = x };
+                                       ^~~ expected Int32, found Char
     |}]
 
 let%expect_test "typecheck: no arithmetic on a char" =
@@ -2449,11 +2450,11 @@ let%expect_test ("typecheck: char does not cast to a float" [@tags "disabled"])
     |}]
 
 let%expect_test "typecheck: binding a unit call" =
-  run_src "foo = fn() { }; f = fn() { _ = foo() };";
+  run_src "foo = fn() -> Unit { }; f = fn() -> Unit { _ = foo() };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: newline operator continues into unit call" =
-  run_src {|g = fn() {};
+  run_src {|g = fn() -> Unit {};
 f = fn() -> Int32 {
   return 1 +
     g()
@@ -2528,8 +2529,8 @@ let%expect_test "typecheck: inferred storage rejects never and unit" =
   run_src
     {|
 stop : () -> Never = extern "C";
-noop = fn() {};
-f = fn() {
+noop = fn() -> Unit {};
+f = fn() -> Unit {
   never_array = [stop(), stop()]; _ = never_array;
   unit_array = [noop(), noop()]
   _ = unit_array
@@ -2548,15 +2549,16 @@ f = fn() {
     |}]
 
 let%expect_test "typecheck: singular argument count" =
-  run_src {|take = fn(_value: Int32) {};
-main = fn { take() };
+  run_src
+    {|take = fn(_value: Int32) -> Unit {};
+main = fn -> Unit { take() };
 |};
   [%expect
     {|
     error: wrong number of arguments
-      at <test>:2:13
-        main = fn { take() };
-                    ^~~~~~ expected 1 argument, found 0
+      at <test>:2:21
+        main = fn -> Unit { take() };
+                            ^~~~~~ expected 1 argument, found 0
     |}]
 
 let%expect_test "typecheck: nonliteral operand types binary expression" =
@@ -2580,72 +2582,73 @@ let%expect_test "typecheck: a local type may be used before its declaration" =
 
 let%expect_test "typecheck: local aliases may repeat in separate blocks" =
   run_src
-    {|f = fn() {
+    {|f = fn() -> Unit {
   { Value = Int32; _x : Value = 1; _ = _x };
   { Value = Bool; _x : Value = true; _ = _x }
 };|};
   [%expect {| ok |}]
 
 let%expect_test "typecheck: write to an array parameter" =
-  run_src "f = fn(a: Array(Int32, 3)) { a[0] = 9 };";
+  run_src "f = fn(a: Array(Int32, 3)) -> Unit { a[0] = 9 };";
   [%expect
     {|
     error: cannot assign to immutable
-      at <test>:1:30
-        f = fn(a: Array(Int32, 3)) { a[0] = 9 };
-                                     ^~~~
+      at <test>:1:38
+        f = fn(a: Array(Int32, 3)) -> Unit { a[0] = 9 };
+                                             ^~~~
     |}]
 
 let%expect_test "typecheck: write to a struct parameter field" =
-  run_src "P = data { x: Int32 };\nf = fn(p: P) { p.x = 9 };";
+  run_src "P = data { x: Int32 };\nf = fn(p: P) -> Unit { p.x = 9 };";
   [%expect
     {|
     error: cannot assign to immutable
-      at <test>:2:16
-        f = fn(p: P) { p.x = 9 };
-                       ^~~
+      at <test>:2:24
+        f = fn(p: P) -> Unit { p.x = 9 };
+                               ^~~
     |}]
 
 let%expect_test "typecheck: write to a whole aggregate parameter" =
-  run_src "f = fn(a: Array(Int32, 3)) { a = [4, 5, 6] };";
+  run_src "f = fn(a: Array(Int32, 3)) -> Unit { a = [4, 5, 6] };";
   [%expect
     {|
     error: cannot assign to immutable
-      at <test>:1:30
-        f = fn(a: Array(Int32, 3)) { a = [4, 5, 6] };
-                                     ^
+      at <test>:1:38
+        f = fn(a: Array(Int32, 3)) -> Unit { a = [4, 5, 6] };
+                                             ^
     |}]
 
 let%expect_test "typecheck: write to a copy of an array parameter" =
   run_src
-    "f = fn(a: Array(Int32, 3)) { local : Array(Int32, 3) = a; local[0] = 9 };";
+    "f = fn(a: Array(Int32, 3)) -> Unit { local : Array(Int32, 3) = a; \
+     local[0] = 9 };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: write to a scalar parameter" =
-  run_src "f = fn(x: Int32) { x = 56 };";
+  run_src "f = fn(x: Int32) -> Unit { x = 56 };";
   [%expect
     {|
     error: cannot assign to immutable
-      at <test>:1:20
-        f = fn(x: Int32) { x = 56 };
-                           ^
+      at <test>:1:28
+        f = fn(x: Int32) -> Unit { x = 56 };
+                                   ^
     |}]
 
 let%expect_test "typecheck: compound write to a scalar parameter" =
-  run_src "f = fn(x: Int32) { x += 1 };";
+  run_src "f = fn(x: Int32) -> Unit { x += 1 };";
   [%expect
     {|
     error: cannot assign to immutable
-      at <test>:1:20
-        f = fn(x: Int32) { x += 1 };
-                           ^
+      at <test>:1:28
+        f = fn(x: Int32) -> Unit { x += 1 };
+                                   ^
     |}]
 
 let%expect_test "typecheck: discarded if arms need not agree" =
   run_src
     {|
 printf : (CString, ..) -> Int32 = extern "C";
-f = fn() { if true { printf("x") } else {}; return };
+f = fn() -> Unit { if true { printf("x") } else {}; return };
 |};
   [%expect {| ok |}]
 
@@ -2692,13 +2695,13 @@ let%expect_test "typecheck: f64 is not f32" =
     |}]
 
 let%expect_test "typecheck: literal too Big for i64" =
-  run_src "f = fn() { _a : Int64 = 9223372036854775808; _ = _a };";
+  run_src "f = fn() -> Unit { _a : Int64 = 9223372036854775808; _ = _a };";
   [%expect
     {|
     error: literal out of range
-      at <test>:1:25
-        f = fn() { _a : Int64 = 9223372036854775808; _ = _a };
-                                ^~~~~~~~~~~~~~~~~~~ does not fit in Int64
+      at <test>:1:33
+        f = fn() -> Unit { _a : Int64 = 9223372036854775808; _ = _a };
+                                        ^~~~~~~~~~~~~~~~~~~ does not fit in Int64
     |}]
 
 let%expect_test "typecheck: type alias" =
@@ -2710,7 +2713,8 @@ let%expect_test "typecheck: str literal and len" =
   [%expect {| ok |}]
 
 let%expect_test "typecheck: str is not cstr" =
-  run_src "f = fn() { s : String = \"a\";\n  _c : CString = s; _ = _c };";
+  run_src
+    "f = fn() -> Unit { s : String = \"a\";\n  _c : CString = s; _ = _c };";
   [%expect
     {|
     error: type mismatch
@@ -2720,7 +2724,8 @@ let%expect_test "typecheck: str is not cstr" =
     |}]
 
 let%expect_test "typecheck: cstr is not str" =
-  run_src "f = fn() { s : CString = \"a\";\n  _t : String = s; _ = _t };";
+  run_src
+    "f = fn() -> Unit { s : CString = \"a\";\n  _t : String = s; _ = _t };";
   [%expect
     {|
     error: type mismatch
@@ -2730,11 +2735,11 @@ let%expect_test "typecheck: cstr is not str" =
     |}]
 
 let%expect_test "typecheck: a bare literal is still cstr" =
-  run_src "f = fn() { _ = \"a\" };";
+  run_src "f = fn() -> Unit { _ = \"a\" };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: str cannot be indexed" =
-  run_src "f = fn() { s : String = \"a\";\n  _ = s[0] };";
+  run_src "f = fn() -> Unit { s : String = \"a\";\n  _ = s[0] };";
   [%expect
     {|
     error: cannot index
@@ -2759,32 +2764,32 @@ let%expect_test "typecheck: a str global" =
 
 let%expect_test "typecheck: a labeled break exits an outer loop" =
   run_src
-    {|f = fn() {
+    {|f = fn() -> Unit {
   while :outer true { while true { break :outer } };
   g()
 };
-g = fn() {};|};
+g = fn() -> Unit {};|};
   [%expect {| ok |}]
 
 let%expect_test "typecheck: a shadowed label leaves the outer loop diverging" =
   run_src
-    {|f = fn() {
+    {|f = fn() -> Unit {
   while :outer true { while :outer true { break :outer } };
   g()
 };
-g = fn() {};|};
+g = fn() -> Unit {};|};
   [%expect {| ok |}]
 
 let%expect_test "typecheck: break inside loop" =
-  run_src "f = fn() { loop { break } };";
+  run_src "f = fn() -> Unit { loop { break } };";
   [%expect {| ok |}]
 
 let%expect_test "typecheck: a loop with no break diverges" =
-  run_src {|f = fn() {
+  run_src {|f = fn() -> Unit {
   loop {};
   g()
 };
-g = fn() {};|};
+g = fn() -> Unit {};|};
   [%expect {| ok |}]
 
 let%expect_test "typecheck: a loop takes its value from break" =
@@ -2794,13 +2799,13 @@ let%expect_test "typecheck: a loop takes its value from break" =
   [%expect {| ok |}]
 
 let%expect_test "typecheck: break with a value needs a loop" =
-  run_src "f = fn() { while true { break 5 } };";
+  run_src "f = fn() -> Unit { while true { break 5 } };";
   [%expect
     {|
     error: `break` value outside `loop`
-      at <test>:1:31
-        f = fn() { while true { break 5 } };
-                                      ^
+      at <test>:1:39
+        f = fn() -> Unit { while true { break 5 } };
+                                              ^
     help: use `loop` to break with a value
     |}]
 
@@ -2860,13 +2865,13 @@ let%expect_test "typecheck: a valued break after a bare one is rejected" =
 
 let%expect_test "typecheck: unknown variant" =
   run_src {|Color = data { Red };
-f = fn() { _ = Color.Green };|};
+f = fn() -> Unit { _ = Color.Green };|};
   [%expect
     {|
     error: no variant
-      at <test>:2:22
-        f = fn() { _ = Color.Green };
-                             ^~~~~ on enum Color
+      at <test>:2:30
+        f = fn() -> Unit { _ = Color.Green };
+                                     ^~~~~ on enum Color
     |}]
 
 let%expect_test "typecheck: duplicate variant" =
@@ -2882,59 +2887,61 @@ let%expect_test "typecheck: duplicate variant" =
 let%expect_test "typecheck: enum has no arithmetic" =
   run_src
     {|Color = data { Red, Green };
-f = fn() { _ = Color.Red + Color.Green };|};
+f = fn() -> Unit { _ = Color.Red + Color.Green };|};
   [%expect
     {|
     error: invalid operand
-      at <test>:2:26
-        f = fn() { _ = Color.Red + Color.Green };
-                                 ^ cannot apply `+` to Color
+      at <test>:2:34
+        f = fn() -> Unit { _ = Color.Red + Color.Green };
+                                         ^ cannot apply `+` to Color
     |}]
 
 let%expect_test "typecheck: enum does not cast to an integer" =
-  run_src {|Color = data { Red };
-f = fn() { _ = $cast(Int32, Color.Red) };|};
+  run_src
+    {|Color = data { Red };
+f = fn() -> Unit { _ = $cast(Int32, Color.Red) };|};
   [%expect
     {|
     error: invalid conversion
-      at <test>:2:16
-        f = fn() { _ = $cast(Int32, Color.Red) };
-                       ^~~~~~~~~~~~~~~~~~~~~~~ cannot convert Color to Int32
+      at <test>:2:24
+        f = fn() -> Unit { _ = $cast(Int32, Color.Red) };
+                               ^~~~~~~~~~~~~~~~~~~~~~~ cannot convert Color to Int32
     |}]
 
 let%expect_test "typecheck: two enums are two types" =
   run_src
     {|Color = data { Red };
 Fruit = data { Apple };
-f = fn() { _ = Color.Red == Fruit.Apple };|};
+f = fn() -> Unit { _ = Color.Red == Fruit.Apple };|};
   [%expect
     {|
     error: type mismatch
-      at <test>:3:29
-        f = fn() { _ = Color.Red == Fruit.Apple };
-                                    ^~~~~~~~~~~ expected Color, found Fruit
+      at <test>:3:37
+        f = fn() -> Unit { _ = Color.Red == Fruit.Apple };
+                                            ^~~~~~~~~~~ expected Color, found Fruit
     |}]
 
 let%expect_test "typecheck: an enum is not an integer" =
-  run_src {|Color = data { Red };
-f = fn() { _c : Int32 = Color.Red; _ = _c };|};
+  run_src
+    {|Color = data { Red };
+f = fn() -> Unit { _c : Int32 = Color.Red; _ = _c };|};
   [%expect
     {|
     error: type mismatch
-      at <test>:2:25
-        f = fn() { _c : Int32 = Color.Red; _ = _c };
-                                ^~~~~~~~~ expected Int32, found Color
+      at <test>:2:33
+        f = fn() -> Unit { _c : Int32 = Color.Red; _ = _c };
+                                        ^~~~~~~~~ expected Int32, found Color
     |}]
 
 let%expect_test "typecheck: a type is not a value" =
   run_src {|Point = data { x: Int32 };
-f = fn() { _ = Point.x };|};
+f = fn() -> Unit { _ = Point.x };|};
   [%expect
     {|
     error: no variant
-      at <test>:2:22
-        f = fn() { _ = Point.x };
-                             ^ on struct Point
+      at <test>:2:30
+        f = fn() -> Unit { _ = Point.x };
+                                     ^ on struct Point
     |}]
 
 let%expect_test "typecheck: an enum match must name every variant" =
@@ -2999,13 +3006,13 @@ f = fn(c: Color) -> Int32 { match c { Color.Green => 1 } };|};
 let%expect_test "typecheck: a statement match must cover every case" =
   run_src
     {|Color = data { Red, Green, Blue };
-f = fn(c: Color) { match c { Color.Red => { } } };|};
+f = fn(c: Color) -> Unit { match c { Color.Red => { } } };|};
   [%expect
     {|
     error: match is not exhaustive
-      at <test>:2:26
-        f = fn(c: Color) { match c { Color.Red => { } } };
-                                 ^ Color.Green, Color.Blue not covered
+      at <test>:2:34
+        f = fn(c: Color) -> Unit { match c { Color.Red => { } } };
+                                         ^ Color.Green, Color.Blue not covered
     help: add the arms or `_ => { }`
     |}]
 
@@ -3365,21 +3372,17 @@ let%expect_test "typecheck: unit type and value" =
   run_src
     {|pass = fn(value: ()) -> () { value };
 make = fn() -> () { () };
-use = fn() { value = make(); pass(value) };|};
+use = fn() -> Unit { value = make(); pass(value) };|};
   [%expect {| ok |}]
 
 let%expect_test "typecheck: unit return mismatch" =
-  run_src "f = fn() { return 1 };";
+  run_src "f = fn() -> Unit { return 1 };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:19
-        f = fn() { return 1 };
-                          ^ expected Unit, found Int
-      at <test>:1:1
-        f = fn() { return 1 };
-        ^ no `->` so it gives ()
-    help: ignore the value with `_ =`
+      at <test>:1:27
+        f = fn() -> Unit { return 1 };
+                                  ^ expected Unit, found Int
     |}]
 
 let%expect_test "typecheck: explicit semicolon preserves block tail" =
@@ -3409,7 +3412,7 @@ let%expect_test "typecheck: binding block tail is unit" =
 let%expect_test "typecheck: exact integer widening matrix" =
   run_src
     {|
-f = fn(si8: Int8, si16: Int16, si32: Int32, ui8: UInt8, ui16: UInt16, ui32: UInt32) {
+f = fn(si8: Int8, si16: Int16, si32: Int32, ui8: UInt8, ui16: UInt16, ui32: UInt32) -> Unit {
   _a : Int16 = si8; _ = _a;
   _b : Int32 = si8; _ = _b;
   _c : Int64 = si8; _ = _c;
@@ -3499,7 +3502,7 @@ let%expect_test "typecheck: lossy numeric conversions stay explicit" =
   run_src
     {|
 f = fn(si8: Int8, ui8: UInt8, ui16: UInt16, si64: Int64, size: ISize,
-    double: Float64, integer: Int32) {
+    double: Float64, integer: Int32) -> Unit {
   _a : UInt16 = si8; _ = _a;
   _b : Int8 = ui8; _ = _b;
   _c : UInt8 = ui16; _ = _c;
@@ -3545,7 +3548,7 @@ f = fn(si8: Int8, ui8: UInt8, ui16: UInt16, si64: Int64, size: ISize,
 let%expect_test "typecheck: numeric joins infer a third safe type" =
   run_src
     {|
-f = fn(signed: Int32, unsigned: UInt32) {
+f = fn(signed: Int32, unsigned: UInt32) -> Unit {
   _ = signed + unsigned;
   _ = unsigned + signed
 };
@@ -3592,7 +3595,7 @@ let%expect_test "typecheck: smallest common integer type" =
   run_src
     {|
 f = fn(si8: Int8, si16: Int16, si32: Int32, si64: Int64,
-    ui8: UInt8, ui16: UInt16, ui32: UInt32, ui64: UInt64) {
+    ui8: UInt8, ui16: UInt16, ui32: UInt32, ui64: UInt64) -> Unit {
   a = si8 + ui8;
   b = si16 + ui16;
   c = si32 + ui32;
@@ -3629,7 +3632,7 @@ f = fn(signed: Int32, unsigned: UInt32) -> Int64 {
 let%expect_test "typecheck: no common integer type without i128" =
   run_src
     {|
-f = fn(signed: Int64, unsigned: UInt64) {
+f = fn(signed: Int64, unsigned: UInt64) -> Unit {
   _ = signed + unsigned;
   _ = unsigned + signed
 };
@@ -3670,7 +3673,7 @@ let%expect_test "typecheck: diverging break value does not fix loop type" =
   run_src
     {|
 stop = fn() -> Never { loop {} };
-f = fn() {
+f = fn() -> Unit {
   loop { if false { break stop() }; break };
   _ = 1
 };
@@ -3722,7 +3725,7 @@ let%expect_test "typecheck: shift count must be an integer" =
     |}]
 
 let%expect_test "typecheck: compound shift count must be an integer" =
-  run_src "f = fn() { a : Int32 = 1;\n  a <<= 1.0 };";
+  run_src "f = fn() -> Unit { a : Int32 = 1;\n  a <<= 1.0 };";
   [%expect
     {|
     error: invalid shift count
@@ -3762,7 +3765,7 @@ let%expect_test "typecheck: pattern is not a literal" =
     |}]
 
 let%expect_test "typecheck: a compound assign to a value stops at the target" =
-  run_src {|f = fn() {
+  run_src {|f = fn() -> Unit {
   "s" += 1
 };|};
   [%expect
@@ -3794,7 +3797,7 @@ let%expect_test "typecheck: a value in the type slot of a cast" =
     |}]
 
 let%expect_test "typecheck: a call on a repeated type name" =
-  run_src "Color = data {};\nColor = data {};\nf = fn() { Color.d() };";
+  run_src "Color = data {};\nColor = data {};\nf = fn() -> Unit { Color.d() };";
   [%expect
     {|
     error: already defined
@@ -3805,16 +3808,16 @@ let%expect_test "typecheck: a call on a repeated type name" =
         Color = data {};
         ^~~~~ previous definition here
     error: no variant
-      at <test>:3:18
-        f = fn() { Color.d() };
-                         ^ on struct Color
+      at <test>:3:26
+        f = fn() -> Unit { Color.d() };
+                                 ^ on struct Color
     |}]
 
 let%expect_test "typecheck: an unknown return type hides the missing value" =
   run_src
     "f = fn() -> nope { if true { return 1 } };\n\
      g = fn() -> nope { loop { break } };\n\
-     h = fn() { _ = f().x };";
+     h = fn() -> Unit { _ = f().x };";
   [%expect
     {|
     error: undefined type
@@ -3828,7 +3831,7 @@ let%expect_test "typecheck: an unknown return type hides the missing value" =
     |}]
 
 let%expect_test "typecheck: a logical compound assign needs a bool" =
-  run_src "f = fn() { n : Int32 = 1;\n  n &&= 2 };";
+  run_src "f = fn() -> Unit { n : Int32 = 1;\n  n &&= 2 };";
   [%expect
     {|
     error: invalid operand
@@ -3930,7 +3933,7 @@ main = fn -> Int32 {
 
 let%expect_test "typecheck: field on variant chain" =
   run_src {|E = data { A };
-main = fn {
+main = fn -> Unit {
   _ = E.A.B.C
 };
 |};
@@ -3971,7 +3974,8 @@ let%expect_test "typecheck: float literal loses precision" =
     |}]
 
 let%expect_test "typecheck: fn sig cyclic global" =
-  run_src {|f = fn(a: Array(Int32, g)) { };
+  run_src
+    {|f = fn(a: Array(Int32, g)) -> Unit { };
 g = f;
 
 main = fn -> Int32 { 0 };
@@ -4012,7 +4016,8 @@ main = fn -> Int32 { 0 };
     |}]
 
 let%expect_test "typecheck: invalid operand rare ops" =
-  run_src {|main = fn {
+  run_src
+    {|main = fn -> Unit {
   _ = true / 1;
   _ = true <= 1;
   _ = true >= 1
@@ -4161,9 +4166,9 @@ let%expect_test "typecheck: struct lit captured local" =
 let%expect_test "typecheck: struct lit names function" =
   run_src
     {|exit : (Int32) -> Never = extern "C";
-make = fn {};
-main = fn {
-  local = fn {};
+make = fn -> Unit {};
+main = fn -> Unit {
+  local = fn -> Unit {};
   _ = make.{ };
   _ = local.{ };
   _ = exit.{ }

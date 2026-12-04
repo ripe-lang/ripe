@@ -1,4 +1,4 @@
-main = fn {
+main = fn -> Unit {
   puts = extern "C";
   puts("local import")
 };

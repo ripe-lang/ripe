@@ -1,2 +1,2 @@
 g = fn -> Int32 { 5 };
-main = fn { g() };
+main = fn -> Unit { g() };

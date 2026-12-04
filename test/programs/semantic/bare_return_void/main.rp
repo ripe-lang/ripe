@@ -1,4 +1,4 @@
-maybe = fn(c: Bool) {
+maybe = fn(c: Bool) -> Unit {
   if c { return };
   return
 };

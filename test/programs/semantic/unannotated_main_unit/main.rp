@@ -1,9 +1,9 @@
 printf : (CString, ..) -> Int32 = extern "C";
 
-announce = fn(s: CString) {
+announce = fn(s: CString) -> Unit {
   _ = printf(s)
 };
 
-main = fn {
+main = fn -> Unit {
   announce("done\n")
 };

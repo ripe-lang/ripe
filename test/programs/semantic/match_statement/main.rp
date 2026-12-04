@@ -2,7 +2,7 @@ printf : (CString, ..) -> Int32 = extern "C";
 
 Level = data { Low, Mid, High };
 
-announce = fn(level: Level) {
+announce = fn(level: Level) -> Unit {
   match level {
     Level.Low => { printf("low\n") },
     Level.Mid => { printf("mid\n") },

@@ -1,8 +1,8 @@
-set = fn(x: Int32) {
+set = fn(x: Int32) -> Unit {
   x = 56
 };
 
-bump = fn(x: Int32) {
+bump = fn(x: Int32) -> Unit {
   x += 1
 };
 

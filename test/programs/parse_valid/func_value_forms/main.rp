@@ -5,7 +5,7 @@ add = fn(a: Int32, b: Int32) -> Int32 {
   a + b
 };
 seven = fn -> Int32 { 7 };
-hi = fn() { _ = printf("hi\n") };
+hi = fn() -> Unit { _ = printf("hi\n") };
 
 main = fn() -> Int32 {
   twice = fn(x: Int32) -> Int32 => x + x;

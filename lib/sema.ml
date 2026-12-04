@@ -6,8 +6,8 @@ open Typred
 open Tast
 open Option.Syntax
 
-type cause = Plain | NoElse of span | NoReturnType of span | LoopBody of span
-type func_sig = { func : func_ty; param_hole : bool; ret_cause : cause }
+type cause = Plain | NoElse of span | LoopBody of span
+type func_sig = { func : func_ty; param_hole : bool }
 
 type variant_info = {
   tag : int64;
@@ -99,7 +99,6 @@ type local_env = {
   ctx : ctx;
   scopes : (Symbol.key * ty) list list;
   ret_ty : ty;
-  ret_cause : cause;
   loops : loop_ctx list;
   in_probe : bool;
 }
@@ -121,14 +120,7 @@ let make_ctx symbols decls =
   }
 
 let make_env ctx =
-  {
-    ctx;
-    scopes = [];
-    ret_ty = TUnit;
-    ret_cause = Plain;
-    loops = [];
-    in_probe = false;
-  }
+  { ctx; scopes = []; ret_ty = TUnit; loops = []; in_probe = false }
 
 let rec has_hole t =
   match t.edesc with
@@ -242,13 +234,7 @@ let poisoned_sig =
     func =
       { sig_params = []; sig_ret = TError; sig_abi = Ripe; sig_arity = Fixed };
     param_hole = true;
-    ret_cause = Plain;
   }
-
-let ret_cause l declared span =
-  match (l.lambda_ret, declared) with
-  | None, None -> NoReturnType span
-  | _ -> Plain
 
 let fixed_count f =
   match f.sig_arity with
@@ -331,7 +317,6 @@ let because cause d =
   match cause with
   | Plain -> d
   | NoElse span -> unit_wanted span "an `if` with no `else` gives ()" d
-  | NoReturnType span -> unit_wanted span "no `->` so it gives ()" d
   | LoopBody span -> unit_wanted span "a loop body gives ()" d
 
 let type_mismatch ?(cause = Plain) span expected got =
@@ -595,7 +580,9 @@ and lambda_want env t l =
       in
       let ret_ty =
         match (ret.edesc, l.lambda_ret) with
-        | Hole, (None | Some { edesc = Hole; _ }) -> TUnit
+        | Hole, (None | Some { edesc = Hole; _ }) ->
+            Diagnostic.emit (Diagnostic.error ret.espan "missing return type");
+            TError
         | Hole, Some lr -> ty_of_ast env lr
         | _ -> ty_of_ast env ret
       in
@@ -661,11 +648,7 @@ and collect_func ctx item =
   | FuncItem { def; _ } ->
       let l = def.lambda in
       let declared = Option.map (fun t -> lambda_want env t l) def.func_annot in
-      {
-        func = lambda_sig env l declared;
-        param_hole = false;
-        ret_cause = ret_cause l declared def.func_name.span;
-      }
+      { func = lambda_sig env l declared; param_hole = false }
   | ExternItem { decl = b; abi = name; _ } -> (
       let abi = resolve_named_abi name.value name.span in
       match b.bind_form with
@@ -675,12 +658,7 @@ and collect_func ctx item =
           poisoned_sig
       | Typed (t, _) -> (
           match resolve_ty (ty_of_ast env t) with
-          | TFunc f ->
-              {
-                func = { f with sig_abi = abi };
-                param_hole = false;
-                ret_cause = Plain;
-              }
+          | TFunc f -> { func = { f with sig_abi = abi }; param_hole = false }
           | TError -> poisoned_sig
           | ty ->
               Diagnostic.emit
@@ -1209,7 +1187,7 @@ and synth_return env span init =
   | Some e when is_never env.ret_ty ->
       mk span TNever (TReturn (Some (synth env e)))
   | Some e ->
-      let te = check ~cause:env.ret_cause env e env.ret_ty in
+      let te = check env e env.ret_ty in
       mk span TNever (TReturn (Some te))
 
 and check_loop_expr env span label source body want =
@@ -1953,11 +1931,7 @@ and apply_callee env span callee callee_texpr args =
   match resolve_ty callee_texpr.ty with
   | TError -> error_expr span
   | TFunc f -> (
-      let targs =
-        check_args env span
-          { func = f; param_hole = false; ret_cause = Plain }
-          args
-      in
+      let targs = check_args env span { func = f; param_hole = false } args in
       match callee_texpr.tdesc with
       | TVariant (name, tag) ->
           mk span f.sig_ret
@@ -2071,7 +2045,12 @@ and lambda_sig env l declared =
     match (l.lambda_ret, given, declared) with
     | (None | Some { edesc = Hole; _ }), Some f, _ -> f.sig_ret
     | (None | Some { edesc = Hole; _ }), None, Some TError -> TError
-    | (None | Some { edesc = Hole; _ }), None, _ -> TUnit
+    | (None | Some { edesc = Hole; _ }), None, _ ->
+        Diagnostic.emit
+          (Diagnostic.error
+             (keyword_span l.lambda_span Tokens.FUNC)
+             "missing return type");
+        TError
     | Some t, _, _ ->
         let with_params =
           List.fold_left2
@@ -2129,8 +2108,7 @@ and check_lambda env e l want =
       func_span = e.espan;
     }
   in
-  let ret_cause = ret_cause l want (keyword_span l.lambda_span Tokens.FUNC) in
-  let fsig = ref (Completed { func; param_hole = false; ret_cause }) in
+  let fsig = ref (Completed { func; param_hole = false }) in
   Symbol.Table.replace env.ctx.items key (Item (FuncItem { def = fd; fsig }));
   if not (is_probing env) then begin
     Symbol.Table.replace env.ctx.lambdas key (check_func (make_env env.ctx) fd)
@@ -2143,7 +2121,7 @@ and check_func env fd =
   let is_entry_point =
     symbol_at env.ctx fd.func_span false (fun s -> s.Symbol.entry_point)
   in
-  let { func; ret_cause = cause; _ } = find_func env fd.func_span in
+  let { func; _ } = find_func env fd.func_span in
   let { sig_params = param_tys; sig_ret = ret_ty; _ } = func in
   let params_typed =
     List.map2
@@ -2170,7 +2148,7 @@ and check_func env fd =
            (show_ty (TInt Integer)) (show_ty (TInt I32)) (show_ty ret_ty))
   end;
 
-  let func_env = push_scope { env with ret_ty; ret_cause = cause } in
+  let func_env = push_scope { env with ret_ty } in
   (* A repeated param name keeps the first one since params go in right to left *)
   let param_env =
     List.fold_right
@@ -2183,7 +2161,7 @@ and check_func env fd =
     match l.lambda_ret with Some t -> t.espan | None -> fd.func_name.span
   in
   let tbody0 =
-    check_block param_env body_span l.lambda_body (Expect (ret_ty, cause))
+    check_block param_env body_span l.lambda_body (Expect (ret_ty, Plain))
   in
   let tbody =
     match (implicit_return, List.rev tbody0) with
