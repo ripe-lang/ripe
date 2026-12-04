@@ -1,9 +1,0 @@
-Pair = data { quot: Int32, rem: Int32 };
-
-div : (Int32, Int32) -> Pair = extern "C";
-
-main = fn -> Int32 {
-  operation : extern "C" (Int32, Int32) -> Pair = div;
-  result = operation(10, 3);
-  return result.quot * 10 + result.rem
-};

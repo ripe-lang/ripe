@@ -1,4 +1,4 @@
 error: missing field
-  at main.rp:4:8
-      p := Point.{ x = 7 };
-           ^~~~~ missing y
+  at main.rp:3:7
+      p = Point.{ x = 7 }; _ = p;
+          ^~~~~~~~~~~~~~~ missing y

@@ -1,11 +1,10 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 Kind = data { Circle, Square };
 
 Shape = data { kind: Kind, size: Int32 };
 
 main = fn -> Int32 {
   s = Shape.{ kind = Kind.Square, size = 3 };
-  printf("%d %d\n", s.kind == Kind.Square, s.size);
+  if !(s.kind == Kind.Square) { return 100 };
+  if s.size != 3 { return 101 };
   return 0
 };

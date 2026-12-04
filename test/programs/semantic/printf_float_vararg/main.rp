@@ -1,8 +1,0 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
-main = fn -> Int32 {
-  printf("%.2f\n", 3.14);
-  x : Float32 = 3.5;
-  printf("%.2f\n", x);
-  return 0
-};

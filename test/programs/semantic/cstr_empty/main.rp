@@ -1,7 +1,0 @@
-strlen : (CString) -> Int32 = extern "C";
-
-main = fn -> Int32 {
-  empty : CString = "";
-  hello : CString = "hello";
-  return strlen(empty) + strlen(hello)
-};

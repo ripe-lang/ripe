@@ -1,5 +1,3 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 spin = fn -> Never { loop {} };
 
 Hole = data { a: Never };
@@ -8,6 +6,7 @@ absent : Never = spin();
 
 main = fn -> Int32 {
   n = if false { spin() } else { 7 };
-  printf("%d %d\n", n, $sizeof(Never));
+  if n != 7 { return 100 };
+  if $sizeof(Never) != 0 { return 101 };
   return 0
 };

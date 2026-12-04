@@ -1,2 +1,0 @@
-sqrt : (Float64) -> Float64 = extern "C";
-main = fn -> Int32 { $cast(Int32, sqrt(49.0)) };

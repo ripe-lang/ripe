@@ -1,12 +1,12 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 Suit = data { Clubs, Diamonds, Hearts, Spades };
 
 main = fn -> Int32 {
   a = Suit.Diamonds;
   b = Suit.Diamonds;
-  printf("%d %d\n", a == b, a != Suit.Spades);
+  if !(a == b) { return 100 };
+  if !(a != Suit.Spades) { return 101 };
   b = Suit.Spades;
-  printf("%d %d\n", a == b, a != b);
+  if a == b { return 102 };
+  if !(a != b) { return 103 };
   return 0
 };

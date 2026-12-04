@@ -1,4 +1,0 @@
-main : _ = fn() -> Unit => {
-  puts : _ = extern "C";
-  puts("local import")
-};

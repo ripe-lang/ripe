@@ -1,13 +1,16 @@
-set = fn(x: Int32) -> Unit {
-  x = 56
+set = fn(x: Int32) -> Int32 {
+  x = 56;
+  x
 };
 
-bump = fn(x: Int32) -> Unit {
-  x += 1
+bump = fn(x: Int32) -> Int32 {
+  x += 1;
+  x
 };
 
 main = fn -> Int32 {
-  set(34);
-  bump(34);
-  return 0
+  a : Int32 = 34;
+  if set(a) != 56 { return 1 };
+  if bump(a) != 35 { return 2 };
+  return a
 };

@@ -1,5 +1,3 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 Color = data { Red, Green, Blue };
 
 // Every arm leaves the function so nothing follows the match
@@ -12,6 +10,8 @@ code = fn(c: Color) -> Int32 {
 };
 
 main = fn -> Int32 {
-  printf("%d %d %d\n", code(Color.Red), code(Color.Green), code(Color.Blue));
+  if code(Color.Red) != 1 { return 100 };
+  if code(Color.Green) != 2 { return 101 };
+  if code(Color.Blue) != 3 { return 102 };
   return 0
 };

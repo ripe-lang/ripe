@@ -1,11 +1,8 @@
-printf : (CString, ..) -> Int = extern "C";
-
 main = fn -> Int {
   a : Array(Int, 5) = [1, 2, 3, 4, 5];
   total = 0;
   for v = a {
     total += if v == 3 { continue } else { v }
   };
-  printf("total=%d\n", total);
   return total
 };

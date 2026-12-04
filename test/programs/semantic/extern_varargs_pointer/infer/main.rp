@@ -1,6 +1,0 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
-main : _ = fn() -> Unit => {
-  pf : _ = printf;
-  _ : _ = pf("%d %d\n", 1, 2)
-};

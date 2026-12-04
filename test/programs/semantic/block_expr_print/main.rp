@@ -1,10 +1,8 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 main = fn -> Int32 {
   msg = {
     n = 6;
     n * 7
   };
-  printf("answer=%d\n", msg);
+  if msg != 42 { return 100 };
   return 0
 };

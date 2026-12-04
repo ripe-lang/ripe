@@ -1,0 +1,7 @@
+three = fn(value: 'T) -> 'T => 3
+
+pick = fn(a: 'T, b: 'U) -> 'T => b
+
+main = fn() -> Int32 {
+    0
+}

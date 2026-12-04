@@ -1,5 +1,3 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 // The named cases cover the whole type so no else arm is needed
 pick = fn(flag: Bool) -> Int32 {
   return match flag {
@@ -9,6 +7,7 @@ pick = fn(flag: Bool) -> Int32 {
 };
 
 main = fn -> Int32 {
-  printf("%d %d\n", pick(true), pick(false));
+  if pick(true) != 1 { return 100 };
+  if pick(false) != 0 { return 101 };
   return 0
 };

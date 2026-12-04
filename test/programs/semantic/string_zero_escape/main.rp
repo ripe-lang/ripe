@@ -1,5 +1,4 @@
-strlen : (CString) -> USize = extern "C";
 main = fn -> Int32 {
-  s : CString = "ab\0cd";
-  $cast(Int32, strlen(s))
+  s = "ab\0cd";
+  $cast(Int32, s.len)
 };

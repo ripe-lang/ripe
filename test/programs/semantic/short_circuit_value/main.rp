@@ -1,16 +1,13 @@
-printf : (CString, ..) -> Int32 = extern "C";
+// Calling this traps so a short circuit that runs it fails
+boom = fn(zero: Int32) -> Bool { return 1 / zero == 0 };
 
-bump = fn(v: Bool) -> Bool {
-  printf("bump\n");
-  return v
-};
+bump = fn(v: Bool) -> Bool { return v };
 
 main = fn -> Int32 {
-  a : Bool = false && bump(true);
-  b : Bool = true || bump(true);
+  a : Bool = false && boom(0);
+  b : Bool = true || boom(0);
   if a { return 1 };
   if !b { return 2 };
-  printf("skipped\n");
 
   c : Bool = true && bump(true);
   d : Bool = false || bump(false);

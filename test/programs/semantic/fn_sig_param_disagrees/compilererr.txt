@@ -1,8 +1,8 @@
 error: type mismatch
   at main.rp:1:33
-    add : (Int32, Int32) -> Int32 = fn(x: CString, y: Int32) => y;
-                                    ^~ expected (Int32, Int32) -> Int32, found (CString, Int32) -> Int32
+    add : (Int32, Int32) -> Int32 = fn(x: String, y: Int32) => y;
+                                    ^~ expected (Int32, Int32) -> Int32, found (String, Int32) -> Int32
 error: type mismatch
   at main.rp:3:35
-      sub : (Int32, Int32) -> Int32 = fn(x: CString, y: Int32) => y
-                                      ^~ expected (Int32, Int32) -> Int32, found (CString, Int32) -> Int32
+      sub : (Int32, Int32) -> Int32 = fn(x: String, y: Int32) => y
+                                      ^~ expected (Int32, Int32) -> Int32, found (String, Int32) -> Int32

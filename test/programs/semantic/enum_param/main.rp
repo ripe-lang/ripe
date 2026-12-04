@@ -1,5 +1,3 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 Level = data { Low, High };
 
 pick = fn(level: Level, lo: Int32, hi: Int32) -> Int32 {
@@ -13,6 +11,7 @@ flip = fn(level: Level) -> Level {
 };
 
 main = fn -> Int32 {
-  printf("%d %d\n", pick(Level.Low, 1, 2), pick(flip(Level.Low), 1, 2));
+  if pick(Level.Low, 1, 2) != 1 { return 100 };
+  if pick(flip(Level.Low), 1, 2) != 2 { return 101 };
   return 0
 };

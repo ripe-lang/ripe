@@ -1,6 +1,0 @@
-strlen : (CString) -> Int64 = extern "C";
-
-main = fn -> Int32 {
-  s : CString = "hello";
-  return $cast(Int32, strlen(s))
-};

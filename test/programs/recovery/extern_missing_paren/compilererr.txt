@@ -1,7 +1,0 @@
-error: expected `)`
-  at main.rp:1:17
-    puts : (CString -> Int32 = extern "C";
-                    ^~ found ->
-  at main.rp:1:8
-    puts : (CString -> Int32 = extern "C";
-           ^ to match this `(`

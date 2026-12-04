@@ -1,4 +1,4 @@
 error: expected `{`
-  at main.rp:2:12
+  at main.rp:2:15
     main = data() -> Int32 {
-               ^ found (
+                  ^~ found ->

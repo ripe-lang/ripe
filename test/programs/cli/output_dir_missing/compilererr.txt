@@ -1,1 +1,1 @@
-error: /nonexistent/dir/out.txt: No such file or directory
+error: /nonexistent/dir/out.s: No such file or directory

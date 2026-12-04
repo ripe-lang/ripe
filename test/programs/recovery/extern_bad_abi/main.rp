@@ -1,1 +1,0 @@
-puts : (CString) -> Int32 = extern fn;

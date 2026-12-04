@@ -1,11 +1,11 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 Color = data { Red, Green, Blue };
 
 main = fn -> Int32 {
   red = Color.Red;
   green = Color.Green;
   blue = Color.Blue;
-  printf("%d %d %d\n", red == Color.Red, green == Color.Green, blue == Color.Blue);
+  if !(red == Color.Red) { return 100 };
+  if !(green == Color.Green) { return 101 };
+  if !(blue == Color.Blue) { return 102 };
   return 0
 };

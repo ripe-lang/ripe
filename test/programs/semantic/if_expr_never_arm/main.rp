@@ -1,6 +1,4 @@
-exit : (Int) -> Never = extern "C";
-
 main = fn -> Int {
-  y = if true { 10 } else { exit(1) };
+  y = if true { 10 } else { return 1 };
   return y
 };

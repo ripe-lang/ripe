@@ -1,14 +1,13 @@
-printf : (CString, ..) -> Int = extern "C";
-
 main = fn -> Int {
   hits = 0;
+  rows = 0;
   for :outer i = 0..4 {
     for j = 0..4 {
       if i * 4 + j == 6 { break :outer };
       hits += 1
     };
-    _ = printf("|")
+    rows += 1
   };
-  printf(" hits=%d\n", hits);
+  if rows != 1 { return 100 };
   return hits
 };

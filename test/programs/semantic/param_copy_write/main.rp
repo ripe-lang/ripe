@@ -10,7 +10,8 @@ clobber_struct = fn(p: Point) -> Unit {
 
 main = fn -> Int32 {
   a : Array(Int32, 3) = [1, 2, 3];
+  p = Point.{ x = 1, y = 2 };
   clobber_array(a);
-  clobber_struct(Point.{ x = 1, y = 2 });
-  return a[0]
+  clobber_struct(p);
+  return a[0] + p.x
 };

@@ -1,6 +1,4 @@
-exit : (Int32) -> Never = extern "C";
-
 main = fn -> Int32 {
-  _ = if true { exit(3) } else { exit(4) };
+  _ = if true { return 3 } else { return 4 };
   return 99
 };

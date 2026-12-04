@@ -1,7 +1,15 @@
+error: missing field
+  at main.rp:3:7
+      a = Point.{ x = 1, z = 2 }; _ = a;
+          ^~~~~~~~~~~~~~~~~~~~~~ missing y
 error: no field
   at main.rp:3:22
       a = Point.{ x = 1, z = 2 }; _ = a;
                          ^
+error: missing field
+  at main.rp:4:7
+      b = Point.{ x = 1, x = 2 }; _ = b;
+          ^~~~~~~~~~~~~~~~~~~~~~ missing y
 error: duplicate field
   at main.rp:4:22
       b = Point.{ x = 1, x = 2 }; _ = b;

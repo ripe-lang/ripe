@@ -1,0 +1,4 @@
+error: generic data isn't checked yet
+  at main.rp:1:12
+    Box = data(T: Type) { value: T }
+               ^~~~~~~

@@ -1,5 +1,0 @@
-puts = extern "C";
-
-main = fn -> Unit {
-  puts("import")
-};
