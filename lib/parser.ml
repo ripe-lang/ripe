@@ -257,7 +257,7 @@ and parse_fields st =
       let name = expect_ident_span st in
       let typ = typ_after st COLON in
       expect_sep st RBRACE "field";
-      { field_name = name; field_typ = typ } :: go ()
+      { field_name = Some name; field_typ = typ } :: go ()
   in
   go ()
 
@@ -272,12 +272,12 @@ and parse_variants st =
           advance st;
           let tys = comma_sep st RPAREN parse_typ in
           expect st RPAREN;
-          tys
+          List.map (fun t -> { field_name = None; field_typ = t }) tys
         end
         else []
       in
       expect_sep st RBRACE "variant";
-      { variant_name = name; variant_payload = payload } :: go ()
+      { variant_name = Some name; variant_fields = payload } :: go ()
   in
   go ()
 
@@ -504,13 +504,13 @@ and parse_primary st ctx =
       expect st LBRACE;
       let desc =
         match (cur_token st, peek_token st) with
-        | IDENT _, (LPAREN | COMMA | RBRACE | EOF) ->
-            EnumType (parse_variants st)
-        | RBRACE, _ | IDENT _, _ -> StructType (parse_fields st)
-        | _ -> EnumType (parse_variants st)
+        | IDENT _, (LPAREN | COMMA | RBRACE | EOF) -> parse_variants st
+        | RBRACE, _ | IDENT _, _ ->
+            [ { variant_name = None; variant_fields = parse_fields st } ]
+        | _ -> parse_variants st
       in
       expect st RBRACE;
-      mk lo st desc
+      mk lo st (DataType desc)
   (* $sizeof(T) and $cast(T, x) *)
   | DOLLAR -> (
       advance st;

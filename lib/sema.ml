@@ -15,8 +15,8 @@ type variant_info = {
   field_index : (name, int * ty) Hashtbl.t option;
 }
 
-(* A struct is one variant named after itself *)
-type adt_info = { kind : adt_kind; variants : (name * variant_info) list }
+(* A struct is one variant with no name *)
+type adt_info = { variants : (name option * variant_info) list }
 type 'a deferred = Unstarted | Running | Completed of 'a
 type result_use = Infer | Expect of ty * cause | Discard
 type coverage = Covered | Missing of string list | Unbounded | Unknown
@@ -57,8 +57,7 @@ type item =
   | GlobalItem of global_fact
   | AdtItem of {
       decl : binding;
-      kind : adt_kind;
-      written : (ident * (ident option * typ) list) list;
+      written : (ident option * (ident option * typ) list) list;
       info : adt_info deferred ref;
     }
   | AliasItem of { decl : binding; body : typ; aliased : ty deferred ref }
@@ -150,18 +149,13 @@ let item_of_decl uses (Bind b) =
         }
       in
       FuncItem { def; fsig = ref Unstarted }
-  | _, Some { edesc = StructType fields; _ } ->
-      let fields =
-        List.map (fun f -> (Some f.field_name, f.field_typ)) fields
-      in
-      let written = [ (Resolve.item_name b, fields) ] in
-      AdtItem { decl = b; kind = Struct; written; info = ref Unstarted }
-  | _, Some { edesc = EnumType variants; _ } ->
+  | _, Some { edesc = DataType variants; _ } ->
       let variant v =
-        (v.variant_name, List.map (fun t -> (None, t)) v.variant_payload)
+        ( v.variant_name,
+          List.map (fun f -> (f.field_name, f.field_typ)) v.variant_fields )
       in
       let written = List.map variant variants in
-      AdtItem { decl = b; kind = Enum; written; info = ref Unstarted }
+      AdtItem { decl = b; written; info = ref Unstarted }
   | _, Some value ->
       AliasItem { decl = b; body = value; aliased = ref Unstarted }
   | _, None ->
@@ -237,9 +231,12 @@ let find_field variant name =
         variant.field_tys
 
 let struct_variant info =
-  match (info.kind, info.variants) with
-  | Struct, [ (_, variant) ] -> Some variant
-  | _ -> None
+  match info.variants with [ (None, variant) ] -> Some variant | _ -> None
+
+let is_struct info = Option.is_some (struct_variant info)
+
+let written_struct written =
+  match written with [ (None, _) ] -> true | _ -> false
 
 let lift_ty f ty = if has_error ty then TError else f ty
 
@@ -390,7 +387,7 @@ let adopt_int_lit span want target neg n =
 (* A payload variant is a function that builds the enum *)
 let build_variant span name info fname fspan =
   let adt = TAdt (name, []) in
-  match List.assoc_opt fname info.variants with
+  match List.assoc_opt (Some fname) info.variants with
   | Some { tag; field_tys = []; _ } -> mk span adt (TBuild (name, tag, []))
   | Some { tag; field_tys; _ } ->
       let func = { sig_params = List.map snd field_tys; sig_ret = adt } in
@@ -445,7 +442,7 @@ let keyword_span span keyword =
 
 let adt_keyword_span e =
   match e.edesc with
-  | StructType _ | EnumType _ -> keyword_span e.espan Tokens.DATA
+  | DataType _ -> keyword_span e.espan Tokens.DATA
   | _ -> e.espan
 
 let type_as_value e =
@@ -659,14 +656,13 @@ and adt_info ctx key =
   | Some (Item (AdtItem { info = { contents = Completed info }; _ })) ->
       Some info
   | Some
-      (Item
-         (AdtItem { kind; written; info = { contents = Unstarted } as info; _ }))
+      (Item (AdtItem { written; info = { contents = Unstarted } as info; _ }))
     ->
-      Some (fill_adt ctx key info kind written)
+      Some (fill_adt ctx key info written)
   | _ -> None
 
 (* A repeat name is already reported so it gets no tag of its own *)
-and fill_adt ctx key body kind written =
+and fill_adt ctx key body written =
   body := Running;
   let env = make_env ctx in
   let index field_tys =
@@ -683,7 +679,8 @@ and fill_adt ctx key body kind written =
       Some index
   in
   let add (next, variants) (name, fields) =
-    if List.mem_assoc name.value variants then (next, variants)
+    let name = Option.map (fun n -> n.value) name in
+    if List.mem_assoc name variants then (next, variants)
     else
       let field_tys =
         List.map
@@ -693,12 +690,12 @@ and fill_adt ctx key body kind written =
       in
       (* TODO(d737): a variant carries no explicit value *)
       let variant = { tag = next; field_tys; field_index = index field_tys } in
-      (Int64.succ next, (name.value, variant) :: variants)
+      (Int64.succ next, (name, variant) :: variants)
   in
   let _, variants = List.fold_left add (0L, []) written in
-  let info = { kind; variants = List.rev variants } in
+  let info = { variants = List.rev variants } in
   body := Completed info;
-  Layout.set_variants ctx.layouts key kind
+  Layout.set_variants ctx.layouts key
     (List.map (fun (_, v) -> List.map snd v.field_tys) info.variants);
   info
 
@@ -721,8 +718,8 @@ and synth_struct_field env span te ty fname fspan =
   let rec peel = function
     | TAdt (sname, _) -> (
         match adt_info env.ctx (Keyname.key sname) with
-        | Some { kind = Enum; _ } -> None
-        | Some { kind = Struct; _ } | None -> Some sname)
+        | Some info when not (is_struct info) -> None
+        | Some _ | None -> Some sname)
     | TAlias (_, base) -> peel base
     | _ -> None
   in
@@ -812,7 +809,7 @@ and synth env e =
       synth_for env e.espan label nspan iter body
   | Binding _ -> Diagnostic.ice ~span:e.espan "binding outside a block"
   | Lambda l -> check_lambda env e l None
-  | StructType _ | EnumType _ -> mk e.espan TType TTypeExpr
+  | DataType _ -> mk e.espan TType TTypeExpr
   | FuncType _ ->
       if has_error (ty_of_ast env e) then error_expr e.espan
       else mk e.espan TType TTypeExpr
@@ -1397,19 +1394,20 @@ and coverage_of env ty seen =
   | TBool -> in_declared_order (absent 0L "false" (absent 1L "true" []))
   | TAdt (name, _) -> (
       match adt_info env.ctx (Keyname.key name) with
-      | Some { kind = Enum; variants } ->
+      | Some info when is_struct info -> Unbounded
+      | Some { variants } ->
           let shown = Keyname.show name in
           let gather (variant, v) rest =
+            let variant = Option.fold ~none:"" ~some:Interner.text variant in
             let holes =
               match v.field_tys with
               | [] -> ""
               | tys ->
                   "(" ^ String.concat ", " (List.map (Fun.const "_") tys) ^ ")"
             in
-            absent v.tag (shown ^ "." ^ Interner.text variant ^ holes) rest
+            absent v.tag (shown ^ "." ^ variant ^ holes) rest
           in
           in_declared_order (List.fold_right gather variants [])
-      | Some { kind = Struct; _ } -> Unbounded
       | None -> Diagnostic.ice "matched type was never filled")
   | _ -> Unbounded
 
@@ -1512,14 +1510,13 @@ and dot_target env span want variant =
       refuse
         (Diagnostic.error span "recursive type"
         |> Diagnostic.label "%s is still being defined" (Keyname.show keyname))
-  | _, None, Some (_, { kind = Struct; _ })
-  | _, Some _, Some (_, { kind = Enum; _ }) ->
-      info
-  | _, None, (Some (_, { kind = Enum; _ }) | None) ->
+  | _, None, Some (_, adt) when is_struct adt -> info
+  | _, Some _, Some (_, adt) when not (is_struct adt) -> info
+  | _, None, _ ->
       refuse
         (Diagnostic.error span "expected a struct"
         |> Diagnostic.found (show_ty want))
-  | _, Some _, Some (_, { kind = Struct; _ }) ->
+  | _, Some _, Some _ ->
       refuse
         (Diagnostic.error span "no variant"
         |> Diagnostic.label "on struct %s" (show_ty want))
@@ -2055,7 +2052,7 @@ and check_func env fd =
     tfunc_body = tbody;
   }
 
-let reserve_adt_name ctx b kind written =
+let reserve_adt_name ctx b written =
   let key = key_at ctx b.bind_span in
   let check_duplicates message names =
     let seen = Hashtbl.create 8 in
@@ -2066,12 +2063,12 @@ let reserve_adt_name ctx b kind written =
     in
     List.iter check names
   in
-  check_duplicates "duplicate variant" (List.map fst written);
+  check_duplicates "duplicate variant" (List.filter_map fst written);
   List.iter
     (fun (_, fields) ->
       check_duplicates "duplicate field" (List.filter_map fst fields))
     written;
-  if kind = Struct then Layout.set_variants ctx.layouts key Struct [ [] ]
+  if written_struct written then Layout.set_variants ctx.layouts key [ [] ]
 
 type visit = OnPath | Finished
 
@@ -2129,9 +2126,9 @@ let verify_type_cycles ctx =
         Option.iter (List.iter visit) (Symbol.Table.find_opt edges key))
   in
   let report_cycle = function
-    | AdtItem { decl; kind; _ }
+    | AdtItem { decl; written; _ }
       when Symbol.Table.mem cyclic (key_at ctx decl.bind_span) ->
-        let noun = match kind with Struct -> "struct" | Enum -> "enum" in
+        let noun = if written_struct written then "struct" else "enum" in
         Diagnostic.emit
           (Diagnostic.error (Resolve.item_name decl).span
              "recursive %s has infinite size" noun)
@@ -2150,8 +2147,7 @@ let resolve_type_bodies ctx =
 
 let reserve_adt_names ctx =
   let reserve = function
-    | AdtItem { decl; kind; written; _ } ->
-        reserve_adt_name ctx decl kind written
+    | AdtItem { decl; written; _ } -> reserve_adt_name ctx decl written
     | FuncItem _ | GlobalItem _ | AliasItem _ -> ()
   in
   List.iter reserve ctx.decls
@@ -2212,7 +2208,7 @@ let check_decls ctx =
         let env = make_env ctx in
         let tfd = check_func env def in
         TFuncDecl tfd
-    | AdtItem { decl = b; kind; _ } ->
+    | AdtItem { decl = b; _ } ->
         ignore (declares_type (make_env ctx) b);
         let variants =
           match adt_info ctx (key_at ctx b.bind_span) with
@@ -2223,8 +2219,8 @@ let check_decls ctx =
         let name =
           keyname_at ctx b.bind_span (Interner.text (Resolve.item_name b).value)
         in
-        if is_local_type ctx b then TLocalAdtDecl (name, kind, variants)
-        else TAdtDecl (name, kind, variants)
+        if is_local_type ctx b then TLocalAdtDecl (name, variants)
+        else TAdtDecl (name, variants)
     | GlobalItem fact ->
         let env = make_env ctx in
         TGlobalDecl (check_global env fact)

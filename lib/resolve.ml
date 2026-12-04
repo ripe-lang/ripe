@@ -176,8 +176,7 @@ let bound_of b =
   | Typed ({ edesc = Ident t; _ }, _), _ when Interner.text t = "Type" ->
       Item Symbol.Type
   | _, Some { edesc = Lambda _; _ } -> Item Symbol.Func
-  | _, Some { edesc = StructType _ | EnumType _ | FuncType _; _ } ->
-      Item Symbol.Type
+  | _, Some { edesc = DataType _ | FuncType _; _ } -> Item Symbol.Type
   (* A type applied to arguments like Array(Int32, 3) is still a type *)
   | _, Some { edesc = Ident n | Call ({ edesc = Ident n; _ }, _); _ } -> Named n
   | _ -> Value
@@ -359,9 +358,11 @@ and resolve_expr st e =
   | FuncType (ps, ret) ->
       List.iter (resolve_typ st) ps;
       resolve_typ st ret
-  | StructType fields -> List.iter (fun f -> resolve_typ st f.field_typ) fields
-  | EnumType variants ->
-      List.iter (fun v -> List.iter (resolve_typ st) v.variant_payload) variants
+  | DataType variants ->
+      List.iter
+        (fun v ->
+          List.iter (fun f -> resolve_typ st f.field_typ) v.variant_fields)
+        variants
   | Int _ | Float _ | Bool _ | Char _ | String _ | Unit | Hole | RangeFull
   | DotVariant _ | Continue _ ->
       ()

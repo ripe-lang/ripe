@@ -1525,7 +1525,7 @@ let%expect_test "parse: declarations may appear in a block" =
   read = fn(p: Point) -> Coord { p.x }
 };|};
   [%expect
-    {| (block (bind Coord Int32) (bind Point (struct_type (x Coord))) (bind read (fn (block (. p x))))) |}]
+    {| (block (bind Coord Int32) (bind Point (data_type (x Coord))) (bind read (fn (block (. p x))))) |}]
 
 let%expect_test "parse: a bare loop takes a block" =
   parse_body "f = fn() { loop { break } };";
@@ -1638,9 +1638,11 @@ let%expect_test "parse: an enum declares its variants" =
   Blue,
 };|} with
   | [
-   Ripe.Ast.Bind { bind_form = Inferred { edesc = EnumType variants; _ }; _ };
+   Ripe.Ast.Bind { bind_form = Inferred { edesc = DataType variants; _ }; _ };
   ] ->
-      let name v = dump_ident v.Ripe.Ast.variant_name in
+      let name v =
+        Option.fold ~none:"" ~some:dump_ident v.Ripe.Ast.variant_name
+      in
       print_endline (String.concat " " (List.map name variants))
   | _ -> print_endline "<expected an enum>");
   [%expect {| Red Green Blue |}]
@@ -1649,7 +1651,7 @@ let%expect_test "parse: an enum may appear in a block" =
   parse_body {|f = fn() {
   Step = data { First }
 };|};
-  [%expect {| (block (bind Step (enum_type First))) |}]
+  [%expect {| (block (bind Step (data_type First))) |}]
 
 let%expect_test "parse: an arm takes an expression or a block" =
   parse_body

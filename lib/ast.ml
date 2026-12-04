@@ -104,8 +104,7 @@ type expr_desc =
   | Match of expr * arm list
   | Unit
   | Lambda of lambda
-  | StructType of field list
-  | EnumType of variant list
+  | DataType of variant list
   | FuncType of expr list * expr
   | Hole
 
@@ -149,10 +148,11 @@ and lambda = {
 }
 
 and param = { param_name : ident; param_typ : typ; param_span : span }
-and field = { field_name : ident; field_typ : typ }
+and field = { field_name : ident option; field_typ : typ }
 
 (* Red, Circle(i32) *)
-and variant = { variant_name : ident; variant_payload : typ list }
+(* A struct is one variant with no name *)
+and variant = { variant_name : ident option; variant_fields : field list }
 [@@deriving show { with_path = false }]
 
 (* main = fn { }, count = 0 *)

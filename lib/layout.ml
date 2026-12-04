@@ -18,12 +18,13 @@ type t = { types : entry Symbol.Table.t; mutable revision : int }
 let tag_ty = TInt I32
 let create () = { types = Symbol.Table.create 16; revision = 0 }
 
-let set_variants t key kind variants =
+(* One variant has nothing to tell apart so it never needs a tag *)
+let set_variants t key variants =
   let shape =
-    match kind with
-    | Struct -> Untagged
-    | Enum when List.exists (Fun.negate List.is_empty) variants -> Tagged
-    | Enum -> TagOnly
+    match variants with
+    | [] | [ _ ] -> Untagged
+    | _ when List.for_all List.is_empty variants -> TagOnly
+    | _ -> Tagged
   in
   let variants = Iarray.of_list (List.map Iarray.of_list variants) in
   Symbol.Table.replace t.types key { variants; shape; cached_layout = None };

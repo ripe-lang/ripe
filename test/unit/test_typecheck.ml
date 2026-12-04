@@ -2767,6 +2767,10 @@ Fruit = data { Apple };
 f = fn() -> Unit { _ = Color.Red == Fruit.Apple };|};
   [%expect
     {|
+    error: invalid operand
+      at <test>:3:34
+        f = fn() -> Unit { _ = Color.Red == Fruit.Apple };
+                                         ^~ cannot apply `==` to Color and Fruit
     error: type mismatch
       at <test>:3:37
         f = fn() -> Unit { _ = Color.Red == Fruit.Apple };

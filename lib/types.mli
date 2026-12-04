@@ -14,7 +14,6 @@ type int_kind =
   | Usize
 
 type float_kind = F32 | F64
-type adt_kind = Struct | Enum
 
 type ty =
   | TInt of int_kind
@@ -44,7 +43,6 @@ val show_float_kind : float_kind -> string
 val float_kinds : float_kind list
 val float_kind_size : float_kind -> int
 val float_kind_exact_limit : float_kind -> int64
-val pp_adt_kind : Format.formatter -> adt_kind -> unit
 val builtins : (string * ty option) list
 val pp_ty : Format.formatter -> ty -> unit
 val show_ty : ty -> string

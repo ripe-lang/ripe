@@ -62,8 +62,7 @@ type expr_desc =
   | Match of expr * arm list
   | Unit
   | Lambda of lambda
-  | StructType of field list
-  | EnumType of variant list
+  | DataType of variant list
   | FuncType of expr list * expr
   | Hole
 
@@ -97,8 +96,8 @@ and lambda = {
 }
 
 and param = { param_name : ident; param_typ : typ; param_span : span }
-and field = { field_name : ident; field_typ : typ }
-and variant = { variant_name : ident; variant_payload : typ list }
+and field = { field_name : ident option; field_typ : typ }
+and variant = { variant_name : ident option; variant_fields : field list }
 
 type decl = Bind of binding
 

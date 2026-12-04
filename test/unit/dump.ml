@@ -118,23 +118,23 @@ let rec dump_expr e =
       ^ ")"
   | Unit -> "()"
   | Lambda l -> "(fn " ^ dump_block l.lambda_body ^ ")"
-  | StructType fields ->
+  | DataType variants ->
       let field f =
-        " ("
-        ^ dump_ident f.Ripe.Ast.field_name
-        ^ " " ^ dump_expr f.field_typ ^ ")"
+        match f.Ripe.Ast.field_name with
+        | Some name ->
+            " (" ^ dump_ident name ^ " " ^ dump_expr f.field_typ ^ ")"
+        | None -> " " ^ dump_expr f.field_typ
       in
-      "(struct_type" ^ String.concat "" (List.map field fields) ^ ")"
-  | EnumType variants ->
+      let fields v =
+        String.concat "" (List.map field v.Ripe.Ast.variant_fields)
+      in
       let variant v =
-        match v.Ripe.Ast.variant_payload with
-        | [] -> " " ^ dump_ident v.variant_name
-        | payload ->
-            " (" ^ dump_ident v.variant_name
-            ^ String.concat "" (List.map (fun t -> " " ^ dump_expr t) payload)
-            ^ ")"
+        match (v.Ripe.Ast.variant_name, v.variant_fields) with
+        | None, _ -> fields v
+        | Some name, [] -> " " ^ dump_ident name
+        | Some name, _ -> " (" ^ dump_ident name ^ fields v ^ ")"
       in
-      "(enum_type" ^ String.concat "" (List.map variant variants) ^ ")"
+      "(data_type" ^ String.concat "" (List.map variant variants) ^ ")"
   | FuncType (params, ret) ->
       let ps = String.concat ", " (List.map dump_expr params) in
       "(" ^ ps ^ ") -> " ^ dump_expr ret

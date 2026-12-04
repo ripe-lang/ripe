@@ -65,8 +65,8 @@ type tglobal_def = {
 
 type tdecl =
   | TFuncDecl of tfunc_def
-  | TAdtDecl of Keyname.t * adt_kind * ty list list
-  | TLocalAdtDecl of Keyname.t * adt_kind * ty list list
+  | TAdtDecl of Keyname.t * ty list list
+  | TLocalAdtDecl of Keyname.t * ty list list
   | TGlobalDecl of tglobal_def
   | TTypeAliasDecl of Keyname.t * ty
 

@@ -72,8 +72,6 @@ let float_kind_exact_limit = function
   | F32 -> 16777216L
   | F64 -> 9007199254740992L
 
-type adt_kind = Struct | Enum [@@deriving show { with_path = false }]
-
 (* TODO(39ca): the ty list stays empty until generics land *)
 type ty =
   | TInt of int_kind
