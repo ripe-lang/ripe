@@ -41,6 +41,7 @@ type func_def = {
   func_name : ident;
   func_annot : typ option;
   lambda : lambda;
+  lambda_span : span;
   func_span : span;
 }
 
@@ -140,7 +141,7 @@ let item_of_decl uses (Bind b) =
   | Symbol.Global, _ ->
       GlobalItem
         { decl = b; declared_ty = ref Unstarted; typed = ref Unstarted }
-  | _, Some { edesc = Lambda lambda; _ } ->
+  | _, Some { edesc = Lambda lambda; espan } ->
       let func_annot =
         match b.bind_form with Typed (t, _) -> Some t | _ -> None
       in
@@ -149,6 +150,7 @@ let item_of_decl uses (Bind b) =
           func_name = Resolve.item_name b;
           func_annot;
           lambda;
+          lambda_span = espan;
           func_span = b.bind_span;
         }
       in
@@ -648,7 +650,7 @@ and collect_func ctx item =
   | FuncItem { def; _ } ->
       let l = def.lambda in
       let declared = Option.map (fun t -> lambda_want env t l) def.func_annot in
-      { func = lambda_sig env l declared; param_hole = false }
+      { func = lambda_sig env def.lambda_span l declared; param_hole = false }
   | ExternItem { decl = b; abi = name; _ } -> (
       let abi = resolve_named_abi name.value name.span in
       match b.bind_form with
@@ -2024,7 +2026,7 @@ and eval_array_size env e =
       None
 
 (* A param or return left out reads its type from the wanted fn type *)
-and lambda_sig env l declared =
+and lambda_sig env lambda_span l declared =
   let given =
     match Option.map resolve_ty declared with
     | Some (TFunc f) -> Some f
@@ -2048,7 +2050,7 @@ and lambda_sig env l declared =
     | (None | Some { edesc = Hole; _ }), None, _ ->
         Diagnostic.emit
           (Diagnostic.error
-             (keyword_span l.lambda_span Tokens.FUNC)
+             (keyword_span lambda_span Tokens.FUNC)
              "missing return type");
         TError
     | Some t, _, _ ->
@@ -2078,7 +2080,7 @@ and lambda_sig env l declared =
   let wanted =
     match given with Some f -> List.length f.sig_params | None -> n
   in
-  let span = keyword_span l.lambda_span Tokens.FUNC in
+  let span = keyword_span lambda_span Tokens.FUNC in
   match declared with
   | None -> found
   | Some _ when wanted <> n ->
@@ -2099,12 +2101,13 @@ and lambda_sig env l declared =
 (* A fn is checked where it's written so the wanted type can fill it in *)
 and check_lambda env e l want =
   let key = key_at env.ctx e.espan in
-  let func = lambda_sig env l want in
+  let func = lambda_sig env e.espan l want in
   let fd =
     {
       func_name = spanned (Interner.intern "fn") e.espan;
       func_annot = None;
       lambda = l;
+      lambda_span = e.espan;
       func_span = e.espan;
     }
   in

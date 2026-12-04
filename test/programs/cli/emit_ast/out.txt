@@ -23,8 +23,8 @@
                                 { edesc = (Ident b); espan = (53,54) }));
                              espan = (49,54) }));
                   espan = (42,54) }
-                 ];
-               lambda_span = (6,56) });
+                 ]
+               });
           espan = (6,56) });
      bind_span = (0,56) })
 (Bind
@@ -49,7 +49,7 @@
                                 ));
                              espan = (89,98) }));
                   espan = (82,98) }
-                 ];
-               lambda_span = (66,100) });
+                 ]
+               });
           espan = (66,100) });
      bind_span = (59,100) })

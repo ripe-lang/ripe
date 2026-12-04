@@ -322,7 +322,7 @@ and parse_params st =
   List.rev !params
 
 (* fn(a: i32) -> i32 => a, fn { }, fn match { 0 => 1, _ => 2 } *)
-and parse_lambda st lo =
+and parse_lambda st =
   (* A fn match param is named after a keyword so no real param can clash *)
   let hidden = spanned (Interner.intern (show_token MATCH)) (cur_span st) in
   let params =
@@ -355,12 +355,7 @@ and parse_lambda st lo =
     end
     else (parse_block st).value
   in
-  {
-    lambda_params = params;
-    lambda_ret = ret;
-    lambda_body = body;
-    lambda_span = span_from lo st;
-  }
+  { lambda_params = params; lambda_ret = ret; lambda_body = body }
 
 (* a + b * c *)
 and parse_expr st = parse_infix st NormalExpression 1
@@ -532,7 +527,7 @@ and parse_primary st ctx =
       mk lo st (ArrayLit elems)
   | FUNC ->
       advance st;
-      mk lo st (Lambda (parse_lambda st lo))
+      mk lo st (Lambda (parse_lambda st))
   (* The variant name never has a type after it so that's a field missing its colon *)
   | DATA ->
       advance st;

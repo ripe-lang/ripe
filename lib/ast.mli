@@ -95,7 +95,6 @@ and lambda = {
   lambda_params : param list;
   lambda_ret : typ option;
   lambda_body : block;
-  lambda_span : span;
 }
 
 and param = { param_name : ident; param_typ : typ; param_span : span }
