@@ -761,15 +761,14 @@ and synth env e =
       let s = sym env e.espan in
       match s.Symbol.kind with
       | Error -> error_expr e.espan
-      | Type | LocalType -> (
+      | Type -> (
           match type_item env.ctx (Symbol.key s) with
           | Some item ->
               if has_error (named_ty env e.espan s.Symbol.name item) then
                 error_expr e.espan
               else mk e.espan TType TTypeExpr
           | None -> Diagnostic.ice ~span:e.espan "type name has no item")
-      | Func | LocalFunc | Global | Local | Param | ForVar | MatchBind ->
-          mk e.espan (find_var env e.espan) (TIdent s))
+      | Func | Global | Local -> mk e.espan (find_var env e.espan) (TIdent s))
   | Call (callee, _) when is_array env callee ->
       if has_error (ty_of_ast env e) then error_expr e.espan
       else mk e.espan TType TTypeExpr
@@ -1732,12 +1731,6 @@ and check_assign_operands env base op_span l r =
   (match tl.tdesc with
   | TIdent s when Symbol.is_func s.Symbol.kind ->
       Diagnostic.emit (Diagnostic.error l.espan "cannot assign to function")
-  | TIdent _ | TFieldAccess _ | TIndex _ -> (
-      match root_binding tl with
-      | Some s when Symbol.is_immutable s.Symbol.kind ->
-          Diagnostic.emit
-            (Diagnostic.error l.espan "cannot assign to immutable")
-      | _ -> ())
   | _ -> ());
   let t =
     if no_place then TError
@@ -1774,7 +1767,7 @@ and synth_unop env span op e =
 and synth_value_path env p =
   let root_span = (Nonempty.hd p.owner).span in
   match Resolve.sym_at_opt env.ctx.symbols root_span with
-  | Some { Symbol.kind = Symbol.Type | Symbol.LocalType; _ } | None -> None
+  | Some { Symbol.kind = Symbol.Type; _ } | None -> None
   | Some symbol ->
       let root =
         match symbol.Symbol.kind with
@@ -2199,11 +2192,6 @@ let check_global env fact =
     tglobal_init = tinit;
   }
 
-let is_local_type ctx b =
-  Option.exists
-    (fun symbol -> symbol.Symbol.kind = Symbol.LocalType)
-    (Resolve.sym_at_opt ctx.symbols b.bind_span)
-
 (* The lambdas land in key order so the output is the same every run *)
 let check_decls ctx =
   let check_decl = function
@@ -2222,8 +2210,7 @@ let check_decls ctx =
         let name =
           keyname_at ctx b.bind_span (Interner.text (Resolve.item_name b).value)
         in
-        if is_local_type ctx b then TLocalAdtDecl (name, variants)
-        else TAdtDecl (name, variants)
+        TAdtDecl (name, variants)
     | GlobalItem fact ->
         let env = make_env ctx in
         TGlobalDecl (check_global env fact)

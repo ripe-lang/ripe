@@ -2003,12 +2003,7 @@ let%expect_test "typecheck: chained assignment is not a value" =
 let%expect_test "typecheck: assign to for loop variable" =
   run_src "f = fn() -> Unit { for i = 0..3 { i = 99 } };";
   [%expect
-    {|
-    error: cannot assign to immutable
-      at <test>:1:35
-        f = fn() -> Unit { for i = 0..3 { i = 99 } };
-                                          ^
-    |}]
+    {| ok |}]
 
 let%expect_test "typecheck: a never binding needs a diverging init" =
   run_src "f = fn() -> Unit { x : Never = 0; _ = x };";
@@ -2465,32 +2460,17 @@ let%expect_test "typecheck: local aliases may repeat in separate blocks" =
 let%expect_test "typecheck: write to an array parameter" =
   run_src "f = fn(a: Array(Int32, 3)) -> Unit { a[0] = 9 };";
   [%expect
-    {|
-    error: cannot assign to immutable
-      at <test>:1:38
-        f = fn(a: Array(Int32, 3)) -> Unit { a[0] = 9 };
-                                             ^~~~
-    |}]
+    {| ok |}]
 
 let%expect_test "typecheck: write to a struct parameter field" =
   run_src "P = data { x: Int32 };\nf = fn(p: P) -> Unit { p.x = 9 };";
   [%expect
-    {|
-    error: cannot assign to immutable
-      at <test>:2:24
-        f = fn(p: P) -> Unit { p.x = 9 };
-                               ^~~
-    |}]
+    {| ok |}]
 
 let%expect_test "typecheck: write to a whole aggregate parameter" =
   run_src "f = fn(a: Array(Int32, 3)) -> Unit { a = [4, 5, 6] };";
   [%expect
-    {|
-    error: cannot assign to immutable
-      at <test>:1:38
-        f = fn(a: Array(Int32, 3)) -> Unit { a = [4, 5, 6] };
-                                             ^
-    |}]
+    {| ok |}]
 
 let%expect_test "typecheck: write to a copy of an array parameter" =
   run_src
@@ -2501,22 +2481,12 @@ let%expect_test "typecheck: write to a copy of an array parameter" =
 let%expect_test "typecheck: write to a scalar parameter" =
   run_src "f = fn(x: Int32) -> Unit { x = 56 };";
   [%expect
-    {|
-    error: cannot assign to immutable
-      at <test>:1:28
-        f = fn(x: Int32) -> Unit { x = 56 };
-                                   ^
-    |}]
+    {| ok |}]
 
 let%expect_test "typecheck: compound write to a scalar parameter" =
   run_src "f = fn(x: Int32) -> Unit { x += 1 };";
   [%expect
-    {|
-    error: cannot assign to immutable
-      at <test>:1:28
-        f = fn(x: Int32) -> Unit { x += 1 };
-                                   ^
-    |}]
+    {| ok |}]
 
 let%expect_test "typecheck: discarded if arms need not agree" =
   run_src

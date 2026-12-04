@@ -436,10 +436,10 @@ let%expect_test "resolve: the dump lists what each name resolved to" =
     * kind name: resolved definition
 
     (0,38) -> #0 Func f
-    (7,15) -> #1 Param a
+    (7,15) -> #1 Local a
     (10,15) -> #-5 Type Int32
     (20,25) -> #-5 Type Int32
-    (35,36) -> #1 Param a
+    (35,36) -> #1 Local a
     |}]
 
 let%expect_test "resolve: a param, for var or match binding can't be captured" =
