@@ -122,20 +122,13 @@ let expect_ident_span st =
   let span = cur_span st in
   spanned (expect_ident st) span
 
-let expect_decl_sep st what =
+let expect_sep st stop what =
   match cur_token st with
   | COMMA -> advance st
-  | RBRACE | EOF -> ()
+  | EOF -> ()
+  | _ when at st stop -> ()
   | _ ->
       Diagnostic.error (cur_span st) "expected `,` between %ss" what
-      |> found st |> fail
-
-let expect_lit_field_sep st =
-  match cur_token st with
-  | COMMA -> advance st
-  | RBRACE -> ()
-  | _ ->
-      Diagnostic.error (cur_span st) "expected `,` between fields"
       |> found st |> fail
 
 (* item (, item)* with an optional trailing comma before stop *)
@@ -263,7 +256,7 @@ and parse_fields st =
     else
       let name = expect_ident_span st in
       let typ = typ_after st COLON in
-      expect_decl_sep st "field";
+      expect_sep st RBRACE "field";
       { field_name = name; field_typ = typ } :: go ()
   in
   go ()
@@ -283,7 +276,7 @@ and parse_variants st =
         end
         else []
       in
-      expect_decl_sep st "variant";
+      expect_sep st RBRACE "variant";
       { variant_name = name; variant_payload = payload } :: go ()
   in
   go ()
@@ -305,14 +298,7 @@ and parse_params st =
     if at st RPAREN || at st EOF then []
     else
       let param = parse_param st in
-      begin
-        match cur_token st with
-        | COMMA -> advance st
-        | RPAREN | EOF -> ()
-        | _ ->
-            Diagnostic.error (cur_span st) "expected `,` between parameters"
-            |> found st |> fail
-      end;
+      expect_sep st RPAREN "parameter";
       param :: go ()
   in
   let params = go () in
@@ -621,10 +607,10 @@ and parse_struct_lit_fields st =
         (spanned None e.espan, e)
   in
   let[@tail_mod_cons] rec go () =
-    if at st RBRACE then []
+    if at st RBRACE || at st EOF then []
     else
       let field = parse_field () in
-      expect_lit_field_sep st;
+      expect_sep st RBRACE "field";
       field :: go ()
   in
   go ()
@@ -723,10 +709,7 @@ and parse_arms st lo scrutinee =
     if not (has_arm st) then []
     else
       let arm = parse_arm st in
-      if at st COMMA then advance st
-      else if not (at st RBRACE || at st EOF) then
-        Diagnostic.error (cur_span st) "expected `,` between arms"
-        |> found st |> fail;
+      expect_sep st RBRACE "arm";
       arm :: go ()
   in
   let arms = go () in
