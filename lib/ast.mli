@@ -53,7 +53,7 @@ type expr_desc =
   | DotVariant of name spanned
   | Block of block
   | If of (expr * block spanned) list * block spanned option
-  | For of loop_label option * name spanned * expr * block
+  | For of loop_label option * bind_target * expr * block
   | Binding of binding
   | Return of expr option
   | Break of loop_label option * expr option

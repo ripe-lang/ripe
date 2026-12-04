@@ -804,8 +804,8 @@ and synth env e =
       mk e.espan ty (TBlock tb)
   | If (branches, else_body) -> check_if env e.espan branches else_body None
   | Match (scrutinee, arms) -> check_match env e.espan scrutinee arms Infer
-  | For (label, { span = nspan; _ }, iter, body) ->
-      synth_for env e.espan label nspan iter body
+  | For (label, target, iter, body) ->
+      synth_for env e.espan label target iter body
   | Binding _ -> Diagnostic.ice ~span:e.espan "binding outside a block"
   | Lambda l -> check_lambda env e l None
   | DataType _ -> mk e.espan TType TTypeExpr
@@ -1193,7 +1193,7 @@ and synth_break env span label value =
   in
   mk span TNever (TBreak (depth, tv))
 
-and synth_for env span label nspan iter body =
+and synth_for env span label target iter body =
   let titer, elem_ty =
     match iter.edesc with
     | Range (lo, hi) ->
@@ -1215,10 +1215,15 @@ and synth_for env span label nspan iter body =
   in
   let loop = new_loop label ForLoop in
   let inner = push_scope { env with loops = loop :: env.loops } in
-  let inner = extend_var inner nspan elem_ty in
+  let inner, item =
+    match target with
+    | BindName { span = nspan; _ } ->
+        (extend_var inner nspan elem_ty, Some (sym env nspan))
+    | BindHole _ -> (inner, None)
+  in
   let body_use = Expect (TUnit, LoopBody (keyword_span span Tokens.FOR)) in
   let tb = check_block inner span body body_use in
-  mk span TUnit (TFor (sym env nspan, elem_ty, titer, tb))
+  mk span TUnit (TFor (item, elem_ty, titer, tb))
 
 (* A discarded arm checks its own trailing value *)
 and check_if_discarded env span branches else_body =

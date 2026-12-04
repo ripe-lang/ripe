@@ -1923,3 +1923,7 @@ let%expect_test "parse: struct fields eof" =
         S = data { a: Int32
                  ^ to match this `{`
     |}]
+
+let%expect_test "parse: a for may drop its item with a hole" =
+  parse_body "f = fn() { for _ = 0..3 { } }";
+  [%expect {| (block (for _ (.. 0 3) (block ))) |}]

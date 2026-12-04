@@ -17,6 +17,10 @@ let tok_str t =
 
 let dump_ident i = Ripe.Interner.text i.Ripe.Ast.value
 
+let dump_target = function
+  | Ripe.Ast.BindName name -> dump_ident name
+  | Ripe.Ast.BindHole _ -> "_"
+
 (* A compact s-expr keeps expr trees free of spans *)
 let rec dump_expr e =
   match e.Ripe.Ast.edesc with
@@ -85,15 +89,11 @@ let rec dump_expr e =
         | None -> "")
       ^ ")"
   | Loop (_, _, body) -> "(loop " ^ dump_block body ^ ")"
-  | For (_, name, iter, body) ->
-      "(for "
-      ^ Ripe.Interner.text name.value
-      ^ " " ^ dump_expr iter ^ " " ^ dump_block body ^ ")"
+  | For (_, target, iter, body) ->
+      "(for " ^ dump_target target ^ " " ^ dump_expr iter ^ " "
+      ^ dump_block body ^ ")"
   | Binding b ->
-      "(bind "
-      ^ (match b.bind_target with
-        | Ripe.Ast.BindName name -> dump_ident name
-        | Ripe.Ast.BindHole _ -> "_")
+      "(bind " ^ dump_target b.bind_target
       ^ (match Ripe.Ast.bind_value b with
         | Some e -> " " ^ dump_expr e
         | None -> "")

@@ -4088,3 +4088,12 @@ main = fn -> Int32 { 0 };
         h : Type;
         ^~~~~~~~ a top level binding needs its value
     |}]
+
+let%expect_test "typecheck: a loop can run without naming its item" =
+  run_src "f = fn() -> Int32 { n : Int32 = 0; for _ = 0..3 { n += 1 }; n };";
+  [%expect {| ok |}]
+
+let%expect_test "typecheck: a hole loop still breaks and continues" =
+  run_src
+    "f = fn() -> Unit { for _ = 0..5 { break }; for _ = 0..5 { continue } };";
+  [%expect {| ok |}]

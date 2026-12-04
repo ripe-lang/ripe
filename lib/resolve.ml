@@ -336,10 +336,12 @@ and resolve_expr st e =
         branches;
       Option.iter (fun { value = b; _ } -> resolve_block st b) else_body
   | Loop (_, _, body) -> resolve_block st body
-  | For (_, { value = name; span = nspan }, iter, body) ->
+  | For (_, target, iter, body) ->
       resolve_expr st iter;
       let st = enter_scope st in
-      declare_local st Symbol.ForVar name nspan;
+      (match target with
+      | BindName name -> declare_local st Symbol.ForVar name.value name.span
+      | BindHole _ -> ());
       resolve_block_contents st body
   | Binding b when Span.Table.mem st.out.syms b.bind_span ->
       resolve_binding st b

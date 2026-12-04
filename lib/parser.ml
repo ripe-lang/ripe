@@ -207,17 +207,19 @@ and parse_typ st =
     Diagnostic.error (cur_span st) "expected type" |> found st |> fail;
   parse_prefix st NormalExpression
 
+(* The x of x = 42 or the _ of for _ = 0..3 *)
+and parse_bind_target st =
+  match cur_token st with
+  | UNDERSCORE ->
+      let span = cur_span st in
+      advance st;
+      BindHole span
+  | _ -> BindName (expect_ident_span st)
+
 (* x : Int32, x : Int32 = 42, x : _ = 42, x = 42, _ = 42 *)
 and parse_binding st =
   let lo = cur_pos st in
-  let target =
-    match cur_token st with
-    | UNDERSCORE ->
-        let span = cur_span st in
-        advance st;
-        BindHole span
-    | _ -> BindName (expect_ident_span st)
-  in
+  let target = parse_bind_target st in
   let plain = at st ASSIGN in
   let form =
     if plain then begin
@@ -779,11 +781,11 @@ and parse_for st =
   let lo = cur_pos st in
   expect st FOR;
   let label = parse_loop_target st in
-  let name = expect_ident_span st in
+  let target = parse_bind_target st in
   expect st ASSIGN;
   let iter = parse_header_expr st in
   let body = (parse_block st).value in
-  mk lo st (For (label, name, iter, body))
+  mk lo st (For (label, target, iter, body))
 
 (* loop { }, loop :outer { } *)
 and parse_loop st =
