@@ -17,7 +17,6 @@ FLAGS_FILE = "flags.txt"
 FLAGS_WITHOUT_BINARY = {"-e", "--emit", "-h", "--help"}
 UNSUPPORTED_EXIT = 3
 FORMS = ("explicit", "infer", "implicit")
-CC = "cc"
 RESET = "\033[0m"
 CYAN = "\033[36m"
 GREEN = "\033[32m"
@@ -119,17 +118,6 @@ def extra_flags(testdir):
         return f.read().split()
 
 
-def c_sources(testdir):
-    """The C files a test links against the compiled ripe object."""
-    for folder in (testdir, form_parent(testdir)):
-        if folder is None:
-            continue
-        found = [name for name in os.listdir(folder) if name.endswith(".c")]
-        if found:
-            return sorted(os.path.join(folder, name) for name in found)
-    return []
-
-
 def scrub(text, testdir):
     return text.replace(os.path.realpath(testdir) + os.sep, "")
 
@@ -146,23 +134,13 @@ def compare(actual, golden, label, promote):
     return "mismatch", diff(want, actual, label)
 
 
-def link(binary, object_file, sources):
-    """Put the ripe object and the test's C files through cc the way ripec would."""
-    command = [CC, "-o", binary, object_file] + sources
-    return subprocess.run(command, capture_output=True, text=True, timeout=TEST_TIMEOUT)
-
-
 def check_one(ripec, testdir, workdir, promote=False):
     """A short status and a detailed failure log for one test directory."""
     binary = os.path.join(workdir, "prog")
-    object_file = os.path.join(workdir, "main.o")
     flags = extra_flags(testdir) or []
     builds = FLAGS_WITHOUT_BINARY.isdisjoint(flags)
-    sources = c_sources(testdir) if builds else []
     command = [ripec] + flags
-    if builds and sources:
-        command += ["--emit", "obj", "-o", object_file]
-    elif builds:
+    if builds:
         command += ["-o", binary]
     command.append("main.rp")
     try:
@@ -195,14 +173,6 @@ def check_one(ripec, testdir, workdir, promote=False):
         if not os.path.isfile(out_golden):
             return "no golden", "out.txt missing\nActual:\n" + indented(actual)
         return compare(actual, out_golden, "out.txt", promote)
-
-    if sources:
-        try:
-            linked = link(binary, object_file, sources)
-        except subprocess.TimeoutExpired:
-            return "link timeout", "the linker didn't finish\n"
-        if linked.returncode != 0:
-            return "link error", "Error:\n" + indented(linked.stdout + linked.stderr)
 
     try:
         run = subprocess.run(

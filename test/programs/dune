@@ -4,7 +4,6 @@
   (package ripe)
   run.py
   (glob_files_rec *.rp)
-  (glob_files_rec *.c)
   (glob_files_rec out.txt)
   (glob_files_rec compilererr.txt)
   (glob_files_rec flags.txt))

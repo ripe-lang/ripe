@@ -15,7 +15,7 @@ recovery/alias_type_eats_next/
                             ^ found b
 ```
 
-Some tests also pass extra flags to `ripec` with a `flags.txt` or link in `*.c` files. A `// BROKEN: <reason>` line at the top of `main.rp` means the test is known to fail.
+Some tests also pass extra flags to `ripec` with a `flags.txt`. A `// BROKEN: <reason>` line at the top of `main.rp` means the test is known to fail.
 
 ```
 $ python3 test/programs/run.py recovery
