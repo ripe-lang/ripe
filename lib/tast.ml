@@ -23,7 +23,6 @@ type texpr_desc =
   | TArrayLit of texpr list
   | TIndex of texpr * texpr
   | TLen of texpr
-  | TZero
   | TBuild of Keyname.t * int64 * (int * texpr) list
   | TVariant of Keyname.t * int64
   | TBlock of tblock
@@ -71,7 +70,7 @@ type tglobal_def = {
   tglobal_key : Symbol.key;
   tglobal_name : string;
   tglobal_ty : ty;
-  tglobal_init : texpr option;
+  tglobal_init : texpr;
 }
 [@@deriving show { with_path = false }]
 

@@ -711,32 +711,11 @@ and find_struct env span keyname =
         |> Diagnostic.label "%s is still being defined" (Keyname.show keyname));
       None
 
-(* A type holding never has no value either *)
-and is_uninhabited env ty =
-  let rec go seen ty =
-    match resolve_ty ty with
-    | TNever -> true
-    | TArray (elem, n) -> n > 0 && go seen elem
-    | TAdt (name, _) -> struct_holds_never seen (Keyname.key name)
-    | _ -> false
-  and struct_holds_never seen key =
-    if List.mem key seen then false
-    else
-      match Option.bind (adt_info env.ctx key) struct_variant with
-      | Some v -> List.exists (fun (_, ft) -> go (key :: seen) ft) v.field_tys
-      | None -> false
-  in
-  go [] ty
-
-and zero_init_ty env span ty =
-  let is_func = match resolve_ty ty with TFunc _ -> true | _ -> false in
-  if is_func || is_uninhabited env ty then begin
-    Diagnostic.emit
-      (Diagnostic.error span "cannot zero init this type"
-      |> Diagnostic.label "on %s" (show_ty ty));
-    TError
-  end
-  else ty
+and unset_binding span =
+  Diagnostic.emit
+    (Diagnostic.error span "unset binding"
+    |> Diagnostic.label "a name filled in later isn't built yet");
+  TError
 
 and synth_struct_field env span te ty fname fspan =
   let rec peel = function
@@ -966,7 +945,6 @@ and synth_array_lit env span first rest =
   let ty = lift_ty (fun t -> TArray (t, List.length tes)) elem in
   mk span ty (TArrayLit tes)
 
-(* A field left out is zero init *)
 and named_fields env span variant inits =
   let seen = Hashtbl.create 4 in
   let check_named_field ({ value = fname; span = fspan }, e) =
@@ -983,11 +961,16 @@ and named_fields env span variant inits =
         Some (field_id, check env e ft)
   in
   let written_fields = List.filter_map check_named_field inits in
-  let default_field field_id (fname, ft) =
-    if Option.exists (Hashtbl.mem seen) fname then None
-    else Some (field_id, mk span (zero_init_ty env span ft) TZero)
+  let report_missing (fname, _) =
+    match fname with
+    | Some name when not (Hashtbl.mem seen name) ->
+        Diagnostic.emit
+          (Diagnostic.error span "missing field"
+          |> Diagnostic.label "missing %s" (Interner.text name))
+    | Some _ | None -> ()
   in
-  written_fields @ List.filter_mapi default_field variant.field_tys
+  List.iter report_missing variant.field_tys;
+  written_fields
 
 (* A positional literal must define every field *)
 and positional_fields env span variant inits =
@@ -1002,9 +985,7 @@ and positional_fields env span variant inits =
     | [], inits ->
         walk_unpaired_args env (List.map (fun (_, init) -> init) inits);
         []
-    | (_, ft) :: fields, [] ->
-        (field_id, mk span (zero_init_ty env span ft) TZero)
-        :: zip (field_id + 1) fields []
+    | _ :: _, [] -> []
     | (_, ft) :: fields, (_, init) :: inits ->
         (field_id, check env init ft) :: zip (field_id + 1) fields inits
   in
@@ -1089,12 +1070,8 @@ and check_binding env b =
         let te = if te.ty = TType then type_as_value e else te in
         (te.ty, te)
     | Declared a ->
-        let want = ty_of_ast env a in
-        let want =
-          if want = TType then (type_as_value a).ty
-          else zero_init_ty env a.espan want
-        in
-        (want, mk a.espan want TZero)
+        ignore (ty_of_ast env a);
+        (unset_binding b.bind_span, error_expr a.espan)
   in
   let node_ty = if is_never te.ty then TNever else TUnit in
   match b.bind_target with
@@ -1876,8 +1853,11 @@ and synth_index env span base idx =
 and global_ty env fact =
   match fact.decl.bind_form with
   | Declared t ->
-      let ty = ty_of_ast env t in
-      if ty = TType then (type_as_value t).ty else zero_init_ty env t.espan ty
+      ignore (ty_of_ast env t);
+      Diagnostic.emit
+        (Diagnostic.error fact.decl.bind_span "missing value"
+        |> Diagnostic.label "a top level binding needs its value");
+      TError
   | Typed (t, e) when not (has_hole t) ->
       let ty = ty_of_ast env t in
       if ty = TType then (type_as_value e).ty else ty
@@ -2208,8 +2188,9 @@ let check_global env fact =
     | Unstarted | Running -> Diagnostic.ice "global type never collected"
   in
   let tinit =
-    let* e = bind_value b in
-    Some (global_typed_init env e.espan fact)
+    match bind_value b with
+    | Some e -> global_typed_init env e.espan fact
+    | None -> error_expr b.bind_span
   in
   {
     tglobal_key = key;

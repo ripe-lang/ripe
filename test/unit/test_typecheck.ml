@@ -328,12 +328,18 @@ f = fn() -> Int32 {
 |};
   [%expect {| ok |}]
 
-let%expect_test "typecheck: global zero init" =
+let%expect_test "typecheck: a top level binding needs its value" =
   run_src {|
 flag : Bool;
 f = fn() -> Bool { return flag };
 |};
-  [%expect {| ok |}]
+  [%expect
+    {|
+    error: missing value
+      at <test>:2:1
+        flag : Bool;
+        ^~~~~~~~~~~ a top level binding needs its value
+    |}]
 
 let%expect_test "typecheck: global forward reference" =
   run_src {|
@@ -374,30 +380,28 @@ let%expect_test "typecheck: array size expression" =
   run_src
     {|
 N : Int32 = 4;
-f = fn() -> Int32 {
-  a : Array(Int32, N * 2 + 1);
-  a[8] = 1;
+f = fn(a: Array(Int32, N * 2 + 1)) -> Int32 {
   return a[8]
 };
 |};
   [%expect
     {|
     error: invalid array size
-      at <test>:4:20
-          a : Array(Int32, N * 2 + 1);
-                           ^~~~~~~~~ expected a literal
+      at <test>:3:24
+        f = fn(a: Array(Int32, N * 2 + 1)) -> Int32 {
+                               ^~~~~~~~~ expected a literal
     |}]
 
 let%expect_test "typecheck: negative array size" =
   run_src {|
-a : Array(Int32, 0 - 1);
+fa = fn(a: Array(Int32, 0 - 1)) -> Unit {};
 |};
   [%expect
     {|
     error: invalid array size
-      at <test>:2:18
-        a : Array(Int32, 0 - 1);
-                         ^~~~~ expected a literal
+      at <test>:2:25
+        fa = fn(a: Array(Int32, 0 - 1)) -> Unit {};
+                                ^~~~~ expected a literal
     |}]
 
 let%expect_test "typecheck: bad array size in a param errors once" =
@@ -414,64 +418,65 @@ f = fn(a: Array(Int32, 0 - 1)) -> Unit {};
 
 let%expect_test "typecheck: huge array size" =
   run_src {|
-a : Array(Int32, 9999999999);
+fa = fn(a: Array(Int32, 9999999999)) -> Unit {};
 |};
   [%expect
     {|
     error: invalid array size
-      at <test>:2:18
-        a : Array(Int32, 9999999999);
-                         ^~~~~~~~~~ 9999999999 is too large
+      at <test>:2:25
+        fa = fn(a: Array(Int32, 9999999999)) -> Unit {};
+                                ^~~~~~~~~~ 9999999999 is too large
     |}]
 
 let%expect_test "typecheck: huge unsigned array size" =
   run_src {|
-a : Array(Int32, $cast(UInt64, 0 - 1));
+fa = fn(a: Array(Int32, $cast(UInt64, 0 - 1))) -> Unit {};
 |};
   [%expect
     {|
     error: invalid array size
-      at <test>:2:18
-        a : Array(Int32, $cast(UInt64, 0 - 1));
-                         ^~~~~~~~~~~~~~~~~~~~ expected a literal
+      at <test>:2:25
+        fa = fn(a: Array(Int32, $cast(UInt64, 0 - 1))) -> Unit {};
+                                ^~~~~~~~~~~~~~~~~~~~ expected a literal
     |}]
 
 let%expect_test "typecheck: float array size" =
   run_src {|
-a : Array(Int32, 1.5);
+fa = fn(a: Array(Int32, 1.5)) -> Unit {};
 |};
   [%expect
     {|
     error: invalid array size
-      at <test>:2:18
-        a : Array(Int32, 1.5);
-                         ^~~ expected integer, found Float64
+      at <test>:2:25
+        fa = fn(a: Array(Int32, 1.5)) -> Unit {};
+                                ^~~ expected integer, found Float64
     |}]
 
 let%expect_test "typecheck: array size names a global" =
   run_src {|
 n : Int32 = 3;
-a : Array(Int32, n);
+fa = fn(a: Array(Int32, n)) -> Unit {};
 |};
   [%expect
     {|
     error: invalid array size
-      at <test>:3:18
-        a : Array(Int32, n);
-                         ^ expected a literal
+      at <test>:3:25
+        fa = fn(a: Array(Int32, n)) -> Unit {};
+                                ^ expected a literal
     |}]
 
 let%expect_test "typecheck: array size calls a function" =
-  run_src {|
+  run_src
+    {|
 g = fn() -> Int32 { return 3 };
-a : Array(Int32, g());
+fa = fn(a: Array(Int32, g())) -> Unit {};
 |};
   [%expect
     {|
     error: invalid array size
-      at <test>:3:18
-        a : Array(Int32, g());
-                         ^~~ expected a literal
+      at <test>:3:25
+        fa = fn(a: Array(Int32, g())) -> Unit {};
+                                ^~~ expected a literal
     |}]
 
 let%expect_test "typecheck: int arithmetic ok" =
@@ -568,14 +573,14 @@ let%expect_test "typecheck: cast struct to float rejected" =
   run_src
     {|
 S = data { x: Int32 };
-f = fn() -> Unit { s : S; y : Float64 = $cast(Float64, s); _ = y };
+f = fn() -> Unit { s = S.{ x = 1 }; y : Float64 = $cast(Float64, s); _ = y };
 |};
   [%expect
     {|
     error: invalid conversion
-      at <test>:3:41
-        f = fn() -> Unit { s : S; y : Float64 = $cast(Float64, s); _ = y };
-                                                ^~~~~~~~~~~~~~~~~ cannot convert S to Float64
+      at <test>:3:51
+        f = fn() -> Unit { s = S.{ x = 1 }; y : Float64 = $cast(Float64, s); _ = y };
+                                                          ^~~~~~~~~~~~~~~~~ cannot convert S to Float64
     |}]
 
 let%expect_test "typecheck: cast int to bool rejected" =
@@ -1086,13 +1091,15 @@ let%expect_test "typecheck: for over array literal" =
   run_src "f = fn() -> Int { s = 0; for x = [1,2,3] { s += x }; return s };";
   [%expect {| ok |}]
 
-let%expect_test "typecheck: scalar zero init" =
+let%expect_test "typecheck: an unset local is not built yet" =
   run_src "f = fn() -> Int32 { x : Int32; return x };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: array zero init" =
-  run_src "f = fn() -> Int32 { a : Array(Int32, 3); return a[0] };";
-  [%expect {| ok |}]
+  [%expect
+    {|
+    error: unset binding
+      at <test>:1:21
+        f = fn() -> Int32 { x : Int32; return x };
+                            ^~~~~~~~~ a name filled in later isn't built yet
+    |}]
 
 let%expect_test "typecheck: missing return on a path" =
   run_src "f = fn(n: Int32) -> Int32 { if n > 0 { return 1 } };";
@@ -1170,23 +1177,33 @@ f = fn() -> Int32 {
   return p.x
 };
 |};
-  [%expect {| ok |}]
+  [%expect
+    {|
+    error: missing field
+      at <test>:4:7
+          p = Pt.{ };
+              ^~~~~~ missing x
+    error: missing field
+      at <test>:4:7
+          p = Pt.{ };
+              ^~~~~~ missing y
+    |}]
 
 let%expect_test "typecheck: struct literal unknown field" =
   run_src
     {|
 Pt = data { x: Int32, y: Int32 };
 f = fn() -> Unit {
-  p = Pt.{ z = 1 }
+  p = Pt.{ x = 1, y = 2, z = 1 }
   _ = p
 };
 |};
   [%expect
     {|
     error: no field
-      at <test>:4:12
-          p = Pt.{ z = 1 }
-                   ^
+      at <test>:4:26
+          p = Pt.{ x = 1, y = 2, z = 1 }
+                                 ^
     |}]
 
 let%expect_test "typecheck: struct literal duplicate field" =
@@ -1194,7 +1211,7 @@ let%expect_test "typecheck: struct literal duplicate field" =
     {|
 Pt = data { x: Int32, y: Int32 };
 f = fn() -> Unit {
-  p = Pt.{ x = 1, x = 2 }
+  p = Pt.{ x = 1, x = 2, y = 3 }
   _ = p
 };
 |};
@@ -1202,7 +1219,7 @@ f = fn() -> Unit {
     {|
     error: duplicate field
       at <test>:4:19
-          p = Pt.{ x = 1, x = 2 }
+          p = Pt.{ x = 1, x = 2, y = 3 }
                           ^
     |}]
 
@@ -1211,7 +1228,7 @@ let%expect_test "typecheck: struct literal wrong field type" =
     {|
 Pt = data { x: Int32, y: Int32 };
 f = fn() -> Unit {
-  p = Pt.{ x = true }
+  p = Pt.{ x = true, y = 2 }
   _ = p
 };
 |};
@@ -1219,7 +1236,7 @@ f = fn() -> Unit {
     {|
     error: type mismatch
       at <test>:4:16
-          p = Pt.{ x = true }
+          p = Pt.{ x = true, y = 2 }
                        ^~~~ expected Int32, found Bool
     |}]
 
@@ -2018,43 +2035,6 @@ let%expect_test "typecheck: never as a param type" =
 let%expect_test "typecheck: never as a field type" =
   run_src "S = data { x: Never };";
   [%expect {| ok |}]
-
-let%expect_test "typecheck: a never field cannot be zero init" =
-  run_src {|
-S = data { x: Never };
-f = fn() -> Unit { _s : S; _ = _s };
-|};
-  [%expect
-    {|
-    error: cannot zero init this type
-      at <test>:3:25
-        f = fn() -> Unit { _s : S; _ = _s };
-                                ^ on S
-    |}]
-
-let%expect_test "typecheck: an omitted never field cannot be zero init" =
-  run_src
-    {|
-S = data { x: Never, y: Int32 };
-f = fn() -> Unit { _ = S.{ y = 1 } };
-|};
-  [%expect
-    {|
-    error: cannot zero init this type
-      at <test>:3:24
-        f = fn() -> Unit { _ = S.{ y = 1 } };
-                               ^~~~~~~~~~~ on Never
-    |}]
-
-let%expect_test "typecheck: a never element cannot be zero init" =
-  run_src "f = fn() -> Unit { _a : Array(Never, 2); _ = _a };";
-  [%expect
-    {|
-    error: cannot zero init this type
-      at <test>:1:25
-        f = fn() -> Unit { _a : Array(Never, 2); _ = _a };
-                                ^~~~~~~~~~~~~~~ on Array(Never, 2)
-    |}]
 
 let%expect_test "typecheck: return in a never function is rejected" =
   run_src "spin = fn() -> Never { return };";
@@ -3557,7 +3537,7 @@ let%expect_test "typecheck: widening reaches field assignment" =
     {|
 Box = data { x: Int32 };
 f = fn(value: Int8) -> Int32 {
-  box : Box;
+  box = Box.{ x = 0 };
   box.x = value;
   return box.x
 };
@@ -3740,35 +3720,36 @@ main = fn -> Int32 { 0 };
     |}]
 
 let%expect_test "typecheck: array size negative literal" =
-  run_src {|a : Array(Int32, -1);
+  run_src
+    {|fa = fn(a: Array(Int32, -1)) -> Unit {};
 
 main = fn -> Int32 { 0 };
 |};
   [%expect
     {|
     error: invalid array size
-      at <test>:1:18
-        a : Array(Int32, -1);
-                         ^~ expected a literal
+      at <test>:1:25
+        fa = fn(a: Array(Int32, -1)) -> Unit {};
+                                ^~ expected a literal
     |}]
 
 let%expect_test "typecheck: array size too large" =
   run_src
-    {|a : Array(Int32, 18446744073709551615);
-b : Array(Int32, 3000000000);
+    {|fa = fn(a: Array(Int32, 18446744073709551615)) -> Unit {};
+fb = fn(b: Array(Int32, 3000000000)) -> Unit {};
 
 main = fn -> Int32 { 0 };
 |};
   [%expect
     {|
     error: literal out of range
-      at <test>:1:18
-        a : Array(Int32, 18446744073709551615);
-                         ^~~~~~~~~~~~~~~~~~~~ does not fit in Int
+      at <test>:1:25
+        fa = fn(a: Array(Int32, 18446744073709551615)) -> Unit {};
+                                ^~~~~~~~~~~~~~~~~~~~ does not fit in Int
     error: invalid array size
-      at <test>:2:18
-        b : Array(Int32, 3000000000);
-                         ^~~~~~~~~~ 3000000000 is too large
+      at <test>:2:25
+        fb = fn(b: Array(Int32, 3000000000)) -> Unit {};
+                                ^~~~~~~~~~ 3000000000 is too large
     |}]
 
 let%expect_test "typecheck: enum size reads itself" =
@@ -4098,28 +4079,8 @@ main = fn -> Int32 { 0 };
 |};
   [%expect
     {|
-    error: expected a value
-      at <test>:1:5
-        h : Type;
-            ^~~~ found Type
-    |}]
-
-let%expect_test "typecheck: zero init recursive struct" =
-  run_src
-    {|A = data { b: B };
-B = data { a: A };
-g : A;
-
-main = fn -> Int32 { 0 };
-|};
-  [%expect
-    {|
-    error: recursive struct has infinite size
+    error: missing value
       at <test>:1:1
-        A = data { b: B };
-        ^
-    error: recursive struct has infinite size
-      at <test>:2:1
-        B = data { a: A };
-        ^
+        h : Type;
+        ^~~~~~~~ a top level binding needs its value
     |}]
