@@ -267,33 +267,35 @@ and parse_abi st =
 
 (* x: i32, y: i32 *)
 and parse_fields st =
-  let fields = ref [] in
-  while not (at st RBRACE || at st EOF) do
-    let name = expect_ident_span st in
-    let typ = typ_after st COLON in
-    fields := { field_name = name; field_typ = typ } :: !fields;
-    expect_decl_sep st "field"
-  done;
-  List.rev !fields
+  let[@tail_mod_cons] rec go () =
+    if at st RBRACE || at st EOF then []
+    else
+      let name = expect_ident_span st in
+      let typ = typ_after st COLON in
+      expect_decl_sep st "field";
+      { field_name = name; field_typ = typ } :: go ()
+  in
+  go ()
 
 (* Red, Circle(i32), Rectangle(Point, Point) *)
 and parse_variants st =
-  let variants = ref [] in
-  while not (at st RBRACE || at st EOF) do
-    let name = expect_ident_span st in
-    let payload =
-      if at st LPAREN then begin
-        advance st;
-        let tys = comma_sep st RPAREN parse_typ in
-        expect st RPAREN;
-        tys
-      end
-      else []
-    in
-    variants := { variant_name = name; variant_payload = payload } :: !variants;
-    expect_decl_sep st "variant"
-  done;
-  List.rev !variants
+  let[@tail_mod_cons] rec go () =
+    if at st RBRACE || at st EOF then []
+    else
+      let name = expect_ident_span st in
+      let payload =
+        if at st LPAREN then begin
+          advance st;
+          let tys = comma_sep st RPAREN parse_typ in
+          expect st RPAREN;
+          tys
+        end
+        else []
+      in
+      expect_decl_sep st "variant";
+      { variant_name = name; variant_payload = payload } :: go ()
+  in
+  go ()
 
 (* x: i32, x: _, x *)
 and parse_param st =
@@ -308,18 +310,23 @@ and parse_param st =
 (* (a: i32, b: i32) *)
 and parse_params st =
   expect st LPAREN;
-  let params = ref [] in
-  while not (at st RPAREN || at st EOF) do
-    params := parse_param st :: !params;
-    match cur_token st with
-    | COMMA -> advance st
-    | RPAREN | EOF -> ()
-    | _ ->
-        Diagnostic.error (cur_span st) "expected `,` between parameters"
-        |> found st |> fail
-  done;
+  let[@tail_mod_cons] rec go () =
+    if at st RPAREN || at st EOF then []
+    else
+      let param = parse_param st in
+      begin
+        match cur_token st with
+        | COMMA -> advance st
+        | RPAREN | EOF -> ()
+        | _ ->
+            Diagnostic.error (cur_span st) "expected `,` between parameters"
+            |> found st |> fail
+      end;
+      param :: go ()
+  in
+  let params = go () in
   expect st RPAREN;
-  List.rev !params
+  params
 
 (* fn(a: i32) -> i32 => a, fn { }, fn match { 0 => 1, _ => 2 } *)
 and parse_lambda st =
@@ -735,17 +742,19 @@ and parse_match st =
 (* { Color.Red => 0, _ => { 1 } } *)
 and parse_arms st lo scrutinee =
   expect st LBRACE;
-  let arms = ref [] in
-  while has_arm st do
-    let arm = parse_arm st in
-    arms := arm :: !arms;
-    if at st COMMA then advance st
-    else if not (at st RBRACE || at st EOF) then
-      Diagnostic.error (cur_span st) "expected `,` between arms"
-      |> found st |> fail
-  done;
+  let[@tail_mod_cons] rec go () =
+    if not (has_arm st) then []
+    else
+      let arm = parse_arm st in
+      if at st COMMA then advance st
+      else if not (at st RBRACE || at st EOF) then
+        Diagnostic.error (cur_span st) "expected `,` between arms"
+        |> found st |> fail;
+      arm :: go ()
+  in
+  let arms = go () in
   expect st RBRACE;
-  mk lo st (Match (scrutinee, List.rev !arms))
+  mk lo st (Match (scrutinee, arms))
 
 (* Color.Red => 0 *)
 and parse_arm st =
@@ -833,14 +842,17 @@ let parse_decl st =
 
 (* n = 0; main = fn { }; *)
 let parse_file st =
-  let decls = ref [] in
-  while not (at st EOF) do
-    decls := parse_decl st :: !decls;
-    if not (at st SEMI) then
-      Diagnostic.error (cur_span st) "expected `;`" |> found st |> fail;
-    advance st
-  done;
-  List.rev !decls
+  let[@tail_mod_cons] rec go () =
+    if at st EOF then []
+    else begin
+      let decl = parse_decl st in
+      if not (at st SEMI) then
+        Diagnostic.error (cur_span st) "expected `;`" |> found st |> fail;
+      advance st;
+      decl :: go ()
+    end
+  in
+  go ()
 
 (* The lexer already reported a bad token so we just stop *)
 let parse lex lexbuf =
