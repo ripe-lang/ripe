@@ -7,7 +7,6 @@ type texpr_desc =
   | TIntLit of int64
   | TFloatLit of float
   | TBoolLit of bool
-  | TCStrLit of string
   | TStrLit of string
   | TCharLit of int
   | TIdent of Symbol.t

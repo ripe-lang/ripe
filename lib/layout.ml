@@ -123,7 +123,7 @@ and ty_measure t ty =
       (* TODO(f1ac): unit only enums are still fixed ints and flags don't exist *)
       ty_measure t tag_ty
   | TChar -> (4, 4)
-  | TCStr | TFunc _ -> (8, 8)
+  | TFunc _ -> (8, 8)
   | TStr -> (16, 8)
   | TUnit | TNever | TError | TType -> (0, 1)
   | TArray (e, n) -> (n * stride t e, ty_align t e)

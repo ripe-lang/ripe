@@ -52,7 +52,7 @@ let rec is_comparable t =
   if has_error t then true
   else
     match t with
-    | TInt _ | TFloat _ | TBool | TChar | TCStr | TAdt _ -> true
+    | TInt _ | TFloat _ | TBool | TChar | TAdt _ -> true
     | TAlias (_, base) -> is_comparable base
     | TError | TStr | TNever | TFunc _ | TArray _ | TUnit | TType -> false
 
@@ -109,7 +109,7 @@ type cast_class = Numeric | Ptr | Aggregate
 let cast_class t =
   match resolve_ty t with
   | TInt _ | TFloat _ | TBool | TChar -> Numeric
-  | TCStr | TFunc _ -> Ptr
+  | TFunc _ -> Ptr
   | TStr | TNever | TAdt _ | TArray _ | TError | TUnit | TType -> Aggregate
   | TAlias _ -> Diagnostic.ice "resolve_ty left an alias"
 

@@ -80,7 +80,6 @@ type ty =
   | TFloat of float_kind
   | TBool
   | TChar
-  | TCStr
   | TStr
   | TNever
   | TAdt of Keyname.t * ty list
@@ -101,7 +100,6 @@ let builtins =
   @ [
       ("Bool", Some TBool);
       ("Char", Some TChar);
-      ("CString", Some TCStr);
       ("String", Some TStr);
       ("Never", Some TNever);
       ("Type", Some TType);
@@ -113,7 +111,7 @@ let rec show_ty t =
   let tok = Tokens.show_token in
   let list ts = String.concat (tok COMMA ^ " ") ts in
   match t with
-  | TInt _ | TFloat _ | TBool | TChar | TCStr | TStr | TNever | TType | TUnit ->
+  | TInt _ | TFloat _ | TBool | TChar | TStr | TNever | TType | TUnit ->
       fst (List.find (fun (_, b) -> b = Some t) builtins)
   | TAdt (name, []) | TAlias (name, _) -> Keyname.show name
   | TAdt (name, args) ->
@@ -157,7 +155,7 @@ let is_unsigned t =
 
 let is_wide t =
   match resolve_ty t with
-  | TInt (Integer | I64 | U64 | Isize | Usize) | TCStr | TFunc _ -> true
+  | TInt (Integer | I64 | U64 | Isize | Usize) | TFunc _ -> true
   | _ -> false
 
 let is_never t = resolve_ty t = TNever

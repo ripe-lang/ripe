@@ -21,7 +21,6 @@ type ty =
   | TFloat of float_kind
   | TBool
   | TChar
-  | TCStr
   | TStr
   | TNever
   | TAdt of Keyname.t * ty list

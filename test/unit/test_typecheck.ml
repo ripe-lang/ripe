@@ -1410,14 +1410,6 @@ g = fn() -> Unit { _ = f(true) };
                                  ^~~~ expected MyInt, found Bool
     |}]
 
-let%expect_test "typecheck: cstr parameter accepts string literal" =
-  run_src
-    {|
-strlen = fn(s: CString) -> Int64 { 0 };
-f = fn() -> Int64 { return strlen("hi") };
-|};
-  [%expect {| ok |}]
-
 let%expect_test "typecheck: nested struct field type mismatch" =
   run_src
     {|
@@ -2614,29 +2606,7 @@ let%expect_test "typecheck: str literal and len" =
   run_src "f = fn() -> USize { s : String = \"hello\";\n  return s.len };";
   [%expect {| ok |}]
 
-let%expect_test "typecheck: str is not cstr" =
-  run_src
-    "f = fn() -> Unit { s : String = \"a\";\n  _c : CString = s; _ = _c };";
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:2:18
-          _c : CString = s; _ = _c };
-                         ^ expected CString, found String
-    |}]
-
-let%expect_test "typecheck: cstr is not str" =
-  run_src
-    "f = fn() -> Unit { s : CString = \"a\";\n  _t : String = s; _ = _t };";
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:2:17
-          _t : String = s; _ = _t };
-                        ^ expected String, found CString
-    |}]
-
-let%expect_test "typecheck: a bare literal is still cstr" =
+let%expect_test "typecheck: a bare literal is a str" =
   run_src "f = fn() -> Unit { _ = \"a\" };";
   [%expect {| ok |}]
 
@@ -2657,7 +2627,7 @@ let%expect_test "typecheck: str cannot be compared" =
     error: invalid operand
       at <test>:2:12
           return s == "a" };
-                   ^~ cannot apply `==` to String and CString
+                   ^~ cannot apply `==` to String
     |}]
 
 let%expect_test "typecheck: a str global" =
@@ -3675,7 +3645,7 @@ let%expect_test "typecheck: a compound assign to a value stops at the target" =
     error: cannot assign to expression
       at <test>:2:3
           "s" += 1
-          ^~~ on CString
+          ^~~ on String
     |}]
 
 let%expect_test "typecheck: a type is not callable" =

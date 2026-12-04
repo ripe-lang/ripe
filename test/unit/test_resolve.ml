@@ -418,8 +418,8 @@ let%expect_test "resolve: the builtin types are all in scope" =
   Printf.printf "%d\n" (List.length builtins);
   [%expect
     {|
-    Int Int8 Int16 Int32 Int64 UInt8 UInt16 UInt32 UInt64 ISize USize Float32 Float64 Bool Char CString String Never Type Array Unit
-    21
+    Int Int8 Int16 Int32 Int64 UInt8 UInt16 UInt32 UInt64 ISize USize Float32 Float64 Bool Char String Never Type Array Unit
+    20
     |}]
 
 let%expect_test "resolve: the dump lists what each name resolved to" =

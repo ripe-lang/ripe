@@ -115,7 +115,6 @@ let%expect_test "types: a wide value takes the full eight bytes" =
       TInt I64;
       TInt Usize;
       TInt U32;
-      TCStr;
       func_ty [] TUnit;
       TFloat F64;
       word;
@@ -128,7 +127,6 @@ let%expect_test "types: a wide value takes the full eight bytes" =
     wide Int64 = true
     wide USize = true
     wide UInt32 = false
-    wide CString = true
     wide () -> Unit = true
     wide Float64 = false
     wide Word = true
@@ -232,7 +230,6 @@ let%expect_test "types: the builtin table covers every spelled out type" =
     Float64 Float64
     Bool Bool
     Char Char
-    CString CString
     String String
     Never Never
     Type Type

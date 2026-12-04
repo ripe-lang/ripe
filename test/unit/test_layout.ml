@@ -32,7 +32,6 @@ let%expect_test "layout: scalars measure as wide as they align" =
       TFloat F64;
       TBool;
       TChar;
-      TCStr;
       TUnit;
       TNever;
     ];
@@ -47,7 +46,6 @@ let%expect_test "layout: scalars measure as wide as they align" =
     Float64 size 8 align 8
     Bool size 1 align 1
     Char size 4 align 4
-    CString size 8 align 8
     Unit size 0 align 1
     Never size 0 align 1
     |}]

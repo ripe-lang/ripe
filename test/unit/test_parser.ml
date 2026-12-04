@@ -1048,7 +1048,7 @@ let%expect_test "parse: unknown string escape" =
 
 let%expect_test "parse: an unknown escape keeps the rest of its statement" =
   run_src
-    {|g = fn(s: CString, n: Int32) -> Unit { };
+    {|g = fn(s: String, n: Int32) -> Unit { };
 f = fn() -> Unit { g("a\qb", nope) };|};
   [%expect
     {|

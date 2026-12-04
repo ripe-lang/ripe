@@ -780,7 +780,7 @@ and synth env e =
   | Int n -> check_int_lit e (TInt Integer) (TInt Integer) n
   | Float f -> mk e.espan (TFloat F64) (TFloatLit f)
   | Bool b -> mk e.espan TBool (TBoolLit b)
-  | String s -> mk e.espan TCStr (TCStrLit s)
+  | String s -> mk e.espan TStr (TStrLit s)
   | Char c -> mk e.espan TChar (TCharLit c)
   | Ident _ -> (
       let s = sym env e.espan in
@@ -1334,7 +1334,7 @@ and check_pattern env sty pat =
       | TBoolLit b -> (env, Some (TPatConst (if b then 1L else 0L)))
       | TCharLit c -> (env, Some (TPatConst (Int64.of_int c)))
       | TErrorExpr -> (env, None)
-      | TFloatLit _ | TStrLit _ | TCStrLit _ -> not_comparable ()
+      | TFloatLit _ | TStrLit _ -> not_comparable ()
       | _ -> not_a_lit ())
   | PatVariant (callee, subs) -> (
       let variant =
