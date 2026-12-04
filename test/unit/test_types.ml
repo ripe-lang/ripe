@@ -14,12 +14,10 @@ let%expect_test "types: a type prints the way it is written" =
   show (TArray (TArray (TChar, 2), 3));
   show point;
   show word;
-  show (func_ty [ TInt I32; TStr ] TBool Ripe Fixed);
-  show (func_ty [] TUnit C Fixed);
+  show (func_ty [ TInt I32; TStr ] TBool);
+  show (func_ty [] TUnit);
   show TError;
   show TNever;
-  show (func_ty [ TCStr ] (TInt I32) C Variadic);
-  show (func_ty [] TUnit C Variadic);
   [%expect
     {|
     UInt8
@@ -28,11 +26,9 @@ let%expect_test "types: a type prints the way it is written" =
     Point
     Word
     (Int32, String) -> Bool
-    extern "C" () -> Unit
+    () -> Unit
     <unknown type>
     Never
-    extern "C" (CString, ..) -> Int32
-    extern "C" (..) -> Unit
     |}]
 
 let%expect_test "types: resolving walks down a chain of aliases" =
@@ -54,9 +50,7 @@ let%expect_test "types: an alias equals the type behind it" =
   show point (TAdt (keyname 1 "Point", []));
   show (TArray (word, 2)) (TArray (TInt I64, 2));
   show (TArray (word, 2)) (TArray (TInt I64, 3));
-  show
-    (func_ty [ word ] word Ripe Fixed)
-    (func_ty [ TInt I64 ] (TInt I64) Ripe Fixed);
+  show (func_ty [ word ] word) (func_ty [ TInt I64 ] (TInt I64));
   show
     (TAdt (keyname 1 "Point", [ word ]))
     (TAdt (keyname 1 "Point", [ TInt I64 ]));
@@ -79,8 +73,8 @@ let%expect_test "types: an error anywhere inside makes the type an error" =
   show TError;
   show (TArray (TError, 2));
   show (TAlias (keyname 5 "Bad", TError));
-  show (func_ty [ TInt I32 ] TError Ripe Fixed);
-  show (func_ty [ TError ] TUnit Ripe Fixed);
+  show (func_ty [ TInt I32 ] TError);
+  show (func_ty [ TError ] TUnit);
   show (TAdt (keyname 1 "Point", [ TError ]));
   show (TArray (TInt I32, 2));
   [%expect
@@ -122,7 +116,7 @@ let%expect_test "types: a wide value takes the full eight bytes" =
       TInt Usize;
       TInt U32;
       TCStr;
-      func_ty [] TUnit Ripe Fixed;
+      func_ty [] TUnit;
       TFloat F64;
       word;
     ]
@@ -268,23 +262,4 @@ let%expect_test "types: the builtin table covers every spelled out type" =
     Type Type
     Array Array(Int32, 3)
     Unit Unit
-    |}]
-
-let%expect_test "types: only the two named abis parse" =
-  let show s =
-    Printf.printf "%s -> %s\n" s
-      (match func_abi_of_string s with
-      | Some abi -> show_func_abi abi
-      | None -> "none")
-  in
-  show "Ripe";
-  show "C";
-  show "ripe";
-  show "Rust";
-  [%expect
-    {|
-    Ripe -> Ripe
-    C -> C
-    ripe -> none
-    Rust -> none
     |}]

@@ -64,9 +64,8 @@ type expr_desc =
   | Lambda of lambda
   | StructType of field list
   | EnumType of variant list
-  | FuncType of abi * expr list * expr
+  | FuncType of expr list * expr
   | Hole
-  | Extern of string spanned
 
 and expr = { edesc : expr_desc; espan : span }
 and block = expr list
@@ -100,7 +99,6 @@ and lambda = {
 and param = { param_name : ident; param_typ : typ; param_span : span }
 and field = { field_name : ident; field_typ : typ }
 and variant = { variant_name : ident; variant_payload : typ list }
-and abi = NoAbi | NamedAbi of string spanned
 
 type decl = Bind of binding
 

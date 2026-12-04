@@ -5,7 +5,6 @@ open Ripe
 let all_kinds =
   [
     Symbol.Func;
-    Extern;
     Global;
     Type;
     Local;
@@ -24,12 +23,11 @@ let dump_kinds pred =
     (fun kind -> Printf.printf "%s %b\n" (Symbol.show_kind kind) (pred kind))
     all_kinds
 
-let%expect_test "symbol: is_func covers only fn and extern" =
+let%expect_test "symbol: is_func covers only fn" =
   dump_kinds Symbol.is_func;
   [%expect
     {|
     Func true
-    Extern true
     Global false
     Type false
     Local false
@@ -46,7 +44,6 @@ let%expect_test "symbol: is_global covers only global" =
   [%expect
     {|
     Func false
-    Extern false
     Global true
     Type false
     Local false
@@ -63,7 +60,6 @@ let%expect_test "symbol: is_immutable covers what cannot be assigned" =
   [%expect
     {|
     Func false
-    Extern false
     Global false
     Type false
     Local false

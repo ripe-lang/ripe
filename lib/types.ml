@@ -79,14 +79,7 @@ let float_kind_exact_limit = function
   | F32 -> 16777216L
   | F64 -> 9007199254740992L
 
-type func_abi = Ripe | C | AbiError [@@deriving show { with_path = false }]
-type func_arity = Fixed | Variadic [@@deriving show { with_path = false }]
 type adt_kind = Struct | Enum [@@deriving show { with_path = false }]
-
-let func_abi_of_string = function
-  | "Ripe" -> Some Ripe
-  | "C" -> Some C
-  | _ -> None
 
 (* TODO(39ca): the ty list stays empty until generics land *)
 type ty =
@@ -105,12 +98,7 @@ type ty =
   | TUnit
   | TType
 
-and func_ty = {
-  sig_params : ty list;
-  sig_ret : ty;
-  sig_abi : func_abi;
-  sig_arity : func_arity;
-}
+and func_ty = { sig_params : ty list; sig_ret : ty }
 [@@deriving show { with_path = false }]
 
 (* None is a name that needs arguments before it's a type *)
@@ -142,18 +130,8 @@ let rec show_ty t =
   | TArray (t, n) ->
       "Array" ^ tok LPAREN ^ list [ show_ty t; string_of_int n ] ^ tok RPAREN
   | TFunc f ->
-      let rest =
-        match f.sig_arity with Fixed -> [] | Variadic -> [ tok DOTDOT ]
-      in
-      (* The ABI is part of the type so two funcs must not read the same *)
-      let abi =
-        match f.sig_abi with
-        | Ripe -> ""
-        | C -> tok EXTERN ^ " \"C\" "
-        | AbiError -> tok EXTERN ^ " "
-      in
-      abi ^ tok LPAREN
-      ^ list (List.map show_ty f.sig_params @ rest)
+      tok LPAREN
+      ^ list (List.map show_ty f.sig_params)
       ^ tok RPAREN ^ " " ^ tok ARROW ^ " " ^ show_ty f.sig_ret
   | TError -> "<unknown type>"
 
@@ -174,8 +152,7 @@ let rec same_shape a b =
   | TArray (a, n), TArray (b, m) -> n = m && same_shape a b
   | TAdt (x, xs), TAdt (y, ys) -> x = y && List.equal same_shape xs ys
   | TFunc f, TFunc g ->
-      f.sig_abi = g.sig_abi && f.sig_arity = g.sig_arity
-      && List.equal same_shape f.sig_params g.sig_params
+      List.equal same_shape f.sig_params g.sig_params
       && same_shape f.sig_ret g.sig_ret
   | a, b -> a = b
 

@@ -449,7 +449,7 @@ let%expect_test "parse: cast" =
   [%expect {| (+ (cast (call Array Int32 2) p) (cast Int64 x)) |}]
 
 let%expect_test "parse: cast to a function pointer type" =
-  parse_expr {|$cast(extern "C" (Int32) -> Int32, f)(1)|};
+  parse_expr {|$cast((Int32) -> Int32, f)(1)|};
   [%expect {| (call (cast (Int32) -> Int32 f) 1) |}]
 
 let%expect_test "parse: cast without a comma" =
@@ -1003,114 +1003,6 @@ apply = fn(g: (Int32) -> Int32, v: Int32) -> Int32 { return g(v) };
 |};
   [%expect {| ok |}]
 
-let%expect_test "parse: C function pointer parameter type" =
-  run_src
-    {|
-apply = fn(g: extern "C" (Int32) -> Int32, v: Int32) -> Int32 { return g(v) };
-|};
-  [%expect {| ok |}]
-
-let%expect_test "parse: C extern function" =
-  run_src {|exit : (Int32) -> Never = extern "C";|};
-  [%expect {| ok |}]
-
-let%expect_test "parse: Ripe extern function" =
-  run_src {|exit : (Int32) -> Never = extern "Ripe";|};
-  [%expect {| ok |}]
-
-let%expect_test "parse: extern requires ABI" =
-  run_src
-    {|exit : (Int32) -> Never = extern;
-main = fn() -> Int32 { return 0 };
-|};
-  [%expect
-    {|
-    error: expected ABI name
-      at <test>:1:33
-        exit : (Int32) -> Never = extern;
-                                        ^ found ;
-    |}]
-
-let%expect_test "parse: unsupported extern ABI" =
-  run_src
-    {|exit : (Int32) -> Never = extern "Rust";
-main = fn() -> Int32 { return 0 };
-|};
-  [%expect
-    {|
-    error: unsupported ABI
-      at <test>:1:34
-        exit : (Int32) -> Never = extern "Rust";
-                                         ^~~~~~ not supported here
-    |}]
-
-let%expect_test "parse: extern alone" =
-  run_src
-    {|puts : (CString) -> Int32 = extern
-main = fn() -> Int32 { return 0 };
-|};
-  [%expect
-    {|
-    error: expected ABI name
-      at <test>:2:1
-        main = fn() -> Int32 { return 0 };
-        ^~~~ found main
-    |}]
-
-let%expect_test "parse: extern at the end of the file" =
-  run_src
-    {|main = fn() -> Int32 { return 0 };
-puts : (CString) -> Int32 = extern|};
-  [%expect
-    {|
-    error: expected ABI name
-      at <test>:2:35
-        puts : (CString) -> Int32 = extern
-                                          ^ found <eof>
-    |}]
-
-let%expect_test "parse: ABI on a struct" =
-  run_src {|S = extern "C" data { x: Int32 };|};
-  [%expect
-    {|
-    error: expected `;`
-      at <test>:1:16
-        S = extern "C" data { x: Int32 };
-                       ^~~~ found `data`
-    |}]
-
-let%expect_test "parse: ABI on a global" =
-  run_src {|n : Int32 = extern "C";|};
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:1:5
-        n : Int32 = extern "C";
-            ^~~~~ expected function type, found Int32
-    |}]
-
-let%expect_test "parse: missing ABI before a struct" =
-  run_src {|S = extern data { x: Int32 };|};
-  [%expect
-    {|
-    error: expected ABI name
-      at <test>:1:12
-        S = extern data { x: Int32 };
-                   ^~~~ found `data`
-    |}]
-
-let%expect_test "parse: extern inside a body" =
-  run_src
-    {|f = fn() -> Int32 {
-  g : (Int32) -> Int32 = extern "C";
-  return 0
-};|};
-  [%expect {| ok |}]
-
-let%expect_test "parse: variadic declaration" =
-  run_src {|printf : (CString, ..) -> Int32 = extern "C";|};
-  [%expect {| ok |}]
-
 let%expect_test "parse: plain function with a variadic body" =
   run_src {|f = fn(a: Int32, ..) -> Int32 { return a };|};
   [%expect
@@ -1119,16 +1011,6 @@ let%expect_test "parse: plain function with a variadic body" =
       at <test>:1:18
         f = fn(a: Int32, ..) -> Int32 { return a };
                          ^~ found ..
-    |}]
-
-let%expect_test "parse: plain function with a variadic written type" =
-  run_src {|f : (Int32, ..) -> Int32 = fn(a) { return a };|};
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:1:28
-        f : (Int32, ..) -> Int32 = fn(a) { return a };
-                                   ^~ expected (Int32, ..) -> Int32, found (Int32) -> Int32
     |}]
 
 let%expect_test "parse: multiple parameters" =
@@ -1166,7 +1048,7 @@ let%expect_test "parse: unknown string escape" =
 
 let%expect_test "parse: an unknown escape keeps the rest of its statement" =
   run_src
-    {|g : (CString, Int32) -> () = extern "C";
+    {|g = fn(s: CString, n: Int32) -> Unit { };
 f = fn() -> Unit { g("a\qb", nope) };|};
   [%expect
     {|
@@ -1478,7 +1360,7 @@ let%expect_test "parse: struct literal fields need a separator" =
     |}]
 
 let%expect_test "parse: never as a return type" =
-  run_src {|exit : (Int32) -> Never = extern "C";|};
+  run_src {|exit = fn(code: Int32) -> Never { loop { } };|};
   [%expect {| ok |}]
 
 let%expect_test "parse: block expression needs a trailing value" =

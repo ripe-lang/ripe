@@ -249,14 +249,6 @@ main = fn() -> Int {
                  ^
     |}]
 
-let%expect_test "resolve: extern and function names coexist" =
-  run_src
-    {|
-puts : (CString) -> Int32 = extern "C";
-main = fn() -> Int32 { return 0 };
-|};
-  [%expect {| ok |}]
-
 let%expect_test "resolve: same local name in two functions" =
   run_src
     {|

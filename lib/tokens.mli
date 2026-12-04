@@ -46,7 +46,6 @@ type token =
   | BREAK
   | CONTINUE
   | DATA
-  | EXTERN
   | FUNC
   | CARET
   | TRUE

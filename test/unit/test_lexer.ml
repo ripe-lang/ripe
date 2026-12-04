@@ -160,7 +160,7 @@ let%expect_test "lexer: keyword versus identifier" =
 
 let%expect_test "lexer: all keywords" =
   dump_tokens
-    {|return if else while for true false break continue extern data fn
+    {|return if else while for true false break continue data fn
 loop
 |};
   [%expect
@@ -174,7 +174,6 @@ loop
     KW false
     KW break
     KW continue
-    KW extern
     KW data
     KW fn
     KW loop

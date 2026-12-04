@@ -12,7 +12,7 @@ type texpr_desc =
   | TStrLit of string
   | TCharLit of int
   | TIdent of Symbol.t
-  | TCall of texpr * texpr list * int option
+  | TCall of texpr * texpr list
   | TBinOp of Ast.binop * texpr * texpr
   | TAssign of Ast.binop option * texpr * texpr
   | TUnOp of Ast.unop * texpr
@@ -80,7 +80,6 @@ type tdecl =
   | TFuncDecl of tfunc_def
   | TAdtDecl of Keyname.t * adt_kind * ty list list
   | TLocalAdtDecl of Keyname.t * adt_kind * ty list list
-  | TExternDecl of string * ty
   | TGlobalDecl of tglobal_def
   | TTypeAliasDecl of Keyname.t * ty
 [@@deriving show { with_path = false }]

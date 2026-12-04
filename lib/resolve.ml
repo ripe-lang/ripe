@@ -176,7 +176,6 @@ let bound_of b =
   | Typed ({ edesc = Ident t; _ }, _), _ when Interner.text t = "Type" ->
       Item Symbol.Type
   | _, Some { edesc = Lambda _; _ } -> Item Symbol.Func
-  | _, Some { edesc = Extern _; _ } -> Item Symbol.Extern
   | _, Some { edesc = StructType _ | EnumType _ | FuncType _; _ } ->
       Item Symbol.Type
   (* A type applied to arguments like Array(Int32, 3) is still a type *)
@@ -357,14 +356,14 @@ and resolve_expr st e =
       let link_name = Printf.sprintf "_Rlambda%d" !(st.next_id) in
       ignore (mint st Symbol.LocalFunc name e.espan link_name e.espan);
       resolve_lambda st l
-  | FuncType (_, ps, ret) ->
+  | FuncType (ps, ret) ->
       List.iter (resolve_typ st) ps;
       resolve_typ st ret
   | StructType fields -> List.iter (fun f -> resolve_typ st f.field_typ) fields
   | EnumType variants ->
       List.iter (fun v -> List.iter (resolve_typ st) v.variant_payload) variants
-  | Int _ | Float _ | Bool _ | Char _ | String _ | Unit | Hole | Extern _
-  | RangeFull | DotVariant _ | Continue _ ->
+  | Int _ | Float _ | Bool _ | Char _ | String _ | Unit | Hole | RangeFull
+  | DotVariant _ | Continue _ ->
       ()
 
 (* A binding belongs to the arm it was written in so the scope opens first *)

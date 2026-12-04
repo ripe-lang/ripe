@@ -14,8 +14,6 @@ type int_kind =
   | Usize
 
 type float_kind = F32 | F64
-type func_abi = Ripe | C | AbiError
-type func_arity = Fixed | Variadic
 type adt_kind = Struct | Enum
 
 type ty =
@@ -34,12 +32,7 @@ type ty =
   | TUnit
   | TType
 
-and func_ty = {
-  sig_params : ty list;
-  sig_ret : ty;
-  sig_abi : func_abi;
-  sig_arity : func_arity;
-}
+and func_ty = { sig_params : ty list; sig_ret : ty }
 
 val show_int_kind : int_kind -> string
 val int_kinds : int_kind list
@@ -54,9 +47,6 @@ val float_kinds : float_kind list
 val float_kind_of_string : string -> float_kind option
 val float_kind_size : float_kind -> int
 val float_kind_exact_limit : float_kind -> int64
-val pp_func_abi : Format.formatter -> func_abi -> unit
-val show_func_abi : func_abi -> string
-val func_abi_of_string : string -> func_abi option
 val pp_adt_kind : Format.formatter -> adt_kind -> unit
 val builtins : (string * ty option) list
 val pp_ty : Format.formatter -> ty -> unit

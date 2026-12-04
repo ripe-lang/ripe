@@ -19,9 +19,7 @@ let key id = Symbol.key (symbol Symbol.Type ("s" ^ string_of_int id) id)
 let keyname id name = Keyname.make (key id) name
 let struct_ty id name = Types.TAdt (keyname id name, [])
 let alias_ty id name base = Types.TAlias (keyname id name, base)
-
-let func_ty sig_params sig_ret sig_abi sig_arity =
-  Types.TFunc { sig_params; sig_ret; sig_abi; sig_arity }
+let func_ty sig_params sig_ret = Types.TFunc { sig_params; sig_ret }
 
 let hex s =
   String.to_seq s

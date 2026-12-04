@@ -7,7 +7,6 @@ type kind =
   | Error
   | Func
   | LocalFunc
-  | Extern
   | Global
   | Type
   | LocalType

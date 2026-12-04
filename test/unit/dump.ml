@@ -136,11 +136,10 @@ let rec dump_expr e =
             ^ ")"
       in
       "(enum_type" ^ String.concat "" (List.map variant variants) ^ ")"
-  | FuncType (_, params, ret) ->
+  | FuncType (params, ret) ->
       let ps = String.concat ", " (List.map dump_expr params) in
       "(" ^ ps ^ ") -> " ^ dump_expr ret
   | Hole -> "_"
-  | Extern abi -> Printf.sprintf "extern %S" abi.value
 
 and dump_pattern p =
   match p.Ripe.Ast.pdesc with

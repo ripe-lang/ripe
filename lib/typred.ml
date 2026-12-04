@@ -9,9 +9,7 @@ let rec compatible ~want ~got =
   | a, b when has_error a || has_error b -> true
   | _, TNever -> true
   | TFunc f, TFunc g ->
-      (f.sig_abi = g.sig_abi || f.sig_abi = AbiError || g.sig_abi = AbiError)
-      && f.sig_arity = g.sig_arity
-      && List.compare_lengths f.sig_params g.sig_params = 0
+      List.compare_lengths f.sig_params g.sig_params = 0
       && List.for_all2
            (fun want got -> compatible ~want ~got)
            f.sig_params g.sig_params

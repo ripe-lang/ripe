@@ -106,9 +106,8 @@ type expr_desc =
   | Lambda of lambda
   | StructType of field list
   | EnumType of variant list
-  | FuncType of abi * expr list * expr
+  | FuncType of expr list * expr
   | Hole
-  | Extern of string spanned
 
 and expr = { edesc : expr_desc; espan : span }
 and block = expr list
@@ -154,12 +153,9 @@ and field = { field_name : ident; field_typ : typ }
 
 (* Red, Circle(i32) *)
 and variant = { variant_name : ident; variant_payload : typ list }
-
-(* The "C" of extern "C" (i32) -> i32 *)
-and abi = NoAbi | NamedAbi of string spanned
 [@@deriving show { with_path = false }]
 
-(* main = fn { }, count = 0, puts : (CString) -> Int32 = extern "C" *)
+(* main = fn { }, count = 0 *)
 type decl = Bind of binding [@@deriving show { with_path = false }]
 
 let path_expr p =

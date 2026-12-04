@@ -43,7 +43,7 @@ let is_expr_start = function
   | _ -> false
 
 let is_type_start = function
-  | IDENT _ | LBRACKET | EXTERN | LPAREN | UNDERSCORE -> true
+  | IDENT _ | LBRACKET | LPAREN | UNDERSCORE -> true
   | _ -> false
 
 let next_token st last = match last.token with EOF -> last | _ -> st.read ()
@@ -256,15 +256,6 @@ and parse_binding st =
     bind_span = span_from lo st;
   }
 
-(* "C" *)
-and parse_abi st =
-  match cur_token st with
-  | STRING name ->
-      let span = cur_span st in
-      advance st;
-      spanned name span
-  | _ -> Diagnostic.error (cur_span st) "expected ABI name" |> found st |> fail
-
 (* x: i32, y: i32 *)
 and parse_fields st =
   let[@tail_mod_cons] rec go () =
@@ -471,26 +462,18 @@ and parse_postfix st lhs =
       parse_postfix st (mk lo st (Call (lhs, args)))
   | _ -> lhs
 
-(* (), (x), (Int32, UInt8) -> Int32, extern "C" (Int32) -> Int32, (CString, ..) -> Int32 *)
-and parse_paren st lo abi =
+(* (), (x), (Int32, UInt8) -> Int32 *)
+and parse_paren st lo =
   expect st LPAREN;
-  let elems =
-    comma_sep st RPAREN (fun st ->
-        if at st DOTDOT then begin
-          let dots_lo = cur_pos st in
-          advance st;
-          mk dots_lo st RangeFull
-        end
-        else parse_expr st)
-  in
+  let elems = comma_sep st RPAREN parse_expr in
   expect st RPAREN;
-  match (abi, elems, cur_token st) with
-  | _, _, ARROW ->
+  match (elems, cur_token st) with
+  | _, ARROW ->
       advance st;
       let ret = parse_typ st in
-      mk lo st (FuncType (abi, elems, ret))
-  | NoAbi, [], _ -> mk lo st Unit
-  | NoAbi, [ e ], _ -> e
+      mk lo st (FuncType (elems, ret))
+  | [], _ -> mk lo st Unit
+  | [ e ], _ -> e
   | _ -> Diagnostic.error (cur_span st) "expected `->`" |> found st |> fail
 
 (* 1, x, "str", [1, 2, 3], _, .Green, .{ 1, 2 } *)
@@ -520,13 +503,7 @@ and parse_primary st ctx =
       match cur_token st with
       | LBRACE -> parse_struct_lit st lo None
       | _ -> mk lo st (DotVariant (expect_ident_span st)))
-  | LPAREN -> parse_paren st lo NoAbi
-  | EXTERN -> (
-      advance st;
-      let name = parse_abi st in
-      match cur_token st with
-      | LPAREN -> parse_paren st lo (NamedAbi name)
-      | _ -> mk lo st (Extern name))
+  | LPAREN -> parse_paren st lo
   | LBRACKET ->
       advance st;
       let elems = parse_comma_list st RBRACKET in
@@ -833,7 +810,7 @@ and parse_loop st =
   let body = (parse_block st).value in
   mk lo st (Loop (label, PlainLoop, body))
 
-(* main = fn { }, puts : (CString) -> Int32 = extern "C" *)
+(* main = fn { }, count = 0 *)
 let parse_decl st =
   match cur_token st with
   | IDENT _ -> Bind (parse_binding st)

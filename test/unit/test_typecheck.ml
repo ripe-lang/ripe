@@ -830,16 +830,6 @@ f = fn() -> Unit { g(true) };
                              ^~~~ expected Int32, found Bool
     |}]
 
-let%expect_test "typecheck: extern decl callable" =
-  run_src
-    {|
-puts : (CString) -> Int32 = extern "C";
-f = fn() -> Unit {
-  _ = puts("hi")
-};
-|};
-  [%expect {| ok |}]
-
 let%expect_test "typecheck: array literal inferred" =
   run_src "f = fn() -> Unit { a = [1, 2, 3]; _ = a[0] };";
   [%expect {| ok |}]
@@ -1455,16 +1445,8 @@ g = fn() -> Unit { _ = f(true) };
 let%expect_test "typecheck: cstr parameter accepts string literal" =
   run_src
     {|
-strlen : (CString) -> Int64 = extern "C";
+strlen = fn(s: CString) -> Int64 { 0 };
 f = fn() -> Int64 { return strlen("hi") };
-|};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: extern variadic accepts extra args" =
-  run_src
-    {|
-printf : (CString, ..) -> Int32 = extern "C";
-f = fn() -> Unit { _ = printf("%d %d", 1, 2) };
 |};
   [%expect {| ok |}]
 
@@ -1580,20 +1562,6 @@ f = fn() -> Unit {
       at <test>:5:8
           take(a)
                ^ expected Array(Int32, 4), found Array(Int32, 3)
-    |}]
-
-let%expect_test "typecheck: extern variadic requires the fixed args" =
-  run_src
-    {|
-printf : (CString, ..) -> Int32 = extern "C";
-f = fn() -> Unit { _ = printf() };
-|};
-  [%expect
-    {|
-    error: wrong number of arguments
-      at <test>:3:24
-        f = fn() -> Unit { _ = printf() };
-                               ^~~~~~~~ expected at least 1 argument, found 0
     |}]
 
 let%expect_test "typecheck: continue inside while" =
@@ -2185,7 +2153,7 @@ let%expect_test "typecheck: return value in a never function is rejected" =
 let%expect_test "typecheck: a never call satisfies the missing return check" =
   run_src
     {|
-exit : (Int32) -> Never = extern "C";
+exit = fn(code: Int32) -> Never { loop { } };
 f = fn() -> Int32 { exit(1) };
 |};
   [%expect {| ok |}]
@@ -2193,7 +2161,7 @@ f = fn() -> Int32 { exit(1) };
 let%expect_test "typecheck: a never call coerces to the return type" =
   run_src
     {|
-exit : (Int32) -> Never = extern "C";
+exit = fn(code: Int32) -> Never { loop { } };
 f = fn() -> Int32 { return exit(1) };
 |};
   [%expect {| ok |}]
@@ -2201,8 +2169,8 @@ f = fn() -> Int32 { return exit(1) };
 let%expect_test "typecheck: function pointer may return never" =
   run_src
     {|
-exit : (Int32) -> Never = extern "C";
-f = fn() -> Unit { stop : extern "C" (Int32) -> Never = exit;
+exit = fn(code: Int32) -> Never { loop { } };
+f = fn() -> Unit { stop : (Int32) -> Never = exit;
  stop(1) };
 |};
   [%expect {| ok |}]
@@ -2210,7 +2178,7 @@ f = fn() -> Unit { stop : extern "C" (Int32) -> Never = exit;
 let%expect_test "typecheck: if-expr never arm bends to the other arm" =
   run_src
     {|
-exit : (Int32) -> Never = extern "C";
+exit = fn(code: Int32) -> Never { loop { } };
 f = fn() -> Int { y = if true { 10 } else { exit(1) }; return y };
 |};
   [%expect {| ok |}]
@@ -2235,7 +2203,7 @@ let%expect_test
 let%expect_test "typecheck: all-never if-expr binds as never" =
   run_src
     {|
-exit : (Int32) -> Never = extern "C";
+exit = fn(code: Int32) -> Never { loop { } };
 f = fn() -> Int32 { _ = if true { exit(3) } else { exit(4) }; return 0 };
 |};
   [%expect {| ok |}]
@@ -2243,7 +2211,7 @@ f = fn() -> Int32 { _ = if true { exit(3) } else { exit(4) }; return 0 };
 let%expect_test "typecheck: nested if-expr never arm bends to the other arm" =
   run_src
     {|
-exit : (Int32) -> Never = extern "C";
+exit = fn(code: Int32) -> Never { loop { } };
 f = fn() -> Int { y = if true { if false { 10 } else { exit(1) } } else
  { 20 }; return y };
 |};
@@ -2528,7 +2496,7 @@ take = fn(value: Feet) -> Int32 { return value };
 let%expect_test "typecheck: inferred storage rejects never and unit" =
   run_src
     {|
-stop : () -> Never = extern "C";
+stop = fn() -> Never { loop { } };
 noop = fn() -> Unit {};
 f = fn() -> Unit {
   never_array = [stop(), stop()]; _ = never_array;
@@ -2647,23 +2615,23 @@ let%expect_test "typecheck: compound write to a scalar parameter" =
 let%expect_test "typecheck: discarded if arms need not agree" =
   run_src
     {|
-printf : (CString, ..) -> Int32 = extern "C";
-f = fn() -> Unit { if true { printf("x") } else {}; return };
+count = fn() -> Int32 { 1 };
+f = fn() -> Unit { if true { count() } else {}; return };
 |};
   [%expect {| ok |}]
 
 let%expect_test "typecheck: if arms still agree where the value is used" =
   run_src
     {|
-printf : (CString, ..) -> Int32 = extern "C";
-f = fn() -> Int32 { x = if true { printf("x") } else {}; return x };
+count = fn() -> Int32 { 1 };
+f = fn() -> Int32 { x = if true { count() } else {}; return x };
 |};
   [%expect
     {|
     error: type mismatch
-      at <test>:3:54
-        f = fn() -> Int32 { x = if true { printf("x") } else {}; return x };
-                                                             ^~ expected Int32, found Unit
+      at <test>:3:50
+        f = fn() -> Int32 { x = if true { count() } else {}; return x };
+                                                         ^~ expected Int32, found Unit
     |}]
 
 let%expect_test "typecheck: i64 is i64" =
@@ -3912,25 +3880,6 @@ main = fn -> Int32 { 0 };
                                     ^ E is still being defined
     |}]
 
-let%expect_test "typecheck: extern bad abi assign" =
-  run_src
-    {|g = fn(s: CString) -> Int32 { 0 };
-puts : (CString) -> Int32 = extern "bogus";
-main = fn -> Int32 {
-  p = puts;
-  p = g;
-  _ = p;
-  0
-};
-|};
-  [%expect
-    {|
-    error: unsupported ABI
-      at <test>:2:36
-        puts : (CString) -> Int32 = extern "bogus";
-                                           ^~~~~~~ not supported here
-    |}]
-
 let%expect_test "typecheck: field on variant chain" =
   run_src {|E = data { A };
 main = fn -> Unit {
@@ -4165,29 +4114,23 @@ let%expect_test "typecheck: struct lit captured local" =
 
 let%expect_test "typecheck: struct lit names function" =
   run_src
-    {|exit : (Int32) -> Never = extern "C";
-make = fn -> Unit {};
+    {|make = fn -> Unit {};
 main = fn -> Unit {
   local = fn -> Unit {};
   _ = make.{ };
-  _ = local.{ };
-  _ = exit.{ }
+  _ = local.{ }
 };
 |};
   [%expect
     {|
     error: expected a struct
-      at <test>:5:7
+      at <test>:4:7
           _ = make.{ };
               ^~~~ this names a function
     error: expected a struct
-      at <test>:6:7
-          _ = local.{ };
+      at <test>:5:7
+          _ = local.{ }
               ^~~~~ this names a function
-    error: expected a struct
-      at <test>:7:7
-          _ = exit.{ }
-              ^~~~ this names a function
     |}]
 
 let%expect_test "typecheck: struct recursive three" =

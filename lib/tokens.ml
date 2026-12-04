@@ -46,7 +46,6 @@ type token =
   | BREAK
   | CONTINUE
   | DATA
-  | EXTERN
   | FUNC
   | CARET
   | TRUE
@@ -84,7 +83,6 @@ let keywords =
     ("false", FALSE);
     ("break", BREAK);
     ("continue", CONTINUE);
-    ("extern", EXTERN);
     ("data", DATA);
     ("fn", FUNC);
     ("loop", LOOP);
@@ -169,8 +167,8 @@ let show_token = function
   | DOLLAR -> "$"
   | EOF -> "<eof>"
   | ERROR s -> "<error: " ^ s ^ ">"
-  | ( RETURN | IF | ELSE | WHILE | FOR | TRUE | FALSE | BREAK | CONTINUE
-    | EXTERN | DATA | FUNC | LOOP | MATCH ) as t ->
+  | ( RETURN | IF | ELSE | WHILE | FOR | TRUE | FALSE | BREAK | CONTINUE | DATA
+    | FUNC | LOOP | MATCH ) as t ->
       fst (List.find (fun (_, t') -> t' = t) keywords)
 
 let show_found_token token =
