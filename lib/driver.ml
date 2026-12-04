@@ -82,7 +82,7 @@ module Output = struct
 end
 
 (* Every stage is a possible stopping point so we bail once we hit the target *)
-let compile stage ~out _libraries filename =
+let compile stage ~out filename =
   let output = Output.make out in
   if stage = Tokens then begin
     Output.text output (file_tokens filename);

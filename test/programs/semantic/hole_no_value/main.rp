@@ -2,7 +2,7 @@
 Hole : Type = () -> _;
 gs : Array(Int32, _) = _;
 
-main = fn {
+main = fn -> Unit {
   xs : Array(Int32, _) = _; _ = xs;
   ys : Array(Int32, _) = 5; _ = ys;
   y = $cast(_, 3)

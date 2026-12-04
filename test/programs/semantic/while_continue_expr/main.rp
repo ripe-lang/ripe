@@ -1,13 +1,14 @@
-printf : (CString, ..) -> Int = extern "C";
+note = fn(seen: Int, v: Int) -> Int { return seen * 10 + v };
 
 main = fn -> Int {
   i = 0;
   seen = 0;
+  count = 0;
   while i < 5 {
     i += 1;
-    printf("%d", if i == 3 { continue } else { i });
-    seen += 1
+    seen = note(seen, if i == 3 { continue } else { i });
+    count += 1
   };
-  printf(" seen=%d\n", seen);
-  return seen
+  if seen != 1245 { return 100 };
+  return count
 };

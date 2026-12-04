@@ -39,17 +39,17 @@ x : Int32 = 1;
 
 let%expect_test "resolve: duplicate function same signature" =
   run_src {|
-f = fn() {};
-f = fn() {};
+f = fn() -> Unit {};
+f = fn() -> Unit {};
 |};
   [%expect
     {|
     error: already defined
       at <test>:3:1
-        f = fn() {};
+        f = fn() -> Unit {};
         ^
       at <test>:2:1
-        f = fn() {};
+        f = fn() -> Unit {};
         ^ previous definition here
     |}]
 
@@ -115,7 +115,7 @@ main = fn() -> Int32 {
 let%expect_test "resolve: = on a function name declares a local" =
   run_src
     {|
-g = fn() {};
+g = fn() -> Unit {};
 main = fn() -> Int32 {
   g = g;
   _ = g;
@@ -176,13 +176,13 @@ g = fn() -> Int32 { return true };|};
     |}]
 
 let%expect_test "resolve: poison type lets type checking continue" =
-  run_src {|f = fn(x: Missing) {};
+  run_src {|f = fn(x: Missing) -> Unit {};
 g = fn() -> Int32 { return true };|};
   [%expect
     {|
     error: undefined type
       at <test>:1:11
-        f = fn(x: Missing) {};
+        f = fn(x: Missing) -> Unit {};
                   ^~~~~~~
     error: type mismatch
       at <test>:2:28
@@ -248,14 +248,6 @@ main = fn() -> Int {
           return i
                  ^
     |}]
-
-let%expect_test "resolve: extern and function names coexist" =
-  run_src
-    {|
-puts : (CString) -> Int32 = extern "C";
-main = fn() -> Int32 { return 0 };
-|};
-  [%expect {| ok |}]
 
 let%expect_test "resolve: same local name in two functions" =
   run_src
@@ -329,7 +321,7 @@ let%expect_test "resolve: a local function cannot capture a variable" =
     |}]
 
 let%expect_test "resolve: a local declaration stays in its block" =
-  run_src {|f = fn() {
+  run_src {|f = fn() -> Unit {
   { Coord = Int32 };
   x : Coord = 1
   _ = x
@@ -426,8 +418,8 @@ let%expect_test "resolve: the builtin types are all in scope" =
   Printf.printf "%d\n" (List.length builtins);
   [%expect
     {|
-    Int Int8 Int16 Int32 Int64 UInt8 UInt16 UInt32 UInt64 ISize USize Float32 Float64 Bool Char CString String Never Type Array Unit
-    21
+    Int Int8 Int16 Int32 Int64 UInt8 UInt16 UInt32 UInt64 ISize USize Float32 Float64 Bool Char String Never Type Array Unit
+    20
     |}]
 
 let%expect_test "resolve: the dump lists what each name resolved to" =
@@ -444,25 +436,25 @@ let%expect_test "resolve: the dump lists what each name resolved to" =
     * kind name: resolved definition
 
     (0,38) -> #0 Func f
-    (7,15) -> #1 Param a
+    (7,15) -> #1 Local a
     (10,15) -> #-5 Type Int32
     (20,25) -> #-5 Type Int32
-    (35,36) -> #1 Param a
+    (35,36) -> #1 Local a
     |}]
 
 let%expect_test "resolve: a param, for var or match binding can't be captured" =
   run_src
-    {|take = fn(a: Int32) {
+    {|take = fn(a: Int32) -> Unit {
   f = fn() -> Int32 { a };
   _ = f
 };
-walk = fn(xs: Array(Int32, 2)) {
+walk = fn(xs: Array(Int32, 2)) -> Unit {
   for v = xs {
     g = fn() -> Int32 { v };
     _ = g
   }
 };
-pick = fn(n: Int32) {
+pick = fn(n: Int32) -> Unit {
   match n {
     m => {
       h = fn() -> Int32 { m };

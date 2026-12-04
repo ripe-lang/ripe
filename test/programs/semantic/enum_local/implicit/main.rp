@@ -1,8 +1,6 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 main = fn -> Int32 {
   Step = data { First, Second };
   s = Step.Second;
-  printf("%d\n", s == Step.Second);
+  if !(s == Step.Second) { return 100 };
   return 0
 };

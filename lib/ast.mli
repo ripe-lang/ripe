@@ -30,8 +30,8 @@ type binop =
 type unop = Neg | Not | BitNot
 
 type expr_desc =
-  | Int of int64 * string option
-  | Float of float * string option
+  | Int of int64
+  | Float of float
   | Bool of bool
   | Char of int
   | String of string
@@ -53,7 +53,7 @@ type expr_desc =
   | DotVariant of name spanned
   | Block of block
   | If of (expr * block spanned) list * block spanned option
-  | For of loop_label option * name spanned * expr * block
+  | For of loop_label option * bind_target * expr * block
   | Binding of binding
   | Return of expr option
   | Break of loop_label option * expr option
@@ -62,11 +62,9 @@ type expr_desc =
   | Match of expr * arm list
   | Unit
   | Lambda of lambda
-  | StructType of field list
-  | EnumType of variant list
-  | FuncType of abi * expr list * expr
+  | DataType of variant list
+  | FuncType of expr list * expr
   | Hole
-  | Extern of string spanned
 
 and expr = { edesc : expr_desc; espan : span }
 and block = expr list
@@ -95,13 +93,11 @@ and lambda = {
   lambda_params : param list;
   lambda_ret : typ option;
   lambda_body : block;
-  lambda_span : span;
 }
 
 and param = { param_name : ident; param_typ : typ; param_span : span }
-and field = { field_name : ident; field_typ : typ }
-and variant = { variant_name : ident; variant_payload : typ list }
-and abi = NoAbi | NamedAbi of string spanned
+and field = { field_name : ident option; field_typ : typ }
+and variant = { variant_name : ident option; variant_fields : field list }
 
 type decl = Bind of binding
 

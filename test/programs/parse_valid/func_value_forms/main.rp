@@ -1,11 +1,9 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 square = fn(x: Int32) -> Int32 => x * x;
 add = fn(a: Int32, b: Int32) -> Int32 {
   a + b
 };
 seven = fn -> Int32 { 7 };
-hi = fn() { _ = printf("hi\n") };
+hi = fn() -> Unit { };
 
 main = fn() -> Int32 {
   twice = fn(x: Int32) -> Int32 => x + x;

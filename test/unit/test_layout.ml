@@ -6,7 +6,7 @@ open Fake
 
 (* The table is shared so a field can name a struct defined before it *)
 let define structs name fields =
-  Layout.set_variants structs (Keyname.key name) Struct [ fields ];
+  Layout.set_variants structs (Keyname.key name) [ fields ];
   TAdt (name, [])
 
 let measure structs t =
@@ -32,7 +32,6 @@ let%expect_test "layout: scalars measure as wide as they align" =
       TFloat F64;
       TBool;
       TChar;
-      TCStr;
       TUnit;
       TNever;
     ];
@@ -47,7 +46,6 @@ let%expect_test "layout: scalars measure as wide as they align" =
     Float64 size 8 align 8
     Bool size 1 align 1
     Char size 4 align 4
-    CString size 8 align 8
     Unit size 0 align 1
     Never size 0 align 1
     |}]
@@ -227,8 +225,8 @@ let%expect_test "layout: an aggregate is addressed by pointer" =
   let point = define structs (keyname 1 "Point") [ TInt I32 ] in
   let shape = keyname 2 "Shape" in
   let color = keyname 3 "Color" in
-  Layout.set_variants structs (Keyname.key shape) Enum [ [ TInt I32 ]; [] ];
-  Layout.set_variants structs (Keyname.key color) Enum [ []; [] ];
+  Layout.set_variants structs (Keyname.key shape) [ [ TInt I32 ]; [] ];
+  Layout.set_variants structs (Keyname.key color) [ []; [] ];
   let tys =
     [
       TInt I64;
@@ -260,7 +258,7 @@ let%expect_test "layout: every variant starts right after the tag" =
   let structs = Layout.create () in
   let point = define structs (keyname 1 "Point") [ TInt I32; TInt I32 ] in
   let shape = keyname 2 "Shape" in
-  Layout.set_variants structs (Keyname.key shape) Enum
+  Layout.set_variants structs (Keyname.key shape)
     [ [ TInt I32 ]; [ point; TInt I32 ]; [] ];
   measure structs (TAdt (shape, []));
   let at variant i =
@@ -275,8 +273,7 @@ let%expect_test "layout: every variant starts right after the tag" =
 let%expect_test "layout: the widest variant sets the alignment" =
   let structs = Layout.create () in
   let wide = keyname 1 "Wide" in
-  Layout.set_variants structs (Keyname.key wide) Enum
-    [ [ TInt U8 ]; [ TInt I64 ] ];
+  Layout.set_variants structs (Keyname.key wide) [ [ TInt U8 ]; [ TInt I64 ] ];
   measure structs (TAdt (wide, []));
   let at variant i =
     string_of_int (Layout.field_offset structs wide ~variant ~field:i)
@@ -290,7 +287,7 @@ let%expect_test "layout: the widest variant sets the alignment" =
 let%expect_test "layout: a unit only enum is a plain tag" =
   let structs = Layout.create () in
   let color = keyname 1 "Color" in
-  Layout.set_variants structs (Keyname.key color) Enum [ []; []; [] ];
+  Layout.set_variants structs (Keyname.key color) [ []; []; [] ];
   measure structs (TAdt (color, []));
   Printf.printf "%b\n" (Layout.tagged structs (Keyname.key color));
   [%expect {|

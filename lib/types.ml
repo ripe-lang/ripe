@@ -29,9 +29,6 @@ let int_kind_name = function
   | Isize -> "ISize"
   | Usize -> "USize"
 
-let int_kind_of_string s =
-  List.find_opt (fun k -> int_kind_name k = s) int_kinds
-
 let int_kind_is_unsigned = function
   | U8 | U16 | U32 | U64 | Usize -> true
   | Integer | I8 | I16 | I32 | I64 | Isize -> false
@@ -69,24 +66,11 @@ type float_kind = F32 | F64 [@@deriving show { with_path = false }]
 
 let float_kinds = [ F32; F64 ]
 let float_kind_name = function F32 -> "Float32" | F64 -> "Float64"
-
-let float_kind_of_string s =
-  List.find_opt (fun k -> float_kind_name k = s) float_kinds
-
 let float_kind_size = function F32 -> 4 | F64 -> 8
 
 let float_kind_exact_limit = function
   | F32 -> 16777216L
   | F64 -> 9007199254740992L
-
-type func_abi = Ripe | C | AbiError [@@deriving show { with_path = false }]
-type func_arity = Fixed | Variadic [@@deriving show { with_path = false }]
-type adt_kind = Struct | Enum [@@deriving show { with_path = false }]
-
-let func_abi_of_string = function
-  | "Ripe" -> Some Ripe
-  | "C" -> Some C
-  | _ -> None
 
 (* TODO(39ca): the ty list stays empty until generics land *)
 type ty =
@@ -94,7 +78,6 @@ type ty =
   | TFloat of float_kind
   | TBool
   | TChar
-  | TCStr
   | TStr
   | TNever
   | TAdt of Keyname.t * ty list
@@ -105,12 +88,7 @@ type ty =
   | TUnit
   | TType
 
-and func_ty = {
-  sig_params : ty list;
-  sig_ret : ty;
-  sig_abi : func_abi;
-  sig_arity : func_arity;
-}
+and func_ty = { sig_params : ty list; sig_ret : ty }
 [@@deriving show { with_path = false }]
 
 (* None is a name that needs arguments before it's a type *)
@@ -120,7 +98,6 @@ let builtins =
   @ [
       ("Bool", Some TBool);
       ("Char", Some TChar);
-      ("CString", Some TCStr);
       ("String", Some TStr);
       ("Never", Some TNever);
       ("Type", Some TType);
@@ -132,7 +109,7 @@ let rec show_ty t =
   let tok = Tokens.show_token in
   let list ts = String.concat (tok COMMA ^ " ") ts in
   match t with
-  | TInt _ | TFloat _ | TBool | TChar | TCStr | TStr | TNever | TType | TUnit ->
+  | TInt _ | TFloat _ | TBool | TChar | TStr | TNever | TType | TUnit ->
       fst (List.find (fun (_, b) -> b = Some t) builtins)
   | TAdt (name, []) | TAlias (name, _) -> Keyname.show name
   | TAdt (name, args) ->
@@ -142,18 +119,8 @@ let rec show_ty t =
   | TArray (t, n) ->
       "Array" ^ tok LPAREN ^ list [ show_ty t; string_of_int n ] ^ tok RPAREN
   | TFunc f ->
-      let rest =
-        match f.sig_arity with Fixed -> [] | Variadic -> [ tok DOTDOT ]
-      in
-      (* The ABI is part of the type so two funcs must not read the same *)
-      let abi =
-        match f.sig_abi with
-        | Ripe -> ""
-        | C -> tok EXTERN ^ " \"C\" "
-        | AbiError -> tok EXTERN ^ " "
-      in
-      abi ^ tok LPAREN
-      ^ list (List.map show_ty f.sig_params @ rest)
+      tok LPAREN
+      ^ list (List.map show_ty f.sig_params)
       ^ tok RPAREN ^ " " ^ tok ARROW ^ " " ^ show_ty f.sig_ret
   | TError -> "<unknown type>"
 
@@ -174,8 +141,7 @@ let rec same_shape a b =
   | TArray (a, n), TArray (b, m) -> n = m && same_shape a b
   | TAdt (x, xs), TAdt (y, ys) -> x = y && List.equal same_shape xs ys
   | TFunc f, TFunc g ->
-      f.sig_abi = g.sig_abi && f.sig_arity = g.sig_arity
-      && List.equal same_shape f.sig_params g.sig_params
+      List.equal same_shape f.sig_params g.sig_params
       && same_shape f.sig_ret g.sig_ret
   | a, b -> a = b
 
@@ -187,7 +153,7 @@ let is_unsigned t =
 
 let is_wide t =
   match resolve_ty t with
-  | TInt (Integer | I64 | U64 | Isize | Usize) | TCStr | TFunc _ -> true
+  | TInt (Integer | I64 | U64 | Isize | Usize) | TFunc _ -> true
   | _ -> false
 
 let is_never t = resolve_ty t = TNever

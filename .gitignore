@@ -2,5 +2,6 @@ _build
 _opam
 __pycache__
 /dist/
-local/
-benchmarks/
+design/
+x86-backend/
+*.md

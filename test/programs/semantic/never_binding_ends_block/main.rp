@@ -1,9 +1,4 @@
-printf : (CString, ..) -> Int32 = extern "C";
-exit : (Int32) -> Never = extern "C";
-
 main = fn -> Int32 {
-  printf("before\n");
-  _x : Never = exit(4); _ = _x;
-  printf("after\n");
+  _x : Never = { return 4 }; _ = _x;
   return 0
 };

@@ -1,6 +1,6 @@
 main = fn -> Int32 {
-  for :outer _i = 0..2 { };
-  for _j = 0..2 {
+  for :outer _ = 0..2 { };
+  for _ = 0..2 {
     continue :outer
   };
   return 0

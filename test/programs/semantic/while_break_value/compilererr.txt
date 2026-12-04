@@ -1,0 +1,5 @@
+error: `break` value outside `loop`
+  at main.rp:2:26
+      _ = while true { break 5 }
+                             ^
+help: use `loop` to break with a value

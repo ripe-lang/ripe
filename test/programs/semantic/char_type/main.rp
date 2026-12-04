@@ -1,12 +1,13 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 main = fn -> Int32 {
   a : Char = 'A';
   newline : Char = '\n';
   emoji : Char = '😀';
   lo : Char = '\0';
-  printf("%d %d %d %d\n", $cast(Int32, a), $cast(Int32, newline), $cast(Int32, emoji), $cast(Int32, lo));
-  if a == 'A' { _ = printf("eq\n") };
-  if a < 'B' { _ = printf("lt\n") };
+  if $cast(Int32, a) != 65 { return 100 };
+  if $cast(Int32, newline) != 10 { return 101 };
+  if $cast(Int32, emoji) != 128512 { return 102 };
+  if $cast(Int32, lo) != 0 { return 103 };
+  if !(a == 'A') { return 104 };
+  if !(a < 'B') { return 105 };
   return $cast(Int32, a)
 };

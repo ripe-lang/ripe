@@ -2,18 +2,7 @@
 
 type id = int [@@deriving show { with_path = false }]
 
-type kind =
-  | Error
-  | Func
-  | LocalFunc
-  | Extern
-  | Global
-  | Type
-  | LocalType
-  | Local
-  | Param
-  | ForVar
-  | MatchBind
+type kind = Error | Func | Global | Type | Local
 [@@deriving show { with_path = false }]
 
 type t = {
@@ -34,15 +23,11 @@ let key symbol = symbol.id
 
 module Table = Hashtbl.Make (Int)
 
-let is_func = function Func | LocalFunc | Extern -> true | _ -> false
+let is_func = function Func -> true | _ -> false
 let is_global = function Global -> true | _ -> false
-let is_immutable = function ForVar | MatchBind | Param -> true | _ -> false
-
-let is_local = function
-  | Local | Param | ForVar | MatchBind -> true
-  | _ -> false
+let is_local = function Local -> true | _ -> false
 
 let describe_kind = function
-  | Func | LocalFunc | Extern -> "a function"
-  | Type | LocalType -> "a type"
-  | Error | Global | Local | Param | ForVar | MatchBind -> "a value"
+  | Func -> "a function"
+  | Type -> "a type"
+  | Error | Global | Local -> "a value"

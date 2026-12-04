@@ -1,15 +1,14 @@
-printf : (CString, ..) -> Int = extern "C";
-
 main = fn -> Int {
   i = 0;
   s = 0;
+  seen = 0;
   loop {
     i += 1;
     if i > 6 { break };
     if i % 2 == 0 { continue };
     s += i;
-    _ = printf("%d ", i)
+    seen = seen * 10 + i
   };
-  printf("s=%d\n", s);
+  if seen != 135 { return 100 };
   return s
 };

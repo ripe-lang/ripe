@@ -1,5 +1,5 @@
-// BROKEN: a lone `:` is the compile time set now (the Binding rule) and the compiler still zeroes
-main = fn {
+// BROKEN: reading a name before its later write isn't caught yet (the Bindings rule)
+main = fn -> Unit {
   t : Type
   _ = t
 };

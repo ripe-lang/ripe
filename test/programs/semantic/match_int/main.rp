@@ -1,5 +1,3 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 classify = fn(n: Int32) -> Int32 {
   return match n {
     0 => 100,
@@ -10,6 +8,9 @@ classify = fn(n: Int32) -> Int32 {
 };
 
 main = fn -> Int32 {
-  printf("%d %d %d %d\n", classify(0), classify(1), classify(2), classify(7));
+  if classify(0) != 100 { return 100 };
+  if classify(1) != 200 { return 101 };
+  if classify(2) != 300 { return 102 };
+  if classify(7) != 999 { return 103 };
   return 0
 };

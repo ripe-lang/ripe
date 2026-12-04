@@ -4,40 +4,33 @@ open Dump
 open Pipeline
 
 let%expect_test ("parse: missing rparen" [@tags "disabled"]) =
-  run_src "f = fn() { g( };";
+  run_src "f = fn() -> Unit { g( };";
   [%expect
     {|
-    error: mismatched closing delimiter
-      at <test>:1:13
-        f = fn() { g( };
-                    ^ expected `)`
-      at <test>:1:11
-        f = fn() { g( };
-                  ^ to match this `(`
+    error: expected expression
+      at <test>:1:23
+        f = fn() -> Unit { g( };
+                              ^ found }
     |}]
 
 let%expect_test "parse: stray token" =
-  run_src "f = fn() { ` };";
+  run_src "f = fn() -> Unit { ` };";
   [%expect
     {|
     error: unexpected character
-      at <test>:1:12
-        f = fn() { ` };
-                   ^
+      at <test>:1:20
+        f = fn() -> Unit { ` };
+                           ^
     |}]
 
 let%expect_test ("parse: unterminated string" [@tags "disabled"]) =
-  run_src "f = fn() { s = \"oops";
+  run_src "f = fn() -> Unit { s = \"oops";
   [%expect
     {|
-    error: unclosed delimiter
-      at <test>:1:8
-        f = fn() { s = "oops
-               ^
     error: unterminated string
-      at <test>:1:18
-        f = fn() { s = "oops
-                         ^~~~~
+      at <test>:1:24
+        f = fn() -> Unit { s = "oops
+                               ^~~~~
     |}]
 
 let%expect_test "parse: hex/binary literals" =
@@ -49,13 +42,13 @@ let%expect_test "parse: line comments stripped" =
   [%expect {| ok |}]
 
 let%expect_test "parse: same-line statements require a separator" =
-  run_src "f = fn(a: Int32, b: Int32) { x = 1 x, b = b, a };";
+  run_src "f = fn(a: Int32, b: Int32) -> Unit { x = 1 x, b = b, a };";
   [%expect
     {|
     error: expected `;`
-      at <test>:1:36
-        f = fn(a: Int32, b: Int32) { x = 1 x, b = b, a };
-                                           ^ found x
+      at <test>:1:44
+        f = fn(a: Int32, b: Int32) -> Unit { x = 1 x, b = b, a };
+                                                   ^ found x
     |}]
 
 let%expect_test "parse: explicit semicolon separates statements" =
@@ -63,35 +56,32 @@ let%expect_test "parse: explicit semicolon separates statements" =
   [%expect {| ok |}]
 
 let%expect_test "parse: a declaration ending in a brace needs no separator" =
-  run_src "f = fn() {}; g = fn() {};";
+  run_src "f = fn() -> Unit {}; g = fn() -> Unit {};";
   [%expect {| ok |}]
 
 let%expect_test "parse: multiline call with a trailing comma" =
-  run_src "g = fn(_x: Int32) {};\nf = fn() {\n  g(\n    1,\n  )\n};";
+  run_src
+    "g = fn(_x: Int32) -> Unit {};\nf = fn() -> Unit {\n  g(\n    1,\n  )\n};";
   [%expect {| ok |}]
 
 let%expect_test ("parse: recover, two broken decls" [@tags "disabled"]) =
-  run_src "f = fn() { ` };\ng = fn() { $ };";
+  run_src "f = fn() -> Unit { ` };\ng = fn() -> Unit { $ };";
   [%expect
     {|
     error: unexpected character
-      at <test>:1:10
-        f = fn() { ` };
-                 ^
-    error: unexpected character
-      at <test>:2:10
-        g = fn() { $ };
-                 ^
+      at <test>:1:20
+        f = fn() -> Unit { ` };
+                           ^
     |}]
 
 let%expect_test "parse: recover, broken then good" =
-  run_src "f = fn() { return / };\ng = fn() -> Int32 { return 1 };";
+  run_src "f = fn() -> Unit { return / };\ng = fn() -> Int32 { return 1 };";
   [%expect
     {|
     error: expected expression
-      at <test>:1:19
-        f = fn() { return / };
-                          ^ found /
+      at <test>:1:27
+        f = fn() -> Unit { return / };
+                                  ^ found /
     |}]
 
 let%expect_test
@@ -117,48 +107,41 @@ g = fn() -> Int32 { return true };|};
 let%expect_test
     ("parse: sort diagnostics from every phase by source" [@tags "disabled"]) =
   run_src {|g = fn() -> Int32 { return true };
-f = fn() { return / };|};
+f = fn() -> Unit { return / };|};
   [%expect
     {|
-    error: type mismatch
-      at <test>:1:21
-        g = fn() -> Int32 { return true };
-                            ^~~~ expected Int32, found Bool
     error: expected expression
-      at <test>:2:17
-        f = fn() { return / };
-                        ^ found /
+      at <test>:2:27
+        f = fn() -> Unit { return / };
+                                  ^ found /
     |}]
 
 let%expect_test "parse: recover, broken body with local does not cascade" =
   run_src
-    "f = fn() { return / x : Int32 = 1 };\ng = fn() -> Int32 { return 1 };";
+    "f = fn() -> Unit { return / x : Int32 = 1 };\n\
+     g = fn() -> Int32 { return 1 };";
   [%expect
     {|
     error: expected expression
-      at <test>:1:19
-        f = fn() { return / x : Int32 = 1 };
-                          ^ found /
+      at <test>:1:27
+        f = fn() -> Unit { return / x : Int32 = 1 };
+                                  ^ found /
     |}]
 
 let%expect_test
     ("parse: recover, lex error then grammar error" [@tags "disabled"]) =
-  run_src "f = fn() { ` };\ng = fn() { return / };";
+  run_src "f = fn() -> Unit { ` };\ng = fn() -> Unit { return / };";
   [%expect
     {|
     error: unexpected character
-      at <test>:1:10
-        f = fn() { ` };
-                 ^
-    error: expected expression
-      at <test>:2:17
-        g = fn() { return / };
-                        ^ found /
+      at <test>:1:20
+        f = fn() -> Unit { ` };
+                           ^
     |}]
 
 let%expect_test
     ("parse: recover, repeated return after operators" [@tags "disabled"]) =
-  run_src {|f = fn() {
+  run_src {|f = fn() -> Unit {
   return /
   return /
   return /
@@ -167,21 +150,13 @@ let%expect_test
     {|
     error: expected expression
       at <test>:2:10
-          return /
-                 ^ found /
-    error: expected expression
-      at <test>:3:10
-          return /
-                 ^ found /
-    error: expected expression
-      at <test>:4:10
           return /
                  ^ found /
     |}]
 
 let%expect_test
     ("parse: recover, repeated incomplete unary minus" [@tags "disabled"]) =
-  run_src {|f = fn() {
+  run_src {|f = fn() -> Unit {
   return -
   return -
   return -
@@ -190,14 +165,6 @@ let%expect_test
     {|
     error: expected expression
       at <test>:2:10
-          return -
-                 ^
-    error: expected expression
-      at <test>:3:10
-          return -
-                 ^
-    error: expected expression
-      at <test>:4:10
           return -
                  ^
     |}]
@@ -211,7 +178,7 @@ let%expect_test "parse: unary operator keeps a valid operand across newline" =
 
 let%expect_test
     ("parse: recover, repeated incomplete binary plus" [@tags "disabled"]) =
-  run_src {|f = fn() {
+  run_src {|f = fn() -> Unit {
   return 1 +
   return 2 +
   return 3 +
@@ -222,19 +189,11 @@ let%expect_test
       at <test>:2:12
           return 1 +
                    ^
-    error: expected expression
-      at <test>:3:12
-          return 2 +
-                   ^
-    error: expected expression
-      at <test>:4:12
-          return 3 +
-                   ^
     |}]
 
 let%expect_test ("parse: recover, errors in nested blocks" [@tags "disabled"]) =
   run_src
-    {|f = fn() {
+    {|f = fn() -> Unit {
   if true {
     return /
     return /
@@ -251,87 +210,41 @@ let%expect_test ("parse: recover, errors in nested blocks" [@tags "disabled"]) =
       at <test>:3:12
             return /
                    ^ found /
-    error: expected expression
-      at <test>:4:12
-            return /
-                   ^ found /
-    error: expected expression
-      at <test>:7:12
-            return /
-                   ^ found /
-    error: expected expression
-      at <test>:8:12
-            return /
-                   ^ found /
-    error: expected expression
-      at <test>:10:10
-          return /
-                 ^ found /
     |}]
 
 let%expect_test
     ("parse: recover, errors across top level declarations" [@tags "disabled"])
     =
-  run_src {|a : = 1;
+  run_src
+    {|a : = 1;
 b : = 2;
 c : = 3;
 A = +
 S = data { x: };
-f = fn(x:) {};|};
+f = fn(x:) -> Unit {};|};
   [%expect
     {|
     error: expected type
-      at <test>:1:8
+      at <test>:1:5
         a : = 1;
-               ^ found =
-    error: expected type
-      at <test>:2:8
-        b : = 2;
-               ^ found =
-    error: expected type
-      at <test>:3:8
-        c : = 3;
-               ^ found =
-    error: expected type
-      at <test>:4:10
-        A = +
-                 ^ found +
-    error: expected type
-      at <test>:5:15
-        S = data { x: };
-                      ^ found }
-    error: expected type
-      at <test>:6:8
-        f = fn(x:) {};
-               ^ found )
+            ^ found =
     |}]
 
 let%expect_test
     ("parse: recover, explicit separators on one line" [@tags "disabled"]) =
-  run_src "f = fn() { return /; return /; x = ; return / };";
+  run_src "f = fn() -> Unit { return /; return /; x = ; return / };";
   [%expect
     {|
     error: expected expression
-      at <test>:1:17
-        f = fn() { return /; return /; x = ; return / };
-                        ^ found /
-    error: expected expression
       at <test>:1:27
-        f = fn() { return /; return /; x = ; return / };
+        f = fn() -> Unit { return /; return /; x = ; return / };
                                   ^ found /
-    error: expected expression
-      at <test>:1:37
-        f = fn() { return /; return /; x = ; return / };
-                                            ^ found ;
-    error: expected expression
-      at <test>:1:46
-        f = fn() { return /; return /; x = ; return / };
-                                                     ^ found /
     |}]
 
 let%expect_test
     ("parse: recover, skip nested expression tokens" [@tags "disabled"]) =
-  run_src {|f = fn() {
+  run_src
+    {|f = fn() -> Unit {
   return call(
     /
     return /
@@ -344,17 +257,13 @@ let%expect_test
       at <test>:3:5
             /
             ^ found /
-    error: expected expression
-      at <test>:6:10
-          return /
-                 ^ found /
     |}]
 
 let%expect_test
     ("parse: recover, preserve valid multiline expressions" [@tags "disabled"])
     =
   run_src
-    {|f = fn() {
+    {|f = fn() -> Unit {
   x = 1 +
     2;
   return x +
@@ -364,16 +273,8 @@ let%expect_test
 };|};
   [%expect
     {|
-    error: type mismatch
-      at <test>:4:10
-          return x +
-                 ^~~ expected Unit, found Int
     error: expected expression
       at <test>:6:10
-          return /
-                 ^ found /
-    error: expected expression
-      at <test>:7:10
           return /
                  ^ found /
     |}]
@@ -381,7 +282,7 @@ let%expect_test
 let%expect_test
     ("parse: recover, comments preserve physical lines" [@tags "disabled"]) =
   run_src
-    {|f = fn() {
+    {|f = fn() -> Unit {
   return / // first
   return / /* second
   line */
@@ -393,21 +294,13 @@ let%expect_test
       at <test>:2:10
           return / // first
                  ^ found /
-    error: expected expression
-      at <test>:3:10
-          return / /* second
-                 ^ found /
-    error: expected expression
-      at <test>:5:10
-          return /
-                 ^ found /
     |}]
 
 let%expect_test
     ("parse: recover, restore struct literal parsing" [@tags "disabled"]) =
   run_src
     {|Point = data { x: Int32 };
-f = fn() {
+f = fn() -> Unit {
   if /
   p = Point.{ x = 1 };
   return /
@@ -418,10 +311,6 @@ f = fn() {
       at <test>:3:6
           if /
              ^ found /
-    error: expected expression
-      at <test>:5:10
-          return /
-                 ^ found /
     |}]
 
 let%expect_test "parse: recover incomplete cast operators" =
@@ -560,7 +449,7 @@ let%expect_test "parse: cast" =
   [%expect {| (+ (cast (call Array Int32 2) p) (cast Int64 x)) |}]
 
 let%expect_test "parse: cast to a function pointer type" =
-  parse_expr {|$cast(extern "C" (Int32) -> Int32, f)(1)|};
+  parse_expr {|$cast((Int32) -> Int32, f)(1)|};
   [%expect {| (call (cast (Int32) -> Int32 f) 1) |}]
 
 let%expect_test "parse: cast without a comma" =
@@ -670,16 +559,16 @@ let%expect_test "parse: len field access" =
   [%expect {| (. a len) |}]
 
 let%expect_test "parse: fixed array type" =
-  run_src "f = fn(a: Array(Int32, 4)) {};";
+  run_src "f = fn(a: Array(Int32, 4)) -> Unit {};";
   [%expect {| ok |}]
 
 let%expect_test "parse: array missing size" =
-  run_src "f = fn(a: Array(Int32, xyz)) {};";
+  run_src "f = fn(a: Array(Int32, xyz)) -> Unit {};";
   [%expect
     {|
     error: undefined variable
       at <test>:1:24
-        f = fn(a: Array(Int32, xyz)) {};
+        f = fn(a: Array(Int32, xyz)) -> Unit {};
                                ^~~
     |}]
 
@@ -697,22 +586,23 @@ let%expect_test "parse: nested array literal" =
 
 let%expect_test "parse: multiline array literal" =
   run_src
-    "f = fn() {\n  a : Array(Int32, 2) = [\n    1,\n    2,\n  ]; _ = a\n};";
+    "f = fn() -> Unit {\n\
+    \  a : Array(Int32, 2) = [\n\
+    \    1,\n\
+    \    2,\n\
+    \  ]; _ = a\n\
+     };";
   [%expect {| ok |}]
 
 let%expect_test
     ("parse: line tracking after unterminated string" [@tags "disabled"]) =
-  run_src "f = fn() {\n  s = \"line one\n  t = 1;\n  `\n}";
+  run_src "f = fn() -> Unit {\n  s = \"line one\n  t = 1;\n  `\n}";
   [%expect
     {|
     error: unterminated string
-      at <test>:2:11
+      at <test>:2:7
           s = "line one
-                  ^~~~~~~~~
-    error: unexpected character
-      at <test>:4:3
-          `
-          ^
+              ^~~~~~~~~
     |}]
 
 let%expect_test "parse: stray token at top level" =
@@ -766,7 +656,7 @@ let%expect_test "parse: if condition is not a struct literal" =
   [%expect {| ok |}]
 
 let%expect_test "parse: else if parses" =
-  run_src "f = fn(x: Bool) { if x {} else if x {} };";
+  run_src "f = fn(x: Bool) -> Unit { if x {} else if x {} };";
   [%expect {| ok |}]
 
 let%expect_test "parse: dangling else has no matching if" =
@@ -781,7 +671,7 @@ let%expect_test "parse: dangling else has no matching if" =
     |}]
 
 let%expect_test "parse: while condition is not a struct literal" =
-  run_src "f = fn(x: Bool) { while x { return } };";
+  run_src "f = fn(x: Bool) -> Unit { while x { return } };";
   [%expect {| ok |}]
 
 let%expect_test "parse: for iterable is not a struct literal" =
@@ -976,16 +866,13 @@ let%expect_test "parse: crlf line endings" =
   [%expect {| ok |}]
 
 let%expect_test ("parse: stray closing paren" [@tags "disabled"]) =
-  run_src "f = fn() { ) };";
+  run_src "f = fn() -> Unit { ) };";
   [%expect
     {|
-    error: mismatched closing delimiter
-      at <test>:1:10
-        f = fn() { ) };
-                 ^ expected `}`
-      at <test>:1:8
-        f = fn() { ) };
-               ^ to match this `{`
+    error: expected expression
+      at <test>:1:20
+        f = fn() -> Unit { ) };
+                           ^ found )
     |}]
 
 let%expect_test "parse: comment at eof with no trailing newline" =
@@ -1043,13 +930,13 @@ let%expect_test "parse: bitnot" =
   [%expect {| (~ x) |}]
 
 let%expect_test "parse: unary plus is rejected" =
-  run_src "f = fn() { _x = +42 };";
+  run_src "f = fn() -> Unit { _x = +42 };";
   [%expect
     {|
     error: expected expression
-      at <test>:1:17
-        f = fn() { _x = +42 };
-                        ^ found +
+      at <test>:1:25
+        f = fn() -> Unit { _x = +42 };
+                                ^ found +
     |}]
 
 let%expect_test "parse: field access after call" =
@@ -1102,7 +989,7 @@ let%expect_test "parse: struct literal nested inside array literal" =
   run_src
     {|
 Pt = data { x: Int32, y: Int32 };
-f = fn() {
+f = fn() -> Unit {
   a : Array(Pt, 2) = [Pt.{ x = 1, y = 2 }, Pt.{ x = 3, y = 4 }]
   _ = a
 };
@@ -1116,114 +1003,6 @@ apply = fn(g: (Int32) -> Int32, v: Int32) -> Int32 { return g(v) };
 |};
   [%expect {| ok |}]
 
-let%expect_test "parse: C function pointer parameter type" =
-  run_src
-    {|
-apply = fn(g: extern "C" (Int32) -> Int32, v: Int32) -> Int32 { return g(v) };
-|};
-  [%expect {| ok |}]
-
-let%expect_test "parse: C extern function" =
-  run_src {|exit : (Int32) -> Never = extern "C";|};
-  [%expect {| ok |}]
-
-let%expect_test "parse: Ripe extern function" =
-  run_src {|exit : (Int32) -> Never = extern "Ripe";|};
-  [%expect {| ok |}]
-
-let%expect_test "parse: extern requires ABI" =
-  run_src
-    {|exit : (Int32) -> Never = extern;
-main = fn() -> Int32 { return 0 };
-|};
-  [%expect
-    {|
-    error: expected ABI name
-      at <test>:1:33
-        exit : (Int32) -> Never = extern;
-                                        ^ found ;
-    |}]
-
-let%expect_test "parse: unsupported extern ABI" =
-  run_src
-    {|exit : (Int32) -> Never = extern "Rust";
-main = fn() -> Int32 { return 0 };
-|};
-  [%expect
-    {|
-    error: unsupported ABI
-      at <test>:1:34
-        exit : (Int32) -> Never = extern "Rust";
-                                         ^~~~~~ not supported here
-    |}]
-
-let%expect_test "parse: extern alone" =
-  run_src
-    {|puts : (CString) -> Int32 = extern
-main = fn() -> Int32 { return 0 };
-|};
-  [%expect
-    {|
-    error: expected ABI name
-      at <test>:2:1
-        main = fn() -> Int32 { return 0 };
-        ^~~~ found main
-    |}]
-
-let%expect_test "parse: extern at the end of the file" =
-  run_src
-    {|main = fn() -> Int32 { return 0 };
-puts : (CString) -> Int32 = extern|};
-  [%expect
-    {|
-    error: expected ABI name
-      at <test>:2:35
-        puts : (CString) -> Int32 = extern
-                                          ^ found <eof>
-    |}]
-
-let%expect_test "parse: ABI on a struct" =
-  run_src {|S = extern "C" data { x: Int32 };|};
-  [%expect
-    {|
-    error: expected `;`
-      at <test>:1:16
-        S = extern "C" data { x: Int32 };
-                       ^~~~ found `data`
-    |}]
-
-let%expect_test "parse: ABI on a global" =
-  run_src {|n : Int32 = extern "C";|};
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:1:5
-        n : Int32 = extern "C";
-            ^~~~~ expected function type, found Int32
-    |}]
-
-let%expect_test "parse: missing ABI before a struct" =
-  run_src {|S = extern data { x: Int32 };|};
-  [%expect
-    {|
-    error: expected ABI name
-      at <test>:1:12
-        S = extern data { x: Int32 };
-                   ^~~~ found `data`
-    |}]
-
-let%expect_test "parse: extern inside a body" =
-  run_src
-    {|f = fn() -> Int32 {
-  g : (Int32) -> Int32 = extern "C";
-  return 0
-};|};
-  [%expect {| ok |}]
-
-let%expect_test "parse: variadic declaration" =
-  run_src {|printf : (CString, ..) -> Int32 = extern "C";|};
-  [%expect {| ok |}]
-
 let%expect_test "parse: plain function with a variadic body" =
   run_src {|f = fn(a: Int32, ..) -> Int32 { return a };|};
   [%expect
@@ -1232,16 +1011,6 @@ let%expect_test "parse: plain function with a variadic body" =
       at <test>:1:18
         f = fn(a: Int32, ..) -> Int32 { return a };
                          ^~ found ..
-    |}]
-
-let%expect_test "parse: plain function with a variadic written type" =
-  run_src {|f : (Int32, ..) -> Int32 = fn(a) { return a };|};
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:1:28
-        f : (Int32, ..) -> Int32 = fn(a) { return a };
-                                   ^~ expected (Int32, ..) -> Int32, found (Int32) -> Int32
     |}]
 
 let%expect_test "parse: multiple parameters" =
@@ -1268,29 +1037,29 @@ let%expect_test "parse: function body requires a block" =
     |}]
 
 let%expect_test "parse: unknown string escape" =
-  run_src {|f = fn() { s = "a\qb"; _ = s };|};
+  run_src {|f = fn() -> Unit { s = "a\qb"; _ = s };|};
   [%expect
     {|
     error: unknown escape
-      at <test>:1:19
-        f = fn() { s = "a\qb"; _ = s };
-                          ^
+      at <test>:1:27
+        f = fn() -> Unit { s = "a\qb"; _ = s };
+                                  ^
     |}]
 
 let%expect_test "parse: an unknown escape keeps the rest of its statement" =
   run_src
-    {|g : (CString, Int32) -> () = extern "C";
-f = fn() { g("a\qb", nope) };|};
+    {|g = fn(s: String, n: Int32) -> Unit { };
+f = fn() -> Unit { g("a\qb", nope) };|};
   [%expect
     {|
     error: unknown escape
-      at <test>:2:17
-        f = fn() { g("a\qb", nope) };
-                        ^
+      at <test>:2:25
+        f = fn() -> Unit { g("a\qb", nope) };
+                                ^
     error: undefined variable
-      at <test>:2:22
-        f = fn() { g("a\qb", nope) };
-                             ^~~~
+      at <test>:2:30
+        f = fn() -> Unit { g("a\qb", nope) };
+                                     ^~~~
     |}]
 
 let%expect_test "parse: call result indexed then field accessed" =
@@ -1531,15 +1300,15 @@ main = fn() -> Int32 { return f(1, 2) };|};
 
 let%expect_test ("parse: a stray closing brace reports once" [@tags "disabled"])
     =
-  run_src {|f = fn() {}
+  run_src {|f = fn() -> Unit {}
 }
 main = fn() -> Int32 { return 0 };|};
   [%expect
     {|
-    error: unexpected closing delimiter
+    error: expected `;`
       at <test>:2:1
         }
-        ^
+        ^ found }
     |}]
 
 let%expect_test "parse: a stray character reports once" =
@@ -1581,17 +1350,17 @@ main = fn() -> Int32 {
     |}]
 
 let%expect_test "parse: struct literal fields need a separator" =
-  run_src "f = fn() { s = S.{ x = 1 y = 2 } };";
+  run_src "f = fn() -> Unit { s = S.{ x = 1 y = 2 } };";
   [%expect
     {|
     error: expected `,` between fields
-      at <test>:1:26
-        f = fn() { s = S.{ x = 1 y = 2 } };
-                                 ^ found y
+      at <test>:1:34
+        f = fn() -> Unit { s = S.{ x = 1 y = 2 } };
+                                         ^ found y
     |}]
 
 let%expect_test "parse: never as a return type" =
-  run_src {|exit : (Int32) -> Never = extern "C";|};
+  run_src {|exit = fn(code: Int32) -> Never { loop { } };|};
   [%expect {| ok |}]
 
 let%expect_test "parse: block expression needs a trailing value" =
@@ -1668,31 +1437,25 @@ let%expect_test
 let%expect_test
     ("parse: unclosed paren in a while condition points at the paren"
      [@tags "disabled"]) =
-  run_src "f = fn() { j = 0 while (j >= 0 && j < 5 { j = j + 1 } };";
+  run_src "f = fn() -> Unit { j = 0 while (j >= 0 && j < 5 { j = j + 1 } };";
   [%expect
     {|
-    error: mismatched closing delimiter
-      at <test>:1:57
-        f = fn() { j = 0 while (j >= 0 && j < 5 { j = j + 1 } };
-                                                                ^ expected `)`
+    error: expected `;`
       at <test>:1:26
-        f = fn() { j = 0 while (j >= 0 && j < 5 { j = j + 1 } };
-                                 ^ to match this `(`
+        f = fn() -> Unit { j = 0 while (j >= 0 && j < 5 { j = j + 1 } };
+                                 ^~~~~ found `while`
     |}]
 
 let%expect_test
     ("parse: unclosed bracket in an index points at the bracket"
      [@tags "disabled"]) =
-  run_src "f = fn() { arr = [1, 2, 3] if (arr[0 { 1 } };";
+  run_src "f = fn() -> Unit { arr = [1, 2, 3] if (arr[0 { 1 } };";
   [%expect
     {|
-    error: mismatched closing delimiter
-      at <test>:1:46
-        f = fn() { arr = [1, 2, 3] if (arr[0 { 1 } };
-                                                     ^ expected `]`
-      at <test>:1:37
-        f = fn() { arr = [1, 2, 3] if (arr[0 { 1 } };
-                                            ^ to match this `[`
+    error: expected `;`
+      at <test>:1:36
+        f = fn() -> Unit { arr = [1, 2, 3] if (arr[0 { 1 } };
+                                           ^~ found `if`
     |}]
 
 let%expect_test
@@ -1708,23 +1471,17 @@ let%expect_test
 
 let%expect_test
     ("parse: multiple unclosed delimiters at eof" [@tags "disabled"]) =
-  run_src "f = fn() { ( [";
+  run_src "f = fn() -> Unit { ( [";
   [%expect
     {|
-    error: unclosed delimiter
-      at <test>:1:12
-        f = fn() { ( [
-                   ^
-      at <test>:1:10
-        f = fn() { ( [
-                 ^ to match this `(`
-      at <test>:1:8
-        f = fn() { ( [
-               ^ to match this `{`
+    error: expected expression
+      at <test>:1:23
+        f = fn() -> Unit { ( [
+                              ^ found <eof>
     |}]
 
 let%expect_test "parse: regular assignment remains accepted" =
-  run_src "f = fn(b: Int) { a = 1; a = b; _ = a };";
+  run_src "f = fn(b: Int) -> Unit { a = 1; a = b; _ = a };";
   [%expect {| ok |}]
 
 let%expect_test "parse: a dotted field read stays a field read" =
@@ -1768,24 +1525,24 @@ let%expect_test "parse: declarations may appear in a block" =
   read = fn(p: Point) -> Coord { p.x }
 };|};
   [%expect
-    {| (block (bind Coord Int32) (bind Point (struct_type (x Coord))) (bind read (fn (block (. p x))))) |}]
+    {| (block (bind Coord Int32) (bind Point (data_type (x Coord))) (bind read (fn (block (. p x))))) |}]
 
 let%expect_test "parse: a bare loop takes a block" =
   parse_body "f = fn() { loop { break } };";
   [%expect {| (block (loop (block (break)))) |}]
 
 let%expect_test "parse: a loop takes a label" =
-  run_src "f = fn() { loop :outer { loop { break :outer } } };";
+  run_src "f = fn() -> Unit { loop :outer { loop { break :outer } } };";
   [%expect {| ok |}]
 
 let%expect_test "parse: a loop rejects a condition" =
-  run_src "f = fn(x: Bool) { loop x { } };";
+  run_src "f = fn(x: Bool) -> Unit { loop x { } };";
   [%expect
     {|
     error: expected `{`
-      at <test>:1:24
-        f = fn(x: Bool) { loop x { } };
-                               ^ found x
+      at <test>:1:32
+        f = fn(x: Bool) -> Unit { loop x { } };
+                                       ^ found x
     |}]
 
 let%expect_test "parse: a block is a value in a call argument" =
@@ -1881,9 +1638,11 @@ let%expect_test "parse: an enum declares its variants" =
   Blue,
 };|} with
   | [
-   Ripe.Ast.Bind { bind_form = Inferred { edesc = EnumType variants; _ }; _ };
+   Ripe.Ast.Bind { bind_form = Inferred { edesc = DataType variants; _ }; _ };
   ] ->
-      let name v = dump_ident v.Ripe.Ast.variant_name in
+      let name v =
+        Option.fold ~none:"" ~some:dump_ident v.Ripe.Ast.variant_name
+      in
       print_endline (String.concat " " (List.map name variants))
   | _ -> print_endline "<expected an enum>");
   [%expect {| Red Green Blue |}]
@@ -1892,7 +1651,7 @@ let%expect_test "parse: an enum may appear in a block" =
   parse_body {|f = fn() {
   Step = data { First }
 };|};
-  [%expect {| (block (bind Step (enum_type First))) |}]
+  [%expect {| (block (bind Step (data_type First))) |}]
 
 let%expect_test "parse: an arm takes an expression or a block" =
   parse_body
@@ -2002,46 +1761,34 @@ let%expect_test
 
 let%expect_test
     ("parse: an unknown escape after a delimiter fault" [@tags "disabled"]) =
-  run_src {|f = fn() { s = (1]; t = "a\qb" };|};
+  run_src {|f = fn() -> Unit { s = (1]; t = "a\qb" };|};
   [%expect
     {|
-    error: mismatched closing delimiter
-      at <test>:1:20
-        f = fn() { s = (1]; t = "a\qb"; };
-                           ^ expected `)`
-      at <test>:1:18
-        f = fn() { s = (1]; t = "a\qb"; };
-                         ^ to match this `(`
-    error: unknown escape
-      at <test>:1:34
-        f = fn() { s = (1]; t = "a\qb"; };
-                                         ^
+    error: expected `)`
+      at <test>:1:26
+        f = fn() -> Unit { s = (1]; t = "a\qb" };
+                                 ^ found ]
+      at <test>:1:24
+        f = fn() -> Unit { s = (1]; t = "a\qb" };
+                               ^ to match this `(`
     |}]
 
 let%expect_test
     ("parse: lexer errors after a delimiter fault" [@tags "disabled"]) =
-  run_src {|f = fn() {
+  run_src {|f = fn() -> Unit {
   s = (1];
   t = "abc
   c = @;
 };|};
   [%expect
     {|
-    error: mismatched closing delimiter
-      at <test>:2:13
+    error: expected `)`
+      at <test>:2:9
           s = (1];
-                    ^ expected `)`
-      at <test>:2:11
+                ^ found ]
+      at <test>:2:7
           s = (1];
-                  ^ to match this `(`
-    error: unterminated string
-      at <test>:3:11
-          t = "abc
-                  ^~~~
-    error: unexpected character
-      at <test>:4:11
-          c = @;
-                  ^
+              ^ to match this `(`
     |}]
 
 let%expect_test "parse: logical compound assign" =
@@ -2176,3 +1923,7 @@ let%expect_test "parse: struct fields eof" =
         S = data { a: Int32
                  ^ to match this `{`
     |}]
+
+let%expect_test "parse: a for may drop its item with a hole" =
+  parse_body "f = fn() { for _ = 0..3 { } }";
+  [%expect {| (block (for _ (.. 0 3) (block ))) |}]

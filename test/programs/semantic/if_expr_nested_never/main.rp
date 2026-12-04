@@ -1,8 +1,6 @@
-exit : (Int) -> Never = extern "C";
-
 pick = fn(a: Bool, b: Bool) -> Int {
   y = if a {
-    if b { 10 } else { exit(1) }
+    if b { 10 } else { return 1 }
   } else {
     20
   };

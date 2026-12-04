@@ -1,7 +1,6 @@
-printf : (CString, ..) -> Int = extern "C";
-
 main = fn -> Int {
   n = 0;
+  seen = 0;
   for :a i = 0..3 {
     for :b j = 0..3 {
       for k = 0..3 {
@@ -9,10 +8,10 @@ main = fn -> Int {
         if j == 2 { continue :a };
         if i == 2 { break :a };
         n += 1;
-        _ = printf("%d%d%d ", i, j, k)
+        seen = seen * 1000 + i * 100 + j * 10 + k
       }
     }
   };
-  printf("n=%d\n", n);
+  if seen != 10100110 { return 100 };
   return n
 };

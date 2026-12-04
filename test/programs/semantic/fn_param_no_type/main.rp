@@ -1,4 +1,4 @@
-same = fn(a) => a;
-main = fn {
-  other = fn(b) => b
+same = fn(a) -> Int32 => a;
+main = fn -> Unit {
+  other = fn(b) -> Int32 => b
 };

@@ -1,4 +1,4 @@
-f : (Int32) -> _ = fn(x: Int32) { };
+f : (Int32) -> _ = fn(x: Int32) -> Unit { };
 g : (Int32) -> Int32 = fn(x) => x + 1;
 
 main = fn -> Int32 {

@@ -1,4 +1,3 @@
-printf : (CString, ..) -> Int32 = extern "C";
 Shape = data { Circle(Int32), Rect(Int32, Int32), Empty };
 area : (Shape) -> Int32 = fn match {
   .Circle(r) => 3 * r * r,
@@ -10,7 +9,14 @@ apply = fn(g: (Int32) -> Int32, x: Int32) -> Int32 { g(x) };
 make = fn -> (Int32) -> Int32 { fn match { 0 => 50, _ => 60 } };
 main = fn -> Int32 {
   local : (Int32) -> Int32 = fn match { 0 => 70, n => n };
-  _ = printf("%d %d %d %d %d\n", f(0), f(5), area(.Circle(2)), area(.Rect(3, 4)), area(.Empty));
-  _ = printf("%d %d %d %d\n", apply(fn match { 0 => 1, _ => 2 }, 5), make()(0), local(0), local(9));
+  if f(0) != 10 { return 100 };
+  if f(5) != 20 { return 101 };
+  if area(.Circle(2)) != 12 { return 102 };
+  if area(.Rect(3, 4)) != 12 { return 103 };
+  if area(.Empty) != 0 { return 104 };
+  if apply(fn match { 0 => 1, _ => 2 }, 5) != 2 { return 105 };
+  if make()(0) != 50 { return 106 };
+  if local(0) != 70 { return 107 };
+  if local(9) != 9 { return 108 };
   0
 };

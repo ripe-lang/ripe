@@ -18,12 +18,13 @@ type t = { types : entry Symbol.Table.t; mutable revision : int }
 let tag_ty = TInt I32
 let create () = { types = Symbol.Table.create 16; revision = 0 }
 
-let set_variants t key kind variants =
+(* One variant has nothing to tell apart so it never needs a tag *)
+let set_variants t key variants =
   let shape =
-    match kind with
-    | Struct -> Untagged
-    | Enum when List.exists (Fun.negate List.is_empty) variants -> Tagged
-    | Enum -> TagOnly
+    match variants with
+    | [] | [ _ ] -> Untagged
+    | _ when List.for_all List.is_empty variants -> TagOnly
+    | _ -> Tagged
   in
   let variants = Iarray.of_list (List.map Iarray.of_list variants) in
   Symbol.Table.replace t.types key { variants; shape; cached_layout = None };
@@ -106,7 +107,7 @@ let rec layout_of t name =
       entry.cached_layout <- Some (t.revision, layout);
       layout
 
-(* TODO(2e26): every enum tag is an i32 until a backing type can be written down *)
+(* TODO(2e26): every enum tag is an i32 even when a smaller one fits *)
 and ty_measure t ty =
   match resolve_ty ty with
   | TInt k ->
@@ -119,11 +120,9 @@ and ty_measure t ty =
   | TAdt (name, _) when Option.is_some (named_aggregate t ty) ->
       let layout = layout_of t name in
       (layout.size, layout.align)
-  | TAdt _ ->
-      (* TODO(f1ac): unit only enums are still fixed ints and flags don't exist *)
-      ty_measure t tag_ty
+  | TAdt _ -> ty_measure t tag_ty
   | TChar -> (4, 4)
-  | TCStr | TFunc _ -> (8, 8)
+  | TFunc _ -> (8, 8)
   | TStr -> (16, 8)
   | TUnit | TNever | TError | TType -> (0, 1)
   | TArray (e, n) -> (n * stride t e, ty_align t e)

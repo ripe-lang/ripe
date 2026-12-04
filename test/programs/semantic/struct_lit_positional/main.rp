@@ -1,5 +1,3 @@
-printf : (CString, ..) -> Int = extern "C";
-
 Pair = data {
   x: Int,
   y: Int,
@@ -29,14 +27,15 @@ main = fn -> Int {
   a = 1;
   b = 2;
   from_vars = Pair.{ a, b };
-  printf("bound %d %d\n", p.x, p.y);
-  printf("named %d %d\n", named.x, named.y);
-  printf("nested %d %d %d %d %d\n", n.head.x, n.head.y, n.tail[0], n.tail[2], n.count);
-  printf("call %d\n", take(Pair.{ 9, 1 }));
-  printf("returned %d %d\n", m.x, m.y);
-  printf("global %d %d\n", origin.x, origin.y);
-  printf("vars %d %d\n", from_vars.x, from_vars.y);
+  if p.x != 4 || p.y != 5 { return 100 };
+  if named.x != 4 || named.y != 5 { return 101 };
+  if n.head.x != 3 || n.head.y != 4 { return 102 };
+  if n.tail[0] != 5 || n.tail[2] != 7 || n.count != 9 { return 103 };
+  if take(Pair.{ 9, 1 }) != 91 { return 104 };
+  if m.x != 1 || m.y != 2 { return 105 };
+  if origin.x != 7 || origin.y != 8 { return 106 };
+  if from_vars.x != 1 || from_vars.y != 2 { return 107 };
   p = Pair.{ p.y, p.x };
-  printf("reassigned %d %d\n", p.x, p.y);
+  if p.x != 5 || p.y != 4 { return 108 };
   return 0
 };

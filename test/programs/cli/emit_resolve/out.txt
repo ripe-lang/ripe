@@ -7,13 +7,13 @@ Each line maps a source byte range to its definition.
 * kind name: resolved definition
 
 (0,56) -> #0 Func add
-(9,17) -> #2 Param a
+(9,17) -> #2 Local a
 (12,17) -> #-5 Type Int32
-(19,27) -> #3 Param b
+(19,27) -> #3 Local b
 (22,27) -> #-5 Type Int32
 (32,37) -> #-5 Type Int32
-(49,50) -> #2 Param a
-(53,54) -> #3 Param b
+(49,50) -> #2 Local a
+(53,54) -> #3 Local b
 (59,100) -> #1 Func main
 (72,77) -> #-5 Type Int32
 (89,92) -> #0 Func add

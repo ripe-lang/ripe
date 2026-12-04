@@ -116,14 +116,16 @@ let mint st kind name span link_name name_span =
 (* The inner state goes out of scope with the block so none can stay open *)
 let enter_scope st = { st with scope = new_scope (Some st.scope) }
 
-let declare_fresh st kind name span =
-  let sym = mint st kind name span (Interner.text name) span in
-  if kind = Symbol.Local then
-    Symbol.Table.replace st.unread (Symbol.key sym) sym;
-  Names.replace st.scope.names name sym
+let declare_fresh st name span =
+  let sym = mint st Symbol.Local name span (Interner.text name) span in
+  Names.replace st.scope.names name sym;
+  sym
+
+(* Only a plain binding can go unread since params and match binds are the caller's to name *)
+let track st sym = Symbol.Table.replace st.unread (Symbol.key sym) sym
 
 (* The innermost scope holds params and top level body binders *)
-let declare_local st kind name span =
+let declare_local st name span =
   (* A block declares a name once and only an inner block can hide it *)
   match Names.find_opt st.scope.names name with
   | Some prev ->
@@ -134,8 +136,8 @@ let declare_local st kind name span =
       (* The repeat still takes the name so later uses don't pile on errors,
          and the first one leaves the unused check since the repeat is the mistake *)
       Symbol.Table.remove st.unread (Symbol.key prev);
-      declare_fresh st kind name span
-  | None -> declare_fresh st kind name span
+      declare_fresh st name span
+  | None -> declare_fresh st name span
 
 let declare_in table st kind ident span link_name =
   match Names.find_opt table ident.value with
@@ -162,7 +164,7 @@ let declare_local_bound st b kind =
   let text = Interner.text name.value in
   let link_name =
     match kind with
-    | Symbol.LocalFunc -> Printf.sprintf "_Rlocal%d_%s" !(st.next_id) text
+    | Symbol.Func -> Printf.sprintf "_Rlocal%d_%s" !(st.next_id) text
     | _ -> text
   in
   declare_in st.scope.names st kind name b.bind_span link_name;
@@ -176,9 +178,7 @@ let bound_of b =
   | Typed ({ edesc = Ident t; _ }, _), _ when Interner.text t = "Type" ->
       Item Symbol.Type
   | _, Some { edesc = Lambda _; _ } -> Item Symbol.Func
-  | _, Some { edesc = Extern _; _ } -> Item Symbol.Extern
-  | _, Some { edesc = StructType _ | EnumType _ | FuncType _; _ } ->
-      Item Symbol.Type
+  | _, Some { edesc = DataType _ | FuncType _; _ } -> Item Symbol.Type
   (* A type applied to arguments like Array(Int32, 3) is still a type *)
   | _, Some { edesc = Ident n | Call ({ edesc = Ident n; _ }, _); _ } -> Named n
   | _ -> Value
@@ -247,15 +247,11 @@ let local_kind st b =
   match (b.bind_target, bound_of b) with
   | BindHole _, _ -> None
   | BindName name, _ when b.bind_plain && own_var st name.value -> None
-  | _, Item Symbol.Func -> Some Symbol.LocalFunc
-  | _, Item Symbol.Type -> Some Symbol.LocalType
   | _, Item kind -> Some kind
   | _, Named n -> (
       match find st n with
-      | (Found sym | Captured sym)
-        when sym.Symbol.kind = Symbol.Type || sym.Symbol.kind = Symbol.LocalType
-        ->
-          Some Symbol.LocalType
+      | (Found sym | Captured sym) when sym.Symbol.kind = Symbol.Type ->
+          Some Symbol.Type
       | _ -> None)
   | _, Value -> None
 
@@ -338,10 +334,12 @@ and resolve_expr st e =
         branches;
       Option.iter (fun { value = b; _ } -> resolve_block st b) else_body
   | Loop (_, _, body) -> resolve_block st body
-  | For (_, { value = name; span = nspan }, iter, body) ->
+  | For (_, target, iter, body) ->
       resolve_expr st iter;
       let st = enter_scope st in
-      declare_local st Symbol.ForVar name nspan;
+      (match target with
+      | BindName name -> ignore (declare_local st name.value name.span)
+      | BindHole _ -> ());
       resolve_block_contents st body
   | Binding b when Span.Table.mem st.out.syms b.bind_span ->
       resolve_binding st b
@@ -350,21 +348,23 @@ and resolve_expr st e =
       resolve_binding st b;
       if b.bind_plain && own_var st name.value then
         write_to st name.value name.span
-      else declare_local st Symbol.Local name.value name.span
+      else track st (declare_local st name.value name.span)
   | Return e | Break (_, e) -> Option.iter (resolve_expr st) e
   | Lambda l ->
       let name = Interner.intern "fn" in
       let link_name = Printf.sprintf "_Rlambda%d" !(st.next_id) in
-      ignore (mint st Symbol.LocalFunc name e.espan link_name e.espan);
+      ignore (mint st Symbol.Func name e.espan link_name e.espan);
       resolve_lambda st l
-  | FuncType (_, ps, ret) ->
+  | FuncType (ps, ret) ->
       List.iter (resolve_typ st) ps;
       resolve_typ st ret
-  | StructType fields -> List.iter (fun f -> resolve_typ st f.field_typ) fields
-  | EnumType variants ->
-      List.iter (fun v -> List.iter (resolve_typ st) v.variant_payload) variants
-  | Int _ | Float _ | Bool _ | Char _ | String _ | Unit | Hole | Extern _
-  | RangeFull | DotVariant _ | Continue _ ->
+  | DataType variants ->
+      List.iter
+        (fun v ->
+          List.iter (fun f -> resolve_typ st f.field_typ) v.variant_fields)
+        variants
+  | Int _ | Float _ | Bool _ | Char _ | String _ | Unit | Hole | RangeFull
+  | DotVariant _ | Continue _ ->
       ()
 
 (* A binding belongs to the arm it was written in so the scope opens first *)
@@ -377,7 +377,7 @@ and resolve_pattern st p =
   match p.pdesc with
   | PatWild -> ()
   | PatValue e -> resolve_expr st e
-  | PatBind name -> declare_local st Symbol.MatchBind name p.pspan
+  | PatBind name -> ignore (declare_local st name p.pspan)
   | PatVariant (callee, subs) ->
       resolve_expr st callee;
       List.iter (resolve_pattern st) subs
@@ -428,7 +428,7 @@ and resolve_lambda st l =
   List.iter
     (fun p ->
       resolve_typ st p.param_typ;
-      declare_local st Symbol.Param p.param_name.value p.param_span)
+      ignore (declare_local st p.param_name.value p.param_span))
     l.lambda_params;
   Option.iter (resolve_typ st) l.lambda_ret;
   resolve_block_contents st l.lambda_body

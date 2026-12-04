@@ -1,5 +1,3 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 Empty = data {};
 
 Sep = data { x: UInt32, u: (), e: Empty, z: Array(UInt32, 0), y: UInt32 };
@@ -8,17 +6,17 @@ Padding = data { a: UInt8, u: (), b: UInt64 };
 
 DivRes = data { quot: Int32, u: (), e: Empty, rem: Int32 };
 
-div : (Int32, Int32) -> DivRes = extern "C";
-
 main = fn -> Int32 {
-  s : Sep = Sep.{ x = 1, u = (), e = Empty.{}, y = 2 };
+  s : Sep = Sep.{ x = 1, u = (), e = Empty.{}, z = [], y = 2 };
   s.y = s.y + 40;
 
-  printf("%d %d\n", s.x, s.y);
-  printf("%d %d %d\n", $cast(Int32, $sizeof(Sep)), $cast(Int32, $sizeof(Padding)), $cast(Int32, $sizeof(Empty)));
-  printf("%d %d\n", $cast(Int32, $sizeof(())), $cast(Int32, $sizeof(Array(UInt32, 0))));
-
-  r : DivRes = div(17, 5);
-  printf("%d %d %d\n", r.quot, r.rem, $cast(Int32, $sizeof(DivRes)));
+  if s.x != 1 { return 100 };
+  if s.y != 42 { return 101 };
+  if $sizeof(Sep) != 8 { return 102 };
+  if $sizeof(Padding) != 16 { return 103 };
+  if $sizeof(Empty) != 0 { return 104 };
+  if $sizeof(()) != 0 { return 105 };
+  if $sizeof(Array(UInt32, 0)) != 0 { return 106 };
+  if $sizeof(DivRes) != 8 { return 107 };
   return 0
 };

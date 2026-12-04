@@ -1,6 +1,6 @@
 counter = 5;
 
-bump = fn { counter += 3 };
+bump = fn -> Unit { counter += 3 };
 
 main = fn -> Int {
   bump();

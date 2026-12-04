@@ -2,21 +2,7 @@
 
 open Ripe
 
-let all_kinds =
-  [
-    Symbol.Func;
-    Extern;
-    Global;
-    Type;
-    Local;
-    Param;
-    ForVar;
-    MatchBind;
-    Error;
-    LocalFunc;
-    LocalType;
-  ]
-
+let all_kinds = [ Symbol.Func; Global; Type; Local; Error ]
 let symbol id = Fake.symbol Symbol.Func ("s" ^ string_of_int id) id
 
 let dump_kinds pred =
@@ -24,21 +10,15 @@ let dump_kinds pred =
     (fun kind -> Printf.printf "%s %b\n" (Symbol.show_kind kind) (pred kind))
     all_kinds
 
-let%expect_test "symbol: is_func covers only fn and extern" =
+let%expect_test "symbol: is_func covers only fn" =
   dump_kinds Symbol.is_func;
   [%expect
     {|
     Func true
-    Extern true
     Global false
     Type false
     Local false
-    Param false
-    ForVar false
-    MatchBind false
     Error false
-    LocalFunc true
-    LocalType false
     |}]
 
 let%expect_test "symbol: is_global covers only global" =
@@ -46,33 +26,10 @@ let%expect_test "symbol: is_global covers only global" =
   [%expect
     {|
     Func false
-    Extern false
     Global true
     Type false
     Local false
-    Param false
-    ForVar false
-    MatchBind false
     Error false
-    LocalFunc false
-    LocalType false
-    |}]
-
-let%expect_test "symbol: is_immutable covers what cannot be assigned" =
-  dump_kinds Symbol.is_immutable;
-  [%expect
-    {|
-    Func false
-    Extern false
-    Global false
-    Type false
-    Local false
-    Param true
-    ForVar true
-    MatchBind true
-    Error false
-    LocalFunc false
-    LocalType false
     |}]
 
 let%expect_test "symbol: two ids make two keys" =

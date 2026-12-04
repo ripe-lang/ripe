@@ -160,7 +160,7 @@ let%expect_test "lexer: keyword versus identifier" =
 
 let%expect_test "lexer: all keywords" =
   dump_tokens
-    {|return if else while for true false break continue extern data fn
+    {|return if else while for true false break continue data fn
 loop
 |};
   [%expect
@@ -174,7 +174,6 @@ loop
     KW false
     KW break
     KW continue
-    KW extern
     KW data
     KW fn
     KW loop
@@ -452,7 +451,7 @@ let%expect_test "lexer: leading UTF 8 BOM is ignored" =
 
 let%expect_test "lexer: digit separators" =
   dump_tokens
-    "1_000_000 1000_000 0xff_ff 0b1010_1010 0o1_7 1_000.000_1 1.5e1_0 2_5_5UInt8\n";
+    "1_000_000 1000_000 0xff_ff 0b1010_1010 0o1_7 1_000.000_1 1.5e1_0 2_5_5\n";
   [%expect
     {|
     INT 1000000
@@ -462,18 +461,19 @@ let%expect_test "lexer: digit separators" =
     INT 15
     FLOAT 1000.0001
     FLOAT 15000000000.
-    INT 255UInt8
+    INT 255
     SEMI
     EOF
     |}]
 
 let%expect_test "lexer: separators anywhere after the first digit" =
   dump_tokens "1_0__0_ 1_UInt8\n";
-  [%expect {|
+  [%expect
+    {|
     INT 100
-    INT 1UInt8
-    SEMI
+    ERROR
     EOF
+    error invalid number literal
     |}]
 
 let%expect_test "lexer: separator right after a base prefix" =
@@ -492,99 +492,36 @@ let%expect_test "lexer: a leading separator is a name" =
     EOF
     |}]
 
-let%expect_test "lexer: every suffix in decimal form" =
-  dump_tokens
-    "7Int8 7Int16 7Int32 7Int64 7ISize 7UInt8 7UInt16 7UInt32 7UInt64 7USize\n";
-  [%expect
-    {|
-    INT 7Int8
-    INT 7Int16
-    INT 7Int32
-    INT 7Int64
-    INT 7ISize
-    INT 7UInt8
-    INT 7UInt16
-    INT 7UInt32
-    INT 7UInt64
-    INT 7USize
-    SEMI
+let%expect_test "lexer: a type name after an integer is an error" =
+  dump_tokens "7Int32\n";
+  [%expect {|
+    ERROR
     EOF
+    error invalid number literal
     |}]
 
-let%expect_test "lexer: every float suffix" =
-  dump_tokens
-    "1.5Float32 1.5Float64 1Float32 1Float64 1e3Float32 1.5 1_0.5Float64\n";
-  [%expect
-    {|
-    FLOAT 1.5Float32
-    FLOAT 1.5Float64
-    FLOAT 1.Float32
-    FLOAT 1.Float64
-    FLOAT 1000.Float32
-    FLOAT 1.5
-    FLOAT 10.5Float64
-    SEMI
+let%expect_test "lexer: a type name after a float is an error" =
+  dump_tokens "1.5Float32\n";
+  [%expect {|
+    ERROR
     EOF
+    error invalid number literal
     |}]
 
-let%expect_test "lexer: every suffix in hex form" =
-  dump_tokens
-    "0x7Int8 0x7Int16 0x7Int32 0x7Int64 0x7ISize 0x7UInt8 0x7UInt16 0x7UInt32 \
-     0x7UInt64 0x7USize\n";
-  [%expect
-    {|
-    INT 7Int8
-    INT 7Int16
-    INT 7Int32
-    INT 7Int64
-    INT 7ISize
-    INT 7UInt8
-    INT 7UInt16
-    INT 7UInt32
-    INT 7UInt64
-    INT 7USize
-    SEMI
+let%expect_test "lexer: a type name after an exponent is an error" =
+  dump_tokens "1e3Float64\n";
+  [%expect {|
+    ERROR
     EOF
+    error invalid number literal
     |}]
 
-let%expect_test "lexer: every suffix in binary form" =
-  dump_tokens
-    "0b1Int8 0b1Int16 0b1Int32 0b1Int64 0b1ISize 0b1UInt8 0b1UInt16 0b1UInt32 \
-     0b1UInt64 0b1USize\n";
-  [%expect
-    {|
-    INT 1Int8
-    INT 1Int16
-    INT 1Int32
-    INT 1Int64
-    INT 1ISize
-    INT 1UInt8
-    INT 1UInt16
-    INT 1UInt32
-    INT 1UInt64
-    INT 1USize
-    SEMI
+let%expect_test "lexer: a type name after a hex integer is an error" =
+  dump_tokens "0x7UInt8\n";
+  [%expect {|
+    ERROR
     EOF
-    |}]
-
-let%expect_test "lexer: every suffix in octal form" =
-  dump_tokens
-    "0o7Int8 0o7Int16 0o7Int32 0o7Int64 0o7ISize 0o7UInt8 0o7UInt16 0o7UInt32 \
-     0o7UInt64 0o7USize\n";
-  [%expect
-    {|
-    INT 7Int8
-    INT 7Int16
-    INT 7Int32
-    INT 7Int64
-    INT 7ISize
-    INT 7UInt8
-    INT 7UInt16
-    INT 7UInt32
-    INT 7UInt64
-    INT 7USize
-    SEMI
-    EOF
+    error invalid number literal
     |}]
 
 let%expect_test "lexer: the match keyword and the arrow" =

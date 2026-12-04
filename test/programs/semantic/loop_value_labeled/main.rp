@@ -1,5 +1,3 @@
-printf : (CString, ..) -> Int = extern "C";
-
 main = fn -> Int {
   i = 0;
   found = loop :outer {
@@ -9,6 +7,5 @@ main = fn -> Int {
       if j == 4 { break :outer i * 100 + j }
     }
   };
-  printf("found=%d\n", found);
   return found
 };

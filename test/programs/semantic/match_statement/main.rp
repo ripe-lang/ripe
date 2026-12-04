@@ -1,19 +1,18 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 Level = data { Low, Mid, High };
 
-announce = fn(level: Level) {
+rank = fn(level: Level) -> Int32 {
+  code : Int32 = 0;
   match level {
-    Level.Low => { printf("low\n") },
-    Level.Mid => { printf("mid\n") },
-    Level.High => { printf("high\n") }
+    Level.Low => { code = 1 },
+    Level.Mid => { code = 2 },
+    Level.High => { code = 3 }
   };
-  return
+  return code
 };
 
 main = fn -> Int32 {
-  announce(Level.Mid);
-  announce(Level.High);
-  announce(Level.Low);
+  if rank(Level.Mid) != 2 { return 100 };
+  if rank(Level.High) != 3 { return 101 };
+  if rank(Level.Low) != 1 { return 102 };
   return 0
 };

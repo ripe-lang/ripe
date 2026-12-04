@@ -1,14 +1,14 @@
-printf : (CString, ..) -> Int32 = extern "C";
+note = fn(seen: Int, v: Int) -> Int { return seen * 10 + v };
 
 main = fn -> Int32 {
   inner = 0;
   outer = 0;
-  for _i = 0..3 {
+  seen = 0;
+  for _ = 0..3 {
     for j = 0..3 {
-      printf("%d", if j == 1 { continue } else { j });
+      seen = note(seen, if j == 1 { continue } else { j });
       inner += 1
     };
-    printf("|");
     outer += 1
   };
 
@@ -17,10 +17,13 @@ main = fn -> Int32 {
     for j = 0..2 {
       skipped += j
     };
-    printf("%d", if i == 2 { continue } else { i });
+    seen = note(seen, if i == 2 { continue } else { i });
     outer += 1
   };
 
-  printf(" inner=%d outer=%d skipped=%d\n", inner, outer, skipped);
+  if seen != 20202013 { return 100 };
+  if inner != 6 { return 101 };
+  if outer != 6 { return 102 };
+  if skipped != 4 { return 103 };
   return 0
 };

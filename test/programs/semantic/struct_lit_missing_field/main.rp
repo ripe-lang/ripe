@@ -1,4 +1,3 @@
-// BROKEN: a field left out still zeroes (the Struct literals rule)
 Point = data { x: Int32, y: Int32 };
 main = fn -> Int32 {
   p = Point.{ x = 7 }; _ = p;

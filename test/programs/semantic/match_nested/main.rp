@@ -1,5 +1,3 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 Shape = data { Dot, Line, Box };
 Size = data { Small, Large };
 
@@ -18,6 +16,9 @@ area = fn(shape: Shape, size: Size) -> Int32 {
 };
 
 main = fn -> Int32 {
-  printf("%d %d %d %d\n", area(Shape.Dot, Size.Small), area(Shape.Line, Size.Large), area(Shape.Box, Size.Small), area(Shape.Box, Size.Large));
+  if area(Shape.Dot, Size.Small) != 0 { return 100 };
+  if area(Shape.Line, Size.Large) != 2 { return 101 };
+  if area(Shape.Box, Size.Small) != 10 { return 102 };
+  if area(Shape.Box, Size.Large) != 20 { return 103 };
   return 0
 };

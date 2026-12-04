@@ -1,4 +1,0 @@
-main : () -> () = fn() => {
-  puts : (CString) -> Int32 = extern "C";
-  _ : Int32 = puts("local import")
-};

@@ -8,11 +8,10 @@ type texpr_desc =
   | TIntLit of int64
   | TFloatLit of float
   | TBoolLit of bool
-  | TCStrLit of string
   | TStrLit of string
   | TCharLit of int
   | TIdent of Symbol.t
-  | TCall of texpr * texpr list * int option
+  | TCall of texpr * texpr list
   | TBinOp of Ast.binop * texpr * texpr
   | TAssign of Ast.binop option * texpr * texpr
   | TUnOp of Ast.unop * texpr
@@ -24,12 +23,11 @@ type texpr_desc =
   | TArrayLit of texpr list
   | TIndex of texpr * texpr
   | TLen of texpr
-  | TZero
   | TBuild of Keyname.t * int64 * (int * texpr) list
   | TVariant of Keyname.t * int64
   | TBlock of tblock
   | TIf of (texpr * tblock) list * tblock option
-  | TFor of Symbol.t * ty * texpr * tblock
+  | TFor of Symbol.t option * ty * texpr * tblock
   | TBinding of Symbol.t option * ty * texpr
   | TReturn of texpr option
   | TBreak of int * texpr option
@@ -72,15 +70,13 @@ type tglobal_def = {
   tglobal_key : Symbol.key;
   tglobal_name : string;
   tglobal_ty : ty;
-  tglobal_init : texpr option;
+  tglobal_init : texpr;
 }
 [@@deriving show { with_path = false }]
 
 type tdecl =
   | TFuncDecl of tfunc_def
-  | TAdtDecl of Keyname.t * adt_kind * ty list list
-  | TLocalAdtDecl of Keyname.t * adt_kind * ty list list
-  | TExternDecl of string * ty
+  | TAdtDecl of Keyname.t * ty list list
   | TGlobalDecl of tglobal_def
   | TTypeAliasDecl of Keyname.t * ty
 [@@deriving show { with_path = false }]

@@ -1,6 +1,0 @@
-point 15 25
-wide 200 400
-big 11 12 13
-pair 6 10
-mixed 8 75
-exit: 0

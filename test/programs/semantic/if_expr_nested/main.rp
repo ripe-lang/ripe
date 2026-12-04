@@ -1,5 +1,3 @@
-printf : (CString, ..) -> Int = extern "C";
-
 tier = fn(n: Int) -> Int {
   t = if n >= 100 {
     if n >= 200 {
@@ -19,6 +17,9 @@ tier = fn(n: Int) -> Int {
 };
 
 main = fn -> Int {
-  printf("%d %d %d %d\n", tier(50), tier(150), tier(250), tier(350));
+  if tier(50) != 1 { return 100 };
+  if tier(150) != 2 { return 101 };
+  if tier(250) != 3 { return 102 };
+  if tier(350) != 4 { return 103 };
   return 0
 };

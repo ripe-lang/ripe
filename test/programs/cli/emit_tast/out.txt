@@ -1,10 +1,10 @@
 (TFuncDecl
    { tfunc_key = 0; tfunc_name = "add"; tfunc_entry_point = false;
      tfunc_params =
-     [({ id = 2; name = "a"; link_name = "a"; kind = Param;
+     [({ id = 2; name = "a"; link_name = "a"; kind = Local;
          entry_point = false; span = (9,17); name_span = (9,17) },
        (TInt I32));
-       ({ id = 3; name = "b"; link_name = "b"; kind = Param;
+       ({ id = 3; name = "b"; link_name = "b"; kind = Local;
           entry_point = false; span = (19,27); name_span = (19,27) },
         (TInt I32))
        ];
@@ -17,13 +17,13 @@
                       { tdesc =
                         (TIdent
                            { id = 2; name = "a"; link_name = "a";
-                             kind = Param; entry_point = false;
+                             kind = Local; entry_point = false;
                              span = (9,17); name_span = (9,17) });
                         ty = (TInt I32); tspan = (49,50) },
                       { tdesc =
                         (TIdent
                            { id = 3; name = "b"; link_name = "b";
-                             kind = Param; entry_point = false;
+                             kind = Local; entry_point = false;
                              span = (19,27); name_span = (19,27) });
                         ty = (TInt I32); tspan = (53,54) }
                       ));
@@ -47,15 +47,14 @@
                         ty =
                         (TFunc
                            { sig_params = [(TInt I32); (TInt I32)];
-                             sig_ret = (TInt I32); sig_abi = Ripe;
-                             sig_arity = Fixed });
+                             sig_ret = (TInt I32) });
                         tspan = (89,92) },
                       [{ tdesc = (TIntLit 1L); ty = (TInt I32);
                          tspan = (93,94) };
                         { tdesc = (TIntLit 2L); ty = (TInt I32);
                           tspan = (96,97) }
-                        ],
-                      None));
+                        ]
+                      ));
                    ty = (TInt I32); tspan = (89,98) }));
         ty = TNever; tspan = (82,98) }
        ]

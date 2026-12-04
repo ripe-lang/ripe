@@ -1,6 +1,0 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
-main = fn -> Int32 {
-  printf("hello %s, you are %d years old\n", "ramon", 22);
-  return 0
-};

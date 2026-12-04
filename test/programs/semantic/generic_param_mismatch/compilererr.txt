@@ -1,0 +1,8 @@
+error: type mismatch
+  at main.rp:1:32
+    three = fn(value: 'T) -> 'T => 3
+                                   ^ expected 'T, found Int
+error: type mismatch
+  at main.rp:3:34
+    pick = fn(a: 'T, b: 'U) -> 'T => b
+                                     ^ expected 'T, found 'U

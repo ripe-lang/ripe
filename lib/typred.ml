@@ -9,9 +9,7 @@ let rec compatible ~want ~got =
   | a, b when has_error a || has_error b -> true
   | _, TNever -> true
   | TFunc f, TFunc g ->
-      (f.sig_abi = g.sig_abi || f.sig_abi = AbiError || g.sig_abi = AbiError)
-      && f.sig_arity = g.sig_arity
-      && List.compare_lengths f.sig_params g.sig_params = 0
+      List.compare_lengths f.sig_params g.sig_params = 0
       && List.for_all2
            (fun want got -> compatible ~want ~got)
            f.sig_params g.sig_params
@@ -54,7 +52,7 @@ let rec is_comparable t =
   if has_error t then true
   else
     match t with
-    | TInt _ | TFloat _ | TBool | TChar | TCStr | TAdt _ -> true
+    | TInt _ | TFloat _ | TBool | TChar | TAdt _ -> true
     | TAlias (_, base) -> is_comparable base
     | TError | TStr | TNever | TFunc _ | TArray _ | TUnit | TType -> false
 
@@ -106,15 +104,12 @@ let common_numeric_ty left right =
         signed_ty_above unsigned_kind
     | _ -> None
 
-let suffix_kind s = Option.value (int_kind_of_string s) ~default:I32
-let float_suffix_kind s = Option.value (float_kind_of_string s) ~default:F64
-
 type cast_class = Numeric | Ptr | Aggregate
 
 let cast_class t =
   match resolve_ty t with
   | TInt _ | TFloat _ | TBool | TChar -> Numeric
-  | TCStr | TFunc _ -> Ptr
+  | TFunc _ -> Ptr
   | TStr | TNever | TAdt _ | TArray _ | TError | TUnit | TType -> Aggregate
   | TAlias _ -> Diagnostic.ice "resolve_ty left an alias"
 

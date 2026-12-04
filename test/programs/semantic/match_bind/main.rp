@@ -1,5 +1,3 @@
-printf : (CString, ..) -> Int32 = extern "C";
-
 // A bare name in a pattern binds the scrutinee and catches everything
 describe = fn(n: Int32) -> Int32 {
   return match n {
@@ -9,6 +7,8 @@ describe = fn(n: Int32) -> Int32 {
 };
 
 main = fn -> Int32 {
-  printf("%d %d %d\n", describe(0), describe(3), describe(-4));
+  if describe(0) != 100 { return 100 };
+  if describe(3) != 6 { return 101 };
+  if describe(-4) != -8 { return 102 };
   return 0
 };

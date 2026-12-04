@@ -2,19 +2,7 @@
 
 type id = int
 type key = private int
-
-type kind =
-  | Error
-  | Func
-  | LocalFunc
-  | Extern
-  | Global
-  | Type
-  | LocalType
-  | Local
-  | Param
-  | ForVar
-  | MatchBind
+type kind = Error | Func | Global | Type | Local
 
 type t = {
   id : id;
@@ -38,6 +26,5 @@ module Table : Hashtbl.S with type key = key
 
 val is_func : kind -> bool
 val is_global : kind -> bool
-val is_immutable : kind -> bool
 val is_local : kind -> bool
 val describe_kind : kind -> string

@@ -1,2 +1,0 @@
-puts : (CString) -> Int32 = extern 99;
-main = fn -> Int32 { return puts("hi") };

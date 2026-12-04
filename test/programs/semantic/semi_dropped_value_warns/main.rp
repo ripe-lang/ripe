@@ -1,6 +1,6 @@
 // BROKEN: a value thrown away before `;` doesn't warn yet (the Semicolons rule)
 g = fn -> Int32 { 5 };
-main = fn {
+main = fn -> Unit {
   g();
   _ = g()
 };

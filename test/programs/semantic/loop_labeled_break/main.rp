@@ -1,5 +1,3 @@
-printf : (CString, ..) -> Int = extern "C";
-
 main = fn -> Int {
   n = 0;
   loop :outer {
@@ -8,6 +6,5 @@ main = fn -> Int {
       if n == 4 { break :outer }
     }
   };
-  printf("n=%d\n", n);
   return n
 };

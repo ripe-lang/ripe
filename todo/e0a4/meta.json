@@ -1,7 +1,7 @@
 {
   "assignee": "",
   "blocks": [],
-  "created_at": "2026-10-24 04:02:43.041904",
+  "created_at": "2026-12-04 09:25:40.122873",
   "depends": [],
   "id": "e0a4",
   "priority": "low",
@@ -9,5 +9,5 @@
   "status": "open",
   "tags": [],
   "title": "an array size only takes a literal until const eval lands",
-  "updated_at": "2026-10-24 04:02:43.041904"
+  "updated_at": "2026-12-04 09:25:40.122873"
 }

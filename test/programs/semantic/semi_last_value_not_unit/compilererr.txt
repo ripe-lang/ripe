@@ -1,8 +1,4 @@
 error: type mismatch
-  at main.rp:2:13
-    main = fn { g() };
-                ^~~ expected Unit, found Int32
-  at main.rp:2:1
-    main = fn { g() };
-    ^~~~ no `->` so it gives ()
-help: ignore the value with `_ =`
+  at main.rp:2:21
+    main = fn -> Unit { g() };
+                        ^~~ expected Unit, found Int32

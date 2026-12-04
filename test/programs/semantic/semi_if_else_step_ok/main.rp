@@ -1,4 +1,4 @@
-main = fn {
+main = fn -> Unit {
   c = true;
   if c { 1 } else { 2 };
   _ = 0

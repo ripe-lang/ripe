@@ -1,4 +1,4 @@
-add : (Int32, Int32) -> Int32 = fn(x, y) -> CString => "a";
-main = fn {
-  sub : (Int32, Int32) -> Int32 = fn(x, y) -> CString => "a"
+add : (Int32, Int32) -> Int32 = fn(x, y) -> String => "a";
+main = fn -> Unit {
+  sub : (Int32, Int32) -> Int32 = fn(x, y) -> String => "a"
 };

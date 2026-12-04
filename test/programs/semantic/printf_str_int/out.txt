@@ -1,2 +1,0 @@
-hello ramon, you are 22 years old
-exit: 0

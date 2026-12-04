@@ -1,7 +1,7 @@
 {
   "assignee": "",
   "blocks": [],
-  "created_at": "2026-08-06 23:00:07.868949",
+  "created_at": "2026-12-04 09:25:40.125500",
   "depends": [],
   "id": "39ca",
   "priority": "low",
@@ -9,5 +9,5 @@
   "status": "open",
   "tags": [],
   "title": "the ty list stays empty until generics land",
-  "updated_at": "2026-08-06 23:00:07.868949"
+  "updated_at": "2026-12-04 09:25:40.125500"
 }

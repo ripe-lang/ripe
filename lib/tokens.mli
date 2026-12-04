@@ -1,8 +1,8 @@
 (* SPDX-License-Identifier: Apache-2.0 *)
 
 type token =
-  | INT of int64 * string option
-  | FLOAT of float * string option
+  | INT of int64
+  | FLOAT of float
   | IDENT of string
   | STRING of string
   | CHAR of int
@@ -46,7 +46,6 @@ type token =
   | BREAK
   | CONTINUE
   | DATA
-  | EXTERN
   | FUNC
   | CARET
   | TRUE

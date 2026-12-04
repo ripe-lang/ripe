@@ -1,9 +1,7 @@
-exit : (Int32) -> Never = extern "C";
-
 Bottom : Type = Never;
 
 die : () -> Bottom = fn() => {
-  exit(7)
+  loop { }
 };
 
 pick : (Bool) -> Int32 = fn(b) => {
@@ -11,5 +9,5 @@ pick : (Bool) -> Int32 = fn(b) => {
 };
 
 main : () -> Int32 = fn() => {
-  return pick(false)
+  return pick(true)
 };

@@ -1,3 +1,7 @@
+error: unset binding
+  at main.rp:2:3
+      x : _
+      ^~~~~ a name filled in later isn't built yet
 error: expected type
   at main.rp:2:7
       x : _

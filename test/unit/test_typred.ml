@@ -73,30 +73,20 @@ let%expect_test "typred: an array needs the same length" =
     Array(Int32, 4) accepts Array(Int32, 5) = false
     |}]
 
-let%expect_test "typred: a fn matches on abi, params and result" =
-  let f abi ps r = func_ty ps r abi Fixed in
+let%expect_test "typred: a fn matches on params and result" =
+  let f ps r = func_ty ps r in
   let show ~want ~got =
-    let spell t =
-      match t with
-      | TFunc { sig_abi = abi; _ } ->
-          Printf.sprintf "%s %s" (show_func_abi abi) (show_ty t)
-      | t -> show_ty t
-    in
-    Printf.printf "%s accepts %s = %b\n" (spell want) (spell got)
+    Printf.printf "%s accepts %s = %b\n" (show_ty want) (show_ty got)
       (Typred.compatible ~want ~got)
   in
-  show ~want:(f Ripe [ TInt I32 ] TUnit) ~got:(f Ripe [ TInt I32 ] TUnit);
-  show ~want:(f Ripe [ TInt I32 ] TUnit) ~got:(f C [ TInt I32 ] TUnit);
-  show ~want:(f Ripe [ TInt I32 ] TUnit) ~got:(f AbiError [ TInt I32 ] TUnit);
-  show ~want:(f Ripe [ TInt I32 ] TUnit) ~got:(f Ripe [] TUnit);
-  show ~want:(f Ripe [] (TInt I32)) ~got:(f Ripe [] (TInt I64));
+  show ~want:(f [ TInt I32 ] TUnit) ~got:(f [ TInt I32 ] TUnit);
+  show ~want:(f [ TInt I32 ] TUnit) ~got:(f [] TUnit);
+  show ~want:(f [] (TInt I32)) ~got:(f [] (TInt I64));
   [%expect
     {|
-    Ripe (Int32) -> Unit accepts Ripe (Int32) -> Unit = true
-    Ripe (Int32) -> Unit accepts C extern "C" (Int32) -> Unit = false
-    Ripe (Int32) -> Unit accepts AbiError extern (Int32) -> Unit = true
-    Ripe (Int32) -> Unit accepts Ripe () -> Unit = false
-    Ripe () -> Int32 accepts Ripe () -> Int64 = false
+    (Int32) -> Unit accepts (Int32) -> Unit = true
+    (Int32) -> Unit accepts () -> Unit = false
+    () -> Int32 accepts () -> Int64 = false
     |}]
 
 let%expect_test "typred: an alias is the type behind it" =
@@ -307,28 +297,6 @@ let%expect_test "typred: negation takes numbers and bitnot takes integers" =
     not Float64 = true
     not Bool = true
     not Char = true
-    |}]
-
-let%expect_test "typred: an unknown suffix falls back to the default kind" =
-  let show s =
-    Printf.printf "%s -> %s %s\n" s
-      (show_int_kind (Typred.suffix_kind s))
-      (show_float_kind (Typred.float_suffix_kind s))
-  in
-  show "Int8";
-  show "UInt64";
-  show "USize";
-  show "Float32";
-  show "";
-  show "nonsense";
-  [%expect
-    {|
-    Int8 -> I8 F64
-    UInt64 -> U64 F64
-    USize -> Usize F64
-    Float32 -> I32 F32
-     -> I32 F64
-    nonsense -> I32 F64
     |}]
 
 let%expect_test "typred: only integers and errors count as integer" =
