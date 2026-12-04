@@ -1,7 +1,7 @@
 {
   "assignee": "",
   "blocks": [],
-  "created_at": "2026-12-02 00:12:24.142675",
+  "created_at": "2026-12-04 09:25:40.124848",
   "depends": [],
   "id": "7ea0",
   "priority": "low",
@@ -9,5 +9,5 @@
   "status": "open",
   "tags": [],
   "title": "ranges and alternatives are not built yet",
-  "updated_at": "2026-12-02 00:12:24.142675"
+  "updated_at": "2026-12-04 09:25:40.124848"
 }

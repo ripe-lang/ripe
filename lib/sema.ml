@@ -345,6 +345,7 @@ let verify_shift_count span tr =
       |> Diagnostic.found (show_ty tr.ty))
 
 (* A bad operand poisons the result so the next operator up stays quiet *)
+(* TODO(d411): data with fields has no == until the compiler writes one *)
 let verify_operands layouts span op t operands =
   if binop_accepts op t && Option.is_none (Layout.named_aggregate layouts t)
   then t
@@ -428,7 +429,6 @@ let check_float_lit ?cause e want target value =
       Diagnostic.emit (type_mismatch ?cause e.espan want (TFloat F64));
       mk e.espan (TFloat F64) (TFloatLit value)
 
-(* TODO(60c5): a module path like math.add should call directly too *)
 let direct_callee env callee =
   match callee.edesc with
   | Ident _ ->
@@ -688,7 +688,6 @@ and fill_adt ctx key body written =
             (Option.map (fun n -> n.value) name, ty_of_ast env t))
           fields
       in
-      (* TODO(d737): a variant carries no explicit value *)
       let variant = { tag = next; field_tys; field_index = index field_tys } in
       (Int64.succ next, (name, variant) :: variants)
   in
@@ -1294,7 +1293,6 @@ and check_pattern env sty pat =
           |> Diagnostic.label "cannot test %s" (show_ty te.ty));
         (env, None)
       in
-      (* TODO(766b): A range should work as a pattern *)
       let not_a_lit () =
         Diagnostic.emit
           (Diagnostic.error pat.pspan "pattern is not a literal"

@@ -107,7 +107,7 @@ let rec layout_of t name =
       entry.cached_layout <- Some (t.revision, layout);
       layout
 
-(* TODO(2e26): every enum tag is an i32 until a backing type can be written down *)
+(* TODO(2e26): every enum tag is an i32 even when a smaller one fits *)
 and ty_measure t ty =
   match resolve_ty ty with
   | TInt k ->
@@ -120,9 +120,7 @@ and ty_measure t ty =
   | TAdt (name, _) when Option.is_some (named_aggregate t ty) ->
       let layout = layout_of t name in
       (layout.size, layout.align)
-  | TAdt _ ->
-      (* TODO(f1ac): unit only enums are still fixed ints and flags don't exist *)
-      ty_measure t tag_ty
+  | TAdt _ -> ty_measure t tag_ty
   | TChar -> (4, 4)
   | TFunc _ -> (8, 8)
   | TStr -> (16, 8)
