@@ -205,30 +205,6 @@ let%expect_test "types: a float counts exactly up to its mantissa" =
     F64 9007199254740992 size 8
     |}]
 
-let%expect_test "types: a name maps back to the kind it spells" =
-  let show s =
-    Printf.printf "%s int %s float %s\n" s
-      (match int_kind_of_string s with
-      | Some k -> show_int_kind k
-      | None -> "none")
-      (match float_kind_of_string s with
-      | Some k -> show_float_kind k
-      | None -> "none")
-  in
-  show "Int8";
-  show "USize";
-  show "Float32";
-  show "Bool";
-  show "I32";
-  [%expect
-    {|
-    Int8 int I8 float none
-    USize int Usize float none
-    Float32 int none float F32
-    Bool int none float none
-    I32 int none float none
-    |}]
-
 let%expect_test "types: the builtin table covers every spelled out type" =
   let show (name, b) =
     let shown =

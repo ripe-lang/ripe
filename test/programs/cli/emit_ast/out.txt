@@ -41,11 +41,8 @@
                   (Return
                      (Some { edesc =
                              (Call ({ edesc = (Ident add); espan = (89,92) },
-                                [{ edesc = (Int (1L, None)); espan = (93,94)
-                                   };
-                                  { edesc = (Int (2L, None)); espan = (96,97)
-                                    }
-                                  ]
+                                [{ edesc = (Int 1L); espan = (93,94) };
+                                  { edesc = (Int 2L); espan = (96,97) }]
                                 ));
                              espan = (89,98) }));
                   espan = (82,98) }

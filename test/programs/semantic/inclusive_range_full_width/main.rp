@@ -1,14 +1,18 @@
 main = fn -> Int32 {
+  byte_low : UInt8 = 0;
+  byte_high : UInt8 = 255;
   count : Int32 = 0;
-  for _ = 0UInt8..=255UInt8 { count = count + 1 };
+  for _ = byte_low..=byte_high { count = count + 1 };
   if count != 256 { return 1 };
 
   signed : Int32 = 0;
-  for _ = -128Int8..=127Int8 { signed = signed + 1 };
+  signed_low : Int8 = -128;
+  signed_high : Int8 = 127;
+  for _ = signed_low..=signed_high { signed = signed + 1 };
   if signed != 256 { return 2 };
 
   single : Int32 = 0;
-  for _ = 255UInt8..=255UInt8 { single = single + 1 };
+  for _ = byte_high..=byte_high { single = single + 1 };
   if single != 1 { return 3 };
 
   return 0

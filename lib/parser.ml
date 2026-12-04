@@ -480,15 +480,15 @@ and parse_paren st lo =
 and parse_primary st ctx =
   let lo = cur_pos st in
   match cur_token st with
-  | INT (n, suf) ->
+  | INT n ->
       advance st;
-      mk lo st (Int (n, suf))
+      mk lo st (Int n)
   | CHAR c ->
       advance st;
       mk lo st (Char c)
-  | FLOAT (f, suf) ->
+  | FLOAT f ->
       advance st;
-      mk lo st (Float (f, suf))
+      mk lo st (Float f)
   | TRUE ->
       advance st;
       mk lo st (Bool true)

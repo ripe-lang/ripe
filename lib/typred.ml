@@ -104,9 +104,6 @@ let common_numeric_ty left right =
         signed_ty_above unsigned_kind
     | _ -> None
 
-let suffix_kind s = Option.value (int_kind_of_string s) ~default:I32
-let float_suffix_kind s = Option.value (float_kind_of_string s) ~default:F64
-
 type cast_class = Numeric | Ptr | Aggregate
 
 let cast_class t =

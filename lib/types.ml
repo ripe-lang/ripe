@@ -29,9 +29,6 @@ let int_kind_name = function
   | Isize -> "ISize"
   | Usize -> "USize"
 
-let int_kind_of_string s =
-  List.find_opt (fun k -> int_kind_name k = s) int_kinds
-
 let int_kind_is_unsigned = function
   | U8 | U16 | U32 | U64 | Usize -> true
   | Integer | I8 | I16 | I32 | I64 | Isize -> false
@@ -69,10 +66,6 @@ type float_kind = F32 | F64 [@@deriving show { with_path = false }]
 
 let float_kinds = [ F32; F64 ]
 let float_kind_name = function F32 -> "Float32" | F64 -> "Float64"
-
-let float_kind_of_string s =
-  List.find_opt (fun k -> float_kind_name k = s) float_kinds
-
 let float_kind_size = function F32 -> 4 | F64 -> 8
 
 let float_kind_exact_limit = function

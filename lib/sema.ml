@@ -257,7 +257,7 @@ let if_result_ty tbranches telse fallback_ty =
 (* A literal or diverging tail bends to a sibling so it can't anchor the type *)
 let rec arm_is_flexible e =
   match e.edesc with
-  | Int (_, None) | Float (_, None) -> true
+  | Int _ | Float _ -> true
   | UnOp (Neg, inner) -> arm_is_flexible inner
   | Block body -> block_is_flexible body
   | If (branches, else_body) ->
@@ -777,15 +777,8 @@ and synth_field env span te fname fspan =
 (* This pass does the bidirectional type checking *)
 and synth env e =
   match e.edesc with
-  | Int (n, suf) ->
-      let kind = match suf with Some s -> suffix_kind s | None -> Integer in
-      check_int_lit e (TInt kind) (TInt kind) n
-  | UnOp (Neg, { edesc = Int (n, Some s); _ }) ->
-      let kind = suffix_kind s in
-      check_neg_int_lit env e (TInt kind) (TInt kind) n
-  | Float (f, suf) ->
-      let kind = match suf with Some s -> float_suffix_kind s | None -> F64 in
-      mk e.espan (TFloat kind) (TFloatLit f)
+  | Int n -> check_int_lit e (TInt Integer) (TInt Integer) n
+  | Float f -> mk e.espan (TFloat F64) (TFloatLit f)
   | Bool b -> mk e.espan TBool (TBoolLit b)
   | String s -> mk e.espan TCStr (TCStrLit s)
   | Char c -> mk e.espan TChar (TCharLit c)
@@ -1575,7 +1568,7 @@ and check_size_lit env e want target typ =
 and check_neg_int_lit ?cause env e want target value =
   match adopt_int_lit e.espan want target true value with
   | Some typed -> typed
-  | None -> check ?cause env { e with edesc = Int (Int64.neg value, None) } want
+  | None -> check ?cause env { e with edesc = Int (Int64.neg value) } want
 
 and check_array_lit cause env e want elems =
   match (resolve_ty want, elems) with
@@ -1600,17 +1593,15 @@ and check_array_lit cause env e want elems =
 and check ?(cause = Plain) env e want =
   let target = resolve_ty want in
   match e.edesc with
-  | Int (value, None) -> check_int_lit ~cause e want target value
-  | Float (value, None) -> check_float_lit ~cause e want target value
+  | Int value -> check_int_lit ~cause e want target value
+  | Float value -> check_float_lit ~cause e want target value
   | String value when target = TStr -> mk e.espan want (TStrLit value)
   | String _ -> check_by_synth ~cause env e want
   | SizeOf typ when is_integer want -> check_size_lit env e want target typ
-  | UnOp (Neg, { edesc = Int (value, None); _ }) ->
+  | UnOp (Neg, { edesc = Int value; _ }) ->
       check_neg_int_lit ~cause env e want target value
-  | UnOp (Neg, { edesc = Float (f, suf); _ }) ->
-      check ~cause env { e with edesc = Float (-.f, suf) } want
-  | UnOp (Neg, { edesc = Int (_, Some _); _ }) ->
-      check_by_synth ~cause env e want
+  | UnOp (Neg, { edesc = Float f; _ }) ->
+      check ~cause env { e with edesc = Float (-.f) } want
   | UnOp (((Neg | BitNot) as op), operand) when unop_accepts op want ->
       mk e.espan want (TUnOp (op, check ~cause env operand want))
   | ArrayLit elems -> check_array_lit cause env e want elems

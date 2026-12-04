@@ -3,9 +3,6 @@
 {
 open Tokens
 
-let max_intsuf_len = String.length "UInt64"
-let max_floatsuf_len = String.length "Float32"
-
 (* A span is a plain offset so the lexbuf needs no positions *)
 let lexbuf_of_string src =
   Lexing.from_string ~with_positions:false src
@@ -13,37 +10,13 @@ let lexbuf_of_string src =
 let lexbuf_span lexbuf =
   Span.make ~lo:lexbuf.Lexing.lex_start_pos ~hi:lexbuf.Lexing.lex_curr_pos
 
-let int_token suf text =
+let int_token text =
   match Int64.of_string_opt text with
-  | Some v -> INT (v, suf)
+  | Some v -> INT v
   | None -> ERROR "literal out of range"
 
-(* The suffix parser stays OUT of the lexer rule *)
-let split_int_suffix text =
-  let start = max 0 (String.length text - max_intsuf_len) in
-  let is_suffix_start = function 'I' | 'U' -> true | _ -> false in
-  match String.find_first_index is_suffix_start ~start text with
-  | None -> (text, None)
-  | Some i ->
-      let body, suffix = String.cut_first i text in
-      (body, Some suffix)
-
-let radix_int_token text =
-  let body, suf = split_int_suffix text in
-  int_token suf body
-
 (* The unsigned prefix lets literals past the signed max still parse *)
-let decimal_int_token text =
-  let body, suf = split_int_suffix text in
-  int_token suf ("0u" ^ body)
-
-let float_token text =
-  let len = String.length text in
-  let start = len - max_floatsuf_len in
-  if start > 0 && text.[start] = 'F' then
-    let body, suffix = String.cut_first start text in
-    FLOAT (float_of_string body, Some suffix)
-  else FLOAT (float_of_string text, None)
+let decimal_int_token text = int_token ("0u" ^ text)
 
 let char_token inner =
   let d = String.get_utf_8_uchar inner 0 in
@@ -65,8 +38,6 @@ let octdigs = octdig (octdig | '_')*
 let exp     = ['e' 'E'] ['+' '-']? decdigs
 let alpha   = ['a'-'z' 'A'-'Z' '_']
 let alnum   = alpha | decdig
-let intsuf  = "Int" | ("Int" | "UInt") ("8" | "16" | "32" | "64") | "ISize" | "USize"
-let floatsuf = "Float" ("32" | "64")
 let white   = [' ' '\t']+
 let newline = '\r' | '\n' | "\r\n"
 
@@ -79,15 +50,15 @@ rule read_token = parse
   | "//" [^ '\n' '\r']* { read_token lexbuf }
   | "/*" { read_block_comment 0 lexbuf }
   | newline { read_token lexbuf }
-  | ('0' ['x' 'X'] hexdigs intsuf?) as n { radix_int_token n }
-  | ('0' ['b' 'B'] bindigs intsuf?) as n { radix_int_token n }
-  | ('0' ['o' 'O'] octdigs intsuf?) as n { radix_int_token n }
+  | ('0' ['x' 'X'] hexdigs) as n { int_token n }
+  | ('0' ['b' 'B'] bindigs) as n { int_token n }
+  | ('0' ['o' 'O'] octdigs) as n { int_token n }
   | '0' ['x' 'X' 'b' 'B' 'o' 'O'] alnum*
       { ERROR "invalid number literal" }
-  | decdigs '.' decdigs exp? floatsuf? as n { float_token n }
-  | decdigs exp floatsuf? as n { float_token n }
-  | decdigs floatsuf as n { float_token n }
-  | (decdigs intsuf?) as n { decimal_int_token n }
+  | decdigs '.' decdigs exp? as n { FLOAT (float_of_string n) }
+  | decdigs exp as n { FLOAT (float_of_string n) }
+  | decdigs ('.' decdigs exp?)? ['a'-'z' 'A'-'Z'] alnum* { ERROR "invalid number literal" }
+  | decdigs as n { decimal_int_token n }
   | '_' { UNDERSCORE }
   | alpha alnum* as n {
       match find_keyword n with

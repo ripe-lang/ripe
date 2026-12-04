@@ -4,9 +4,8 @@ let tok_str t =
   let open Ripe.Tokens in
   match t with
   | IDENT s -> "IDENT " ^ s
-  | INT (n, suf) -> "INT " ^ Int64.to_string n ^ Option.value ~default:"" suf
-  | FLOAT (f, suf) ->
-      "FLOAT " ^ string_of_float f ^ Option.value ~default:"" suf
+  | INT n -> "INT " ^ Int64.to_string n
+  | FLOAT f -> "FLOAT " ^ string_of_float f
   | STRING s -> "STRING " ^ String.escaped s
   | SEMI -> "SEMI"
   | EOF -> "EOF"
@@ -21,8 +20,8 @@ let dump_ident i = Ripe.Interner.text i.Ripe.Ast.value
 (* A compact s-expr keeps expr trees free of spans *)
 let rec dump_expr e =
   match e.Ripe.Ast.edesc with
-  | Int (n, suf) -> Int64.to_string n ^ Option.value ~default:"" suf
-  | Float (f, suf) -> string_of_float f ^ Option.value ~default:"" suf
+  | Int n -> Int64.to_string n
+  | Float f -> string_of_float f
   | Bool b -> string_of_bool b
   | Char c -> Ripe.Tokens.show_token (CHAR c)
   | String s -> "\"" ^ s ^ "\""

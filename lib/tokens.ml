@@ -1,8 +1,8 @@
 (* SPDX-License-Identifier: Apache-2.0 *)
 
 type token =
-  | INT of int64 * string option
-  | FLOAT of float * string option
+  | INT of int64
+  | FLOAT of float
   | IDENT of string
   | STRING of string
   | CHAR of int
@@ -100,8 +100,8 @@ let keyword_table =
 let find_keyword name = KeywordTable.find_opt keyword_table name
 
 let show_token = function
-  | INT (n, suf) -> Int64.to_string n ^ Option.value ~default:"" suf
-  | FLOAT (f, suf) -> string_of_float f ^ Option.value ~default:"" suf
+  | INT n -> Int64.to_string n
+  | FLOAT f -> string_of_float f
   | IDENT s -> s
   | STRING s -> "\"" ^ s ^ "\""
   | CHAR c -> (

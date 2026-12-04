@@ -1,4 +1,4 @@
-error: expected declaration
+error: invalid number literal
   at main.rp:1:1
     3scale = fn(n: Int32) -> Int32 {
-    ^ found 3
+    ^~~~~~

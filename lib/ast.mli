@@ -30,8 +30,8 @@ type binop =
 type unop = Neg | Not | BitNot
 
 type expr_desc =
-  | Int of int64 * string option
-  | Float of float * string option
+  | Int of int64
+  | Float of float
   | Bool of bool
   | Char of int
   | String of string

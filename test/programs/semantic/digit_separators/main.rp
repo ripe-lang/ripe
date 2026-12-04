@@ -5,7 +5,7 @@ main = fn -> Int32 {
   d : Int32 = 0b1010_1010;
   e : Int32 = 0o1_7;
   f : Float64 = 1_000.000_1;
-  g : UInt8 = 2_5_5UInt8;
+  g : UInt8 = 2_5_5;
   if a == b && c == 65535 && d == 170 && e == 15 && f > 1000.0 && g == 255 {
     return 9
   };

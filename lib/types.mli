@@ -36,7 +36,6 @@ and func_ty = { sig_params : ty list; sig_ret : ty }
 
 val show_int_kind : int_kind -> string
 val int_kinds : int_kind list
-val int_kind_of_string : string -> int_kind option
 val int_kind_is_unsigned : int_kind -> bool
 val int_kind_size : int_kind -> int
 val int_kind_pos_limit : int_kind -> int64
@@ -44,7 +43,6 @@ val int_kind_neg_limit : int_kind -> int64
 val int_kind_fits : int_kind -> neg:bool -> int64 -> bool
 val show_float_kind : float_kind -> string
 val float_kinds : float_kind list
-val float_kind_of_string : string -> float_kind option
 val float_kind_size : float_kind -> int
 val float_kind_exact_limit : float_kind -> int64
 val pp_adt_kind : Format.formatter -> adt_kind -> unit

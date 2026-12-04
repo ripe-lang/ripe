@@ -53,10 +53,6 @@ let%expect_test "typecheck: int literal a float can't hold exactly" =
     help: write 16777217.0 to round
     |}]
 
-let%expect_test "typecheck: float suffix disagrees with the annotation" =
-  run_src "f = fn() -> Unit { x : Float64 = 1.5Float32; _ = x };";
-  [%expect {| ok |}]
-
 let%expect_test "typecheck: wrong number of arguments" =
   run_src {|
 g = fn() -> Unit {};
@@ -392,16 +388,6 @@ f = fn() -> Int32 {
                            ^~~~~~~~~ expected a literal
     |}]
 
-let%expect_test "typecheck: array size with a suffix" =
-  run_src
-    {|
-f = fn() -> Int32 {
-  a : Array(Int32, 2UInt8) = [1, 2];
-  return a[1]
-};
-|};
-  [%expect {| ok |}]
-
 let%expect_test "typecheck: negative array size" =
   run_src {|
 a : Array(Int32, 0 - 1);
@@ -428,14 +414,14 @@ f = fn(a: Array(Int32, 0 - 1)) -> Unit {};
 
 let%expect_test "typecheck: huge array size" =
   run_src {|
-a : Array(Int32, 9999999999Int64);
+a : Array(Int32, 9999999999);
 |};
   [%expect
     {|
     error: invalid array size
       at <test>:2:18
-        a : Array(Int32, 9999999999Int64);
-                         ^~~~~~~~~~~~~~~ 9999999999 is too large
+        a : Array(Int32, 9999999999);
+                         ^~~~~~~~~~ 9999999999 is too large
     |}]
 
 let%expect_test "typecheck: huge unsigned array size" =
@@ -448,24 +434,6 @@ a : Array(Int32, $cast(UInt64, 0 - 1));
       at <test>:2:18
         a : Array(Int32, $cast(UInt64, 0 - 1));
                          ^~~~~~~~~~~~~~~~~~~~ expected a literal
-    |}]
-
-let%expect_test "typecheck: array size literal with a type suffix" =
-  run_src {|
-a : Array(Int32, 2UInt8);
-|};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: array size literal suffix still range checks" =
-  run_src {|
-a : Array(Int32, 300UInt8);
-|};
-  [%expect
-    {|
-    error: literal out of range
-      at <test>:2:18
-        a : Array(Int32, 300UInt8);
-                         ^~~~~~~~ does not fit in UInt8
     |}]
 
 let%expect_test "typecheck: float array size" =
@@ -2000,40 +1968,6 @@ B = data { a: A };
       at <test>:3:1
         B = data { a: A };
         ^
-    |}]
-
-let%expect_test "typecheck: int literal suffix pins the type" =
-  run_src "f = fn() -> UInt8 { return 200UInt8 };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: int literal suffix that mismatches the target" =
-  run_src "f = fn() -> Unit { x : UInt8 = 5UInt16; _ = x };";
-  [%expect
-    {|
-    error: type mismatch
-      at <test>:1:32
-        f = fn() -> Unit { x : UInt8 = 5UInt16; _ = x };
-                                       ^~~~~~~ expected UInt8, found UInt16
-    |}]
-
-let%expect_test "typecheck: int literal suffix out of range" =
-  run_src "f = fn() -> UInt8 { return 256UInt8 };";
-  [%expect
-    {|
-    error: literal out of range
-      at <test>:1:28
-        f = fn() -> UInt8 { return 256UInt8 };
-                                   ^~~~~~~~ does not fit in UInt8
-    |}]
-
-let%expect_test "typecheck: negative unsigned suffix" =
-  run_src "f = fn() -> Int8 { return -1UInt8 };";
-  [%expect
-    {|
-    error: literal out of range
-      at <test>:1:27
-        f = fn() -> Int8 { return -1UInt8 };
-                                  ^~~~~~~ does not fit in UInt8
     |}]
 
 let%expect_test "typecheck: assignment in condition is not a value" =
@@ -3618,13 +3552,13 @@ f = fn(signed: Int64, unsigned: UInt64) -> Unit {
     |}]
 
 let%expect_test "typecheck: expected loop result does not widen" =
-  run_src "f = fn() -> Int32 { return loop { break 1Int64 } };";
+  run_src "f = fn(big: Int64) -> Int32 { return loop { break big } };";
   [%expect
     {|
     error: type mismatch
-      at <test>:1:41
-        f = fn() -> Int32 { return loop { break 1Int64 } };
-                                                ^~~~~~ expected Int32, found Int64
+      at <test>:1:51
+        f = fn(big: Int64) -> Int32 { return loop { break big } };
+                                                          ^~~ expected Int32, found Int64
     |}]
 
 let%expect_test "typecheck: expected loop rejects a bare break" =
@@ -3675,7 +3609,7 @@ f = fn(small: Int8, index: UInt8) -> Int64 {
   negative : Int64 = -small;
   values : Array(Int32, 2) = [small, small];
   _ = values[index];
-  pattern = match 1Int64 { 1 => small, _ => 0Int64 };
+  pattern = match left { 1 => small, _ => left };
   return left + right + nested + negative + pattern +
       tail(small) + apply(take, small)
 };
@@ -3835,8 +3769,8 @@ main = fn -> Int32 { 0 };
                          ^~ expected a literal
     |}]
 
-let%expect_test "typecheck: array size negative suffix" =
-  run_src {|a : Array(Int32, -1Int32);
+let%expect_test "typecheck: array size negative literal" =
+  run_src {|a : Array(Int32, -1);
 
 main = fn -> Int32 { 0 };
 |};
@@ -3844,27 +3778,27 @@ main = fn -> Int32 { 0 };
     {|
     error: invalid array size
       at <test>:1:18
-        a : Array(Int32, -1Int32);
-                         ^~~~~~~ -1 is negative
+        a : Array(Int32, -1);
+                         ^~ expected a literal
     |}]
 
 let%expect_test "typecheck: array size too large" =
   run_src
-    {|a : Array(Int32, 18446744073709551615UInt64);
-b : Array(Int32, 3000000000UInt64);
+    {|a : Array(Int32, 18446744073709551615);
+b : Array(Int32, 3000000000);
 
 main = fn -> Int32 { 0 };
 |};
   [%expect
     {|
-    error: invalid array size
+    error: literal out of range
       at <test>:1:18
-        a : Array(Int32, 18446744073709551615UInt64);
-                         ^~~~~~~~~~~~~~~~~~~~~~~~~~ 18446744073709551615 is too large
+        a : Array(Int32, 18446744073709551615);
+                         ^~~~~~~~~~~~~~~~~~~~ does not fit in Int
     error: invalid array size
       at <test>:2:18
-        b : Array(Int32, 3000000000UInt64);
-                         ^~~~~~~~~~~~~~~~ 3000000000 is too large
+        b : Array(Int32, 3000000000);
+                         ^~~~~~~~~~ 3000000000 is too large
     |}]
 
 let%expect_test "typecheck: enum size reads itself" =

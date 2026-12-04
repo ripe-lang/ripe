@@ -299,28 +299,6 @@ let%expect_test "typred: negation takes numbers and bitnot takes integers" =
     not Char = true
     |}]
 
-let%expect_test "typred: an unknown suffix falls back to the default kind" =
-  let show s =
-    Printf.printf "%s -> %s %s\n" s
-      (show_int_kind (Typred.suffix_kind s))
-      (show_float_kind (Typred.float_suffix_kind s))
-  in
-  show "Int8";
-  show "UInt64";
-  show "USize";
-  show "Float32";
-  show "";
-  show "nonsense";
-  [%expect
-    {|
-    Int8 -> I8 F64
-    UInt64 -> U64 F64
-    USize -> Usize F64
-    Float32 -> I32 F32
-     -> I32 F64
-    nonsense -> I32 F64
-    |}]
-
 let%expect_test "typred: only integers and errors count as integer" =
   let show ty = print_unary_pred "integer" ty (Typred.is_integer ty) in
   show (TInt I8);
