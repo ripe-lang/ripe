@@ -1,3 +1,4 @@
+// BROKEN: pass the cli
 P = data { x: Int32 }
 main = fn -> Int32 {
   p = P.{  x = 1 }
