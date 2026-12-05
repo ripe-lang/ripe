@@ -1,8 +1,0 @@
-main = fn() -> Int32 {
-  n : Int32 = 17;
-  q : Int32 = n / 5 % 3;
-  bits : Int32 = (n | 1) ^ (n << 2) >> 1 & ~0;
-  b : Bool = !(n <= 2) && (n >= 3 || n != 4);
-  if b { return q + bits };
-  return 0
-};

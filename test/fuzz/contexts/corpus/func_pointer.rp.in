@@ -1,5 +1,0 @@
-twice = fn(n: Int32) -> Int32 { return n * 2 };
-main = fn() -> Int32 {
-  f : (Int32) -> Int32 = twice;
-  return f(4)
-};

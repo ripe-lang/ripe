@@ -1,7 +1,0 @@
-twice = fn(n: Int32) -> Int32 { return n * 2 };
-main = fn() -> Int32 {
-  f : (Int32) -> Int32 = twice;
-  g : extern "C" (Int32) -> Int32 = $cast(extern "C" (Int32) -> Int32, f);
-  n : Int32 = $cast(Int32, $cast(UInt32, 3));
-  return f(n) + (f)(1) + g(1)
-};

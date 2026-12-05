@@ -1,8 +1,0 @@
-main = fn() -> Int32 {
-  n : Int32 = 0;
-  {
-    m : Int32 = 2;
-    n = n + m
-  };
-  return n
-};

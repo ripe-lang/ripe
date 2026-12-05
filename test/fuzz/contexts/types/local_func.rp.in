@@ -1,4 +1,0 @@
-main = fn() -> Int32 {
-  g = fn(a: %%T%%) -> Int32 { return 0 };
-  return g(%%L%%)
-};

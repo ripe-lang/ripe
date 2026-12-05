@@ -1,7 +1,0 @@
-spin = fn() -> Never { loop {} };
-take = fn(n: Never) -> Int32 { return 0 };
-Hole = data { a: Never };
-main = fn() -> Int32 {
-  n = if false { spin() } else { 1 };
-  return n
-};

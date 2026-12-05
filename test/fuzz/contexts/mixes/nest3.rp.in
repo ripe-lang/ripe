@@ -1,3 +1,0 @@
-f = fn() -> Int32 { t : Array(Int32, 2) = [1, 2];
-  return (t%%D%%0] + 1) };
-main = fn() -> Int32 { return f() };

@@ -1,8 +1,0 @@
-add : (_, Int32) -> _ = fn(x: Int32, y) -> Int32 { return x + y };
-gs : Array(Int32, _) = [1, 2, 3];
-main = fn() -> Int32 {
-  xs : Array(_, 2) = [4, 5];
-  f : (Int32, _) -> Int32 = add;
-  small : UInt8 = $cast(_, gs[0]);
-  return f(xs[1], $cast(_, small))
-};

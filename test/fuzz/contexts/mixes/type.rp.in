@@ -1,2 +1,0 @@
-f = fn(a: %%D%%3]Int32) -> Int32 { return 0 };
-main = fn() -> Int32 { return 0 };

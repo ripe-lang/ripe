@@ -1,2 +1,0 @@
-G : %%T%% = %%L%%;
-main = fn() -> Int32 { return 0 };

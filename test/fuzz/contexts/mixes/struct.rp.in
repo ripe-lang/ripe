@@ -1,3 +1,0 @@
-S = data %%D%% x: Int32 };
-main = fn() -> Int32 { v = S.{ 1 };
-  return v.x };

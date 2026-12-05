@@ -25,12 +25,6 @@ PROG = "prog"
 JOBS = int(os.environ.get("JOBS", os.cpu_count() or 1))
 CHUNK = 64
 
-CONTEXT_DIR = os.path.join(FUZZ_DIR, "contexts")
-CONTEXT_SUFFIX = ".rp.in"
-PLACEHOLDER = "%%D%%"
-
-DELIMS = "()[]{}"
-
 RUN_TIMEOUT = 10
 CLEAN_EXITS = (0, 1, 2)
 CASCADE_LIMIT = 8
@@ -52,20 +46,6 @@ def clean():
 
 os.makedirs(RUN, exist_ok=True)
 atexit.register(clean)
-
-
-def contexts(name):
-    d = os.path.join(CONTEXT_DIR, name)
-    out = []
-
-    for fn in sorted(os.listdir(d)):
-        if not fn.endswith(CONTEXT_SUFFIX):
-            continue
-
-        with open(os.path.join(d, fn)) as f:
-            out.append((fn[: -len(CONTEXT_SUFFIX)], f.read()))
-
-    return out
 
 
 def workdir():
@@ -111,14 +91,6 @@ def each(cases, argv=None, work=one):
 
     with multiprocessing.Pool(JOBS) as pool:
         yield from pool.imap(work, jobs, CHUNK)
-
-
-def substitute(name, subs):
-    subs = list(subs)
-
-    for n, t in contexts(name):
-        for s in subs:
-            yield "ctx=%s sub=%r" % (n, s), t.replace(PLACEHOLDER, s), None
 
 
 def err_count(out):

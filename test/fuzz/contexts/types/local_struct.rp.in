@@ -1,5 +1,0 @@
-main = fn() -> Int32 {
-  S = data { a: %%T%% };
-  v = S.{ %%L%% };
-  return 0
-};

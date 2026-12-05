@@ -1,4 +1,0 @@
-main = fn() -> Int32 {
-  %%D%%;
-  return n
-};

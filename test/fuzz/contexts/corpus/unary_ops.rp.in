@@ -1,4 +1,0 @@
-main = fn() -> Int32 {
-  n : Int32 = -5;
-  return +n + -n + ~n + 6
-};

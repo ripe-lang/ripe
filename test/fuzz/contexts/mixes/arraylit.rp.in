@@ -1,2 +1,0 @@
-t : Array(Int32, 3) = %%D%%1, 2, 3];
-main = fn() -> Int32 { return t[0] };

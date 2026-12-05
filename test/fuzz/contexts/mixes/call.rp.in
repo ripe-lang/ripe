@@ -1,3 +1,0 @@
-g = fn(a: Int32) -> Int32 { return a };
-f = fn() -> Int32 { return g%%D%%1) };
-main = fn() -> Int32 { return f() };
