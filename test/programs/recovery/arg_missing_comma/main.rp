@@ -1,2 +1,2 @@
-add = fn(a: Int32, b: Int32) -> Int32 { return a + b };
-main = fn -> Int32 { return add(1 2) };
+add = fn(a: Int32, b: Int32) -> Int32 { return a + b }
+main = fn -> Int32 { return add(1 2) }

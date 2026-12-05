@@ -1,2 +1,2 @@
-apply = fn(f: (Int32) -> Int32, v: Int32) -> Int32 => f(v);
-main = fn -> Int32 { apply(fn(a) => a + 1, 6) };
+apply = fn(f: (Int32) -> Int32, v: Int32) -> Int32 => f(v)
+main = fn -> Int32 { apply(fn(a) => a + 1, 6) }

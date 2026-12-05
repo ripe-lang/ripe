@@ -1,7 +1,7 @@
 Pair = data {
   x: Int32,
   y: Int32,
-};
+}
 
 choose = fn(flag: Bool) -> Pair {
   if flag {
@@ -9,10 +9,10 @@ choose = fn(flag: Bool) -> Pair {
   } else {
     return Pair.{ x = 3, y = 4 }
   }
-};
+}
 
 main = fn -> Int32 {
-  left = choose(true);
-  right = choose(false);
+  left = choose(true)
+  right = choose(false)
   return left.x + left.y + right.x + right.y
-};
+}

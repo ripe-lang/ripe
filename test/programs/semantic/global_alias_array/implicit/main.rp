@@ -1,7 +1,7 @@
-Row = Array(Int32, 3);
+Row = Array(Int32, 3)
 
-g : Row = [1, 2, 3];
+g : Row = [1, 2, 3]
 
 main = fn -> Int32 {
   return g[0] + g[1] + g[2]
-};
+}

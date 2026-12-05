@@ -1,4 +1,4 @@
 error: type mismatch
   at main.rp:1:16
-    times : Type = fn(x: Int32, y: Int32) -> Int32 => x * y;
+    times : Type = fn(x: Int32, y: Int32) -> Int32 => x * y
                    ^~ expected Type, found (Int32, Int32) -> Int32

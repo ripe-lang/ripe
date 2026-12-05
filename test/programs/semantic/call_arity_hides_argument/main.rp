@@ -1,7 +1,7 @@
 g = fn(a: Int32) -> Int32 {
   return a
-};
+}
 
 main = fn -> Int32 {
   return g(1, $cast(Bool, 1.5))
-};
+}

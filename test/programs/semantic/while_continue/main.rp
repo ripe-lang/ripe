@@ -1,10 +1,10 @@
 main = fn -> Int32 {
-  i : Int32 = 0;
-  sum : Int32 = 0;
+  i : Int32 = 0
+  sum : Int32 = 0
   while i < 10 {
-    i += 1;
-    if i == 5 { continue };
+    i += 1
+    if i == 5 { continue }
     sum += i
-  };
+  }
   return sum
-};
+}

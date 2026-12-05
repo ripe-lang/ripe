@@ -1,8 +1,8 @@
 main = fn -> Int32 {
   handler : (Int32) -> Int32 = {
-    increment = fn(value: Int32) -> Int32 { value + 1 };
+    increment = fn(value: Int32) -> Int32 { value + 1 }
     increment
-  };
+  }
 
   return handler(21)
-};
+}

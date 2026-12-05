@@ -3,10 +3,10 @@ pick = fn(a: Bool, b: Bool) -> Int {
     if b { 10 } else { return 1 }
   } else {
     20
-  };
+  }
   return y
-};
+}
 
 main = fn -> Int {
   return pick(true, true)
-};
+}

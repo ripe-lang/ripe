@@ -1,7 +1,7 @@
 error: expected `)`
   at main.rp:1:13
-    f = fn(a: (b: Int32) -> Int32) -> Int32 { return 0 };
+    f = fn(a: (b: Int32) -> Int32) -> Int32 { return 0 }
                 ^ found :
   at main.rp:1:11
-    f = fn(a: (b: Int32) -> Int32) -> Int32 { return 0 };
+    f = fn(a: (b: Int32) -> Int32) -> Int32 { return 0 }
               ^ to match this `(`

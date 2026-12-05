@@ -1,5 +1,5 @@
 main = fn -> Int32 {
-  f : Float64 = 2.5;
-  g : Float64 = f * 2.0;
+  f : Float64 = 2.5
+  g : Float64 = f * 2.0
   return $cast(Int32, g)
-};
+}

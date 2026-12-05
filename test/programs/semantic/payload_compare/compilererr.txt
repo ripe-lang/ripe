@@ -1,8 +1,4 @@
-error: invalid operand
-  at main.rp:7:16
-      x : Bool = a == Shape.Empty; _ = x;
-                   ^~ cannot apply `==` to Shape
-error: invalid operand
-  at main.rp:8:9
-      y = b != b; _ = y;
-            ^~ cannot apply `!=` to Other
+error: expected `;`
+  at main.rp:7:31
+      x : Bool = a == Shape.Empty _ = x
+                                  ^ found _

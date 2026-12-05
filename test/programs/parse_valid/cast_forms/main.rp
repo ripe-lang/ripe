@@ -1,17 +1,17 @@
-h = fn(a: Int32) -> Int32 { return a };
-Pt = data { x: Int32, y: Int32 };
-Word = Int32;
+h = fn(a: Int32) -> Int32 { return a }
+Pt = data { x: Int32, y: Int32 }
+Word = Int32
 main = fn -> Int32 {
-  n : Int32 = $cast(Int32, $cast(UInt32, 3));
-  m : UInt32 = 3;
-  w : Int32 = $cast(Int32, m);
-  b : UInt8 = $cast(UInt8, 300);
-  f : Float64 = $cast(Float64, 3);
-  c : Char = $cast(Char, 65);
-  a : Word = $cast(Word, 1);
-  fp : (Int32) -> Int32 = h;
-  ep : (Int32) -> Int32 = $cast((Int32) -> Int32, fp);
-  scalars : Int32 = n + w + $cast(Int32, b) + $cast(Int32, f) + $cast(Int32, c) + a + $cast(Int32, true);
-  calls : Int32 = fp(1) + (fp)(1) + ep(1);
+  n : Int32 = $cast(Int32, $cast(UInt32, 3))
+  m : UInt32 = 3
+  w : Int32 = $cast(Int32, m)
+  b : UInt8 = $cast(UInt8, 300)
+  f : Float64 = $cast(Float64, 3)
+  c : Char = $cast(Char, 65)
+  a : Word = $cast(Word, 1)
+  fp : (Int32) -> Int32 = h
+  ep : (Int32) -> Int32 = $cast((Int32) -> Int32, fp)
+  scalars : Int32 = n + w + $cast(Int32, b) + $cast(Int32, f) + $cast(Int32, c) + a + $cast(Int32, true)
+  calls : Int32 = fp(1) + (fp)(1) + ep(1)
   return scalars + calls
-};
+}

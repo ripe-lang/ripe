@@ -1,4 +1,4 @@
-error: expected expression
-  at main.rp:2:9
-      x = 5;;
-            ^ found ;
+error: type mismatch
+  at main.rp:3:3
+      x
+      ^ expected Int32, found Int

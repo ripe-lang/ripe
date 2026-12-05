@@ -1,16 +1,16 @@
-Color = data { Red, Green, Blue };
+Color = data { Red, Green, Blue }
 
-paint = fn(c: Color) -> Int => if c == .Blue { 4 } else { 1 };
-pick = fn -> Color { return .Green };
+paint = fn(c: Color) -> Int => if c == .Blue { 4 } else { 1 }
+pick = fn -> Color { return .Green }
 
 main = fn -> Int {
-  c : Color = .Green;
-  cs : Array(Color, 2) = [.Red, .Blue];
+  c : Color = .Green
+  cs : Array(Color, 2) = [.Red, .Blue]
   n = match c {
     .Red => 1,
     .Green => 10,
     .Blue => 100,
-  };
-  same = if .Green == c { 1 } else { 0 };
+  }
+  same = if .Green == c { 1 } else { 0 }
   n + paint(.Blue) + paint(cs[1]) + same + (if pick() == .Green { 1 } else { 0 })
-};
+}

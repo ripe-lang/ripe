@@ -1,10 +1,10 @@
-f : _ = fn() -> Int32 => { return 3 };
+f : _ = fn() -> Int32 => { return 3 }
 
-g : _ = fn() -> Int32 => { return 4 };
+g : _ = fn() -> Int32 => { return 4 }
 
 main : _ = fn() -> Int32 => {
-  h : _ = f;
-  r1 : _ = h();
-  h = g;
+  h : _ = f
+  r1 : _ = h()
+  h = g
   return r1 + h()
-};
+}

@@ -1,11 +1,11 @@
-Pt = data { x: Int, y: Int };
+Pt = data { x: Int, y: Int }
 
 main = fn -> Int {
   p = {
-    scale = 3;
+    scale = 3
     Pt.{ x = 2 * scale, y = 5 * scale }
-  };
-  if p.x != 6 { return 100 };
-  if p.y != 15 { return 101 };
+  }
+  if p.x != 6 { return 100 }
+  if p.y != 15 { return 101 }
   return 0
-};
+}

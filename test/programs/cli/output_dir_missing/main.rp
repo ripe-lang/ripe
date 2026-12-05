@@ -1,4 +1,3 @@
-// BROKEN: waiting on the x86 backend
 main = fn -> Int32 {
   return 0
-};
+}

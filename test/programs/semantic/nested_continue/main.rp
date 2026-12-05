@@ -1,11 +1,11 @@
 main = fn -> Int {
-  s : Int = 0;
+  s : Int = 0
   for i = 0..3 {
     for j = 0..4 {
-      if j == 1 { continue };
+      if j == 1 { continue }
       s += 1
-    };
+    }
     s += i
-  };
+  }
   return s
-};
+}

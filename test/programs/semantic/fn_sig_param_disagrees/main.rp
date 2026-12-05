@@ -1,4 +1,4 @@
-add : (Int32, Int32) -> Int32 = fn(x: String, y: Int32) => y;
+add : (Int32, Int32) -> Int32 = fn(x: String, y: Int32) => y
 main = fn -> Unit {
   sub : (Int32, Int32) -> Int32 = fn(x: String, y: Int32) => y
-};
+}

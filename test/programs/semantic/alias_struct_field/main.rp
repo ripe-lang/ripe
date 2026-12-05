@@ -1,8 +1,8 @@
-Meters = Int32;
+Meters = Int32
 
-Line = data { start: Meters, stop: Meters };
+Line = data { start: Meters, stop: Meters }
 
 main = fn -> Int32 {
-  l : Line = Line.{ start = 3, stop = 10 };
+  l : Line = Line.{ start = 3, stop = 10 }
   return l.stop - l.start
-};
+}

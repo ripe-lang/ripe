@@ -1,13 +1,13 @@
 main = fn -> Int32 {
   first = {
-    value = fn -> Int32 { 8 };
+    value = fn -> Int32 { 8 }
     value()
-  };
+  }
 
   second = {
-    value = fn -> Int32 { 10 };
+    value = fn -> Int32 { 10 }
     value()
-  };
+  }
 
   return first + second
-};
+}

@@ -5,12 +5,12 @@ digit = fn(c: Char) -> Int32 {
     'z' => 26,
     _ => -1,
   }
-};
+}
 
 main = fn -> Int32 {
-  if digit('0') != 0 { return 100 };
-  if digit('1') != 1 { return 101 };
-  if digit('z') != 26 { return 102 };
-  if digit('q') != -1 { return 103 };
+  if digit('0') != 0 { return 100 }
+  if digit('1') != 1 { return 101 }
+  if digit('z') != 26 { return 102 }
+  if digit('q') != -1 { return 103 }
   return 0
-};
+}

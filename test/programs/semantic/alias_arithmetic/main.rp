@@ -1,8 +1,8 @@
-Meters = Int32;
+Meters = Int32
 
 main = fn -> Int32 {
-  a : Meters = 5;
-  b : Int32 = 3;
-  c : Meters = a + b;
+  a : Meters = 5
+  b : Int32 = 3
+  c : Meters = a + b
   return c + 2
-};
+}

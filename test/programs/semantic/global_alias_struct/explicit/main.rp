@@ -1,9 +1,9 @@
-Point : Type = data { x: Int32, y: Int32 };
+Point : Type = data { x: Int32, y: Int32 }
 
-Pt : Type = Point;
+Pt : Type = Point
 
-g : Pt = Point.{ x = 2, y = 3 };
+g : Pt = Point.{ x = 2, y = 3 }
 
 main : () -> Int32 = fn() => {
   return g.x + g.y
-};
+}

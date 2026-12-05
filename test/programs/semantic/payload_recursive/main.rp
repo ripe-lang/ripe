@@ -1,6 +1,6 @@
-List : Type = data { Nil, Cons(Int32, List) };
-Tree = data { Leaf, Node(Tree, Tree) };
+List : Type = data { Nil, Cons(Int32, List) }
+Tree = data { Leaf, Node(Tree, Tree) }
 
 main = fn -> Int32 {
   0
-};
+}

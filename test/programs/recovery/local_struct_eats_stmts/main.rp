@@ -3,7 +3,7 @@ main = fn -> Int32 {
   Point = data {
     x: Int32,
 
-  a : Int32 = 1;
-  b : Int32 = 2;
+  a : Int32 = 1
+  b : Int32 = 2
   return a + b
-};
+}

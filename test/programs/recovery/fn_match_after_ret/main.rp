@@ -1,1 +1,1 @@
-g : (Int32) -> Int32 = fn -> Int32 match { _ => 1 };
+g : (Int32) -> Int32 = fn -> Int32 match { _ => 1 }

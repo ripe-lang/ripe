@@ -1,12 +1,4 @@
-error: type mismatch
-  at main.rp:5:12
-      n = take(Point); _ = n;
-               ^~~~~ expected Point, found Type
-error: invalid operand
-  at main.rp:6:8
-      if 1 == Point { return 1 };
-           ^~ cannot apply `==` to Int and Type
-error: no variant
-  at main.rp:7:13
-      m = Point.x; _ = m;
-                ^ on struct Point
+error: expected `;`
+  at main.rp:5:19
+      n = take(Point) _ = n
+                      ^ found _

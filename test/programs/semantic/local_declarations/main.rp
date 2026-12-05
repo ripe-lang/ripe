@@ -1,29 +1,29 @@
 main = fn -> Int32 {
   first = {
-    p = Point.{ x = 3 };
-    Point = data { x: Int32 };
+    p = Point.{ x = 3 }
+    Point = data { x: Int32 }
     p.x
-  };
+  }
 
   second = {
-    Point = data { x: Int32, y: Int32 };
-    p = Point.{ x = 1, y = 5 };
+    Point = data { x: Int32, y: Int32 }
+    p = Point.{ x = 1, y = 5 }
     p.y
-  };
+  }
 
   add = fn(x: Coord, y: Coord) -> Coord {
     plus(x, y)
-  };
+  }
 
   plus = fn(x: Coord, y: Coord) -> Coord {
     x + y
-  };
+  }
 
   count = fn(n: Coord) -> Coord {
     if n == 0 { 0 } else { 1 + count(n - 1) }
-  };
+  }
 
-  Coord = Int32;
-  offset : Coord = 4;
+  Coord = Int32
+  offset : Coord = 4
   return add(first + second, offset) + count(3)
-};
+}

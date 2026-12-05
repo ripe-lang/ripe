@@ -1,6 +1,6 @@
-base : Int32 = 21;
+base : Int32 = 21
 
 main = fn -> Int32 {
-  read = fn -> Int32 { base };
+  read = fn -> Int32 { base }
   return read()
-};
+}

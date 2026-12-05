@@ -1,7 +1,6 @@
-// BROKEN: waiting on generic data
-twice = fn(n: Int32) -> Int32 { return n * 2 };
+twice = fn(n: Int32) -> Int32 { return n * 2 }
 main = data() -> Int32 {
-  f : (Int32) -> Int32 = twice;
-  g : (Int32) -> Int32 = twice;
+  f : (Int32) -> Int32 = twice
+  g : (Int32) -> Int32 = twice
   return f(1)
 }

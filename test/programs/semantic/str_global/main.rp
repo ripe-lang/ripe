@@ -1,13 +1,13 @@
-Box = data { text: String, value: Int32 };
+Box = data { text: String, value: Int32 }
 
-G : String = "global";
-M : String = "mutable";
-B : Box = Box.{ text = "boxed", value = 7 };
-E : String = "";
+G : String = "global"
+M : String = "mutable"
+B : Box = Box.{ text = "boxed", value = 7 }
+E : String = ""
 
 main = fn -> Int32 {
-  total : USize = G.len + M.len + B.text.len + E.len;
-  m : String = "changed";
-  total = total + m.len;
+  total : USize = G.len + M.len + B.text.len + E.len
+  m : String = "changed"
+  total = total + m.len
   return $cast(Int32, total + $cast(USize, B.value))
-};
+}

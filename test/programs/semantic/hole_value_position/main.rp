@@ -1,5 +1,5 @@
 main = fn -> Unit {
-  x = _; _ = x;
+  x = _ _ = x
   buf : Array(UInt8, 4) = _
   _ = buf
-};
+}

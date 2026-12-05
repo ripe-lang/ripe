@@ -1,5 +1,5 @@
 main = fn -> Int {
-  n : Int = 0;
-  _ = { for i = 0..3 { n = n + i } };
+  n : Int = 0
+  _ = { for i = 0..3 { n = n + i } }
   n
-};
+}

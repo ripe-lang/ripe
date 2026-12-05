@@ -1,17 +1,17 @@
 main = fn -> Int {
-  n = 0;
-  seen = 0;
+  n = 0
+  seen = 0
   for :a i = 0..3 {
     for :b j = 0..3 {
       for k = 0..3 {
-        if k == 1 { continue :b };
-        if j == 2 { continue :a };
-        if i == 2 { break :a };
-        n += 1;
+        if k == 1 { continue :b }
+        if j == 2 { continue :a }
+        if i == 2 { break :a }
+        n += 1
         seen = seen * 1000 + i * 100 + j * 10 + k
       }
     }
-  };
-  if seen != 10100110 { return 100 };
+  }
+  if seen != 10100110 { return 100 }
   return n
-};
+}

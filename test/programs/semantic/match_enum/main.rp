@@ -1,4 +1,4 @@
-Color = data { Red, Green, Blue };
+Color = data { Red, Green, Blue }
 
 code = fn(c: Color) -> Int32 {
   return match c {
@@ -6,11 +6,11 @@ code = fn(c: Color) -> Int32 {
     Color.Green => 20,
     Color.Blue => 30,
   }
-};
+}
 
 main = fn -> Int32 {
-  if code(Color.Red) != 10 { return 100 };
-  if code(Color.Green) != 20 { return 101 };
-  if code(Color.Blue) != 30 { return 102 };
+  if code(Color.Red) != 10 { return 100 }
+  if code(Color.Green) != 20 { return 101 }
+  if code(Color.Blue) != 30 { return 102 }
   return 0
-};
+}

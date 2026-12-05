@@ -1,6 +1,6 @@
 // BROKEN: a local ` = ` value doesn't parse yet (the Lambdas don't capture rule)
 main = fn -> Int32 {
-  K = 3;
-  scale = fn(v: Int32) -> Int32 => v * K;
+  K = 3
+  scale = fn(v: Int32) -> Int32 => v * K
   scale(2)
-};
+}

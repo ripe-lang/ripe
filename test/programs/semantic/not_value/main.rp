@@ -1,8 +1,8 @@
 main = fn -> Int32 {
-  t : Bool = true;
-  a = !t;
-  b = !a;
-  if a { return 1 };
-  if b { return 5 };
+  t : Bool = true
+  a = !t
+  b = !a
+  if a { return 1 }
+  if b { return 5 }
   0
-};
+}

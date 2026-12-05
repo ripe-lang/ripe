@@ -1,8 +1,8 @@
 main = fn -> Int32 {
   msg = {
-    n = 6;
+    n = 6
     n * 7
-  };
-  if msg != 42 { return 100 };
+  }
+  if msg != 42 { return 100 }
   return 0
-};
+}

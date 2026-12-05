@@ -1,11 +1,11 @@
 main = fn -> Int {
-  i = 0;
+  i = 0
   found = loop :outer {
-    j = 0;
+    j = 0
     loop {
-      j += 1;
+      j += 1
       if j == 4 { break :outer i * 100 + j }
     }
-  };
+  }
   return found
-};
+}

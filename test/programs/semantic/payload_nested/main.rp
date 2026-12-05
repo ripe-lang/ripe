@@ -1,5 +1,5 @@
-Shape : Type = data { Circle(Int32), Rect(Int32, Int32), Empty };
-Opt = data { Some(Shape), None };
+Shape : Type = data { Circle(Int32), Rect(Int32, Int32), Empty }
+Opt = data { Some(Shape), None }
 
 score = fn(o: Opt) -> Int32 {
   match o {
@@ -8,12 +8,12 @@ score = fn(o: Opt) -> Int32 {
     .Some(_) => 1,
     .None => 0,
   }
-};
+}
 
 main = fn -> Int32 {
-  a : Opt = Opt.Some(Shape.Rect(2, 5));
-  b = Opt.Some(.Circle(3));
-  c : Opt = .Some(.Empty);
-  d = Opt.None;
+  a : Opt = Opt.Some(Shape.Rect(2, 5))
+  b = Opt.Some(.Circle(3))
+  c : Opt = .Some(.Empty)
+  d = Opt.None
   score(a) + score(b) + score(c) + score(d)
-};
+}

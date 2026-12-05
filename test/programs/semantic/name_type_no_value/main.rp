@@ -1,5 +1,5 @@
 // BROKEN: reading a name before its later write isn't caught yet (the Bindings rule)
 main = fn -> Int32 {
-  counter : Int32; _ = counter;
+  counter : Int32 _ = counter
   return 0
-};
+}

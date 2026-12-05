@@ -1,4 +1,4 @@
 error: cannot infer type
   at main.rp:1:8
-    f = fn(Int32) -> Int32 { return 0 };
+    f = fn(Int32) -> Int32 { return 0 }
            ^~~~~

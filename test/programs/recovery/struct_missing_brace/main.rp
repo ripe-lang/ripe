@@ -1,6 +1,6 @@
 // BROKEN: waiting on the new parser recovery
-Point = data x: Int32; y: Int32 };
+Point = data x: Int32 y: Int32 }
 main = fn -> Int32 {
-  p = Point.{ 5, 4 };
+  p = Point.{ 5, 4 }
   return p.x
-};
+}

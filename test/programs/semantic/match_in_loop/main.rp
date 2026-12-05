@@ -1,25 +1,25 @@
 main = fn -> Int32 {
-  total = 0;
-  i = 0;
+  total = 0
+  i = 0
   while i < 8 {
-    i += 1;
+    i += 1
     match i % 3 {
       0 => continue,
       1 => { total += 10 },
       _ => { total += 1 }
-    };
+    }
     total += 100
-  };
-  last = 0;
-  j = 0;
+  }
+  last = 0
+  j = 0
   loop {
-    j += 1;
+    j += 1
     match j % 4 {
       0 => break,
       _ => { last = j }
     }
-  };
-  if total != 633 { return 100 };
-  if last != 3 { return 101 };
+  }
+  if total != 633 { return 100 }
+  if last != 3 { return 101 }
   return 0
-};
+}

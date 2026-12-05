@@ -1,10 +1,10 @@
-E = data { A(Int), B };
-F = data { C(E), D };
+E = data { A(Int), B }
+F = data { C(E), D }
 
 main = fn -> Int {
-  e : E = .A(1);
-  f : F = .C(.B);
-  a = match e { .A(1) => 1, _ => 0 };
-  b = match f { .C(.B) => 2, _ => 0 };
+  e : E = .A(1)
+  f : F = .C(.B)
+  a = match e { .A(1) => 1, _ => 0 }
+  b = match f { .C(.B) => 2, _ => 0 }
   a + b
-};
+}

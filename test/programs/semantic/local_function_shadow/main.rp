@@ -1,6 +1,6 @@
-value = fn -> Int32 { 1 };
+value = fn -> Int32 { 1 }
 
 main = fn -> Int32 {
-  value = fn -> Int32 { 19 };
+  value = fn -> Int32 { 19 }
   return value()
-};
+}

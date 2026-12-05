@@ -1,5 +1,5 @@
 main = fn -> Int32 {
-  value = fn -> Int32 { 1 };
-  value = fn -> Int32 { 2 };
+  value = fn -> Int32 { 1 }
+  value = fn -> Int32 { 2 }
   return value()
-};
+}

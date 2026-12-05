@@ -1,14 +1,14 @@
-note = fn(seen: Int, v: Int) -> Int { return seen * 10 + v };
+note = fn(seen: Int, v: Int) -> Int { return seen * 10 + v }
 
 main = fn -> Int {
-  i = 0;
-  seen = 0;
-  count = 0;
+  i = 0
+  seen = 0
+  count = 0
   while i < 5 {
-    i += 1;
-    seen = note(seen, if i == 3 { continue } else { i });
+    i += 1
+    seen = note(seen, if i == 3 { continue } else { i })
     count += 1
-  };
-  if seen != 1245 { return 100 };
+  }
+  if seen != 1245 { return 100 }
   return count
-};
+}

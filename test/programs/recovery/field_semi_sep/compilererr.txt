@@ -1,4 +1,4 @@
 error: expected `,` between fields
-  at main.rp:1:24
-    Point = data { x: Int32; y: Int32 };
-                           ^ found ;
+  at main.rp:1:25
+    Point = data { x: Int32 y: Int32 }
+                            ^ found y

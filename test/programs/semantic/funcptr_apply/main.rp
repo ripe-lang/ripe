@@ -1,13 +1,13 @@
-BinOp = (Int32, Int32) -> Int32;
+BinOp = (Int32, Int32) -> Int32
 
-add = fn(a: Int32, b: Int32) -> Int32 { return a + b };
-mul = fn(a: Int32, b: Int32) -> Int32 { return a * b };
+add = fn(a: Int32, b: Int32) -> Int32 { return a + b }
+mul = fn(a: Int32, b: Int32) -> Int32 { return a * b }
 
 apply = fn(f: BinOp, a: Int32, b: Int32) -> Int32 {
   return f(a, b)
-};
+}
 
 main = fn -> Int32 {
-  op : BinOp = mul;
+  op : BinOp = mul
   return apply(op, 6, 7)
-};
+}

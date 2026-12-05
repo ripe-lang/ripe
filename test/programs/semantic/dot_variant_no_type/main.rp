@@ -1,4 +1,4 @@
 main = fn -> Int32 {
-  d = .Blue; _ = d;
+  d = .Blue _ = d
   0
-};
+}

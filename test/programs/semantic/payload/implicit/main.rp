@@ -1,8 +1,8 @@
-Point = data { x: Int32, y: Int32 };
-Shape = data { Circle(Int32), Rect(Point, Int32), Empty };
-Holder = data { s: Shape, n: Int32 };
+Point = data { x: Int32, y: Int32 }
+Shape = data { Circle(Int32), Rect(Point, Int32), Empty }
+Holder = data { s: Shape, n: Int32 }
 
-g : Shape = .Rect(.{1, 2}, 3);
+g : Shape = .Rect(.{1, 2}, 3)
 
 area = fn(s: Shape) -> Int32 {
   match s {
@@ -10,19 +10,19 @@ area = fn(s: Shape) -> Int32 {
     .Rect(p, w) => p.x + p.y + w,
     .Empty => 10,
   }
-};
+}
 
 pick = fn(big: Bool) -> Shape {
-  if big { return .Rect(.{4, 5}, 6) };
+  if big { return .Rect(.{4, 5}, 6) }
   .Circle(2)
-};
+}
 
 main = fn -> Int32 {
-  a = Shape.Circle(3);
-  e = Shape.Empty;
-  shapes = [Shape.Circle(1), Shape.Empty];
-  h = Holder.{ .Circle(5), 1 };
-  mk = Shape.Circle;
+  a = Shape.Circle(3)
+  e = Shape.Empty
+  shapes = [Shape.Circle(1), Shape.Empty]
+  h = Holder.{ .Circle(5), 1 }
+  mk = Shape.Circle
   area(a) + area(e) + area(g) + area(pick(true)) + area(pick(false))
     + area(shapes[0]) + area(shapes[1]) + area(h.s) + area(mk(1))
-};
+}

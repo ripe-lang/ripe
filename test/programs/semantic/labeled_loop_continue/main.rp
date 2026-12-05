@@ -1,16 +1,16 @@
 main = fn -> Int {
-  pairs = 0;
-  rows = 0;
-  seen = 0;
+  pairs = 0
+  rows = 0
+  seen = 0
   for :outer i = 0..4 {
     for j = 0..4 {
-      if j == 2 { continue :outer };
-      seen = seen * 100 + i * 10 + j;
+      if j == 2 { continue :outer }
+      seen = seen * 100 + i * 10 + j
       pairs += 1
-    };
+    }
     rows += 1
-  };
-  if seen != 1101120213031 { return 100 };
-  if rows != 0 { return 101 };
+  }
+  if seen != 1101120213031 { return 100 }
+  if rows != 0 { return 101 }
   return pairs
-};
+}

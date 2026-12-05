@@ -1,5 +1,5 @@
 main = fn -> Int32 {
-  m : Array(Array(Int32, 2), 2) = [[1, 2], [3, 4]];
-  m[1][0] = 7;
+  m : Array(Array(Int32, 2), 2) = [[1, 2], [3, 4]]
+  m[1][0] = 7
   return m[1][0] + m[0][1]
-};
+}

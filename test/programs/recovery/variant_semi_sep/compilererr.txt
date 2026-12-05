@@ -1,4 +1,4 @@
 error: expected `:`
-  at main.rp:1:19
-    Color = data { Red; Green };
-                      ^ found ;
+  at main.rp:1:20
+    Color = data { Red Green }
+                       ^~~~~ found Green

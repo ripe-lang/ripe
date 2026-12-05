@@ -1,8 +1,8 @@
 f = fn(n: Int64) -> Int64 {
-  o = match n { 0 => 2, x => x * 3, };
+  o = match n { 0 => 2, x => x * 3, }
   return o
-};
+}
 
 main = fn -> Int32 {
   return $cast(Int32, f(0) + f(4))
-};
+}

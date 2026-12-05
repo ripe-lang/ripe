@@ -1,2 +1,2 @@
 // BROKEN: waiting on the new parser recovery
-Point = data ( x: Int32 };
+Point = data ( x: Int32 }

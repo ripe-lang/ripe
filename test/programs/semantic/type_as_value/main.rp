@@ -1,9 +1,9 @@
-Point = data { x: Int, y: Int };
-take = fn(p: Point) -> Int { return p.x };
+Point = data { x: Int, y: Int }
+take = fn(p: Point) -> Int { return p.x }
 main = fn -> Int {
-  q = Point;
-  n = take(Point); _ = n;
-  if 1 == Point { return 1 };
-  m = Point.x; _ = m;
+  q = Point
+  n = take(Point) _ = n
+  if 1 == Point { return 1 }
+  m = Point.x _ = m
   return 0
-};
+}

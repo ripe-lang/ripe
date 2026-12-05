@@ -1,10 +1,10 @@
 main = fn -> Int32 {
-  max : Int64 = 9223372036854775807;
-  min : Int64 = -9223372036854775808;
-  wide : Int64 = max - 9223372036854775800;
-  narrow : Int64 = min + 9223372036854775807;
+  max : Int64 = 9223372036854775807
+  min : Int64 = -9223372036854775808
+  wide : Int64 = max - 9223372036854775800
+  narrow : Int64 = min + 9223372036854775807
   if narrow == -1 && $sizeof(Int64) == 8 {
     return $cast(Int32, wide)
-  };
+  }
   return 0
-};
+}

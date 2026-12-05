@@ -4,10 +4,10 @@ pick = fn(flag: Bool) -> Int32 {
     true => 1,
     false => 0,
   }
-};
+}
 
 main = fn -> Int32 {
-  if pick(true) != 1 { return 100 };
-  if pick(false) != 0 { return 101 };
+  if pick(true) != 1 { return 100 }
+  if pick(false) != 0 { return 101 }
   return 0
-};
+}

@@ -2,9 +2,9 @@
 Point = data {
   x: Int32,
 
-helper = fn(n: Int32) -> Int32 { return n };
+helper = fn(n: Int32) -> Int32 { return n }
 
 main = fn -> Int32 {
-  p = Point.{ 5 };
+  p = Point.{ 5 }
   return p.x + helper(1)
-};
+}

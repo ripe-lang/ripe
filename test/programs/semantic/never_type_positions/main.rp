@@ -1,12 +1,12 @@
-spin = fn -> Never { loop {} };
+spin = fn -> Never { loop {} }
 
-Hole = data { a: Never };
+Hole = data { a: Never }
 
-absent : Never = spin();
+absent : Never = spin()
 
 main = fn -> Int32 {
-  n = if false { spin() } else { 7 };
-  if n != 7 { return 100 };
-  if $sizeof(Never) != 0 { return 101 };
+  n = if false { spin() } else { 7 }
+  if n != 7 { return 100 }
+  if $sizeof(Never) != 0 { return 101 }
   return 0
-};
+}

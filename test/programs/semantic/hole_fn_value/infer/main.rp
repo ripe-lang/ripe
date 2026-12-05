@@ -1,6 +1,6 @@
-add : _ = fn(x: Int32, y: Int32) -> Int32 => x + y;
+add : _ = fn(x: Int32, y: Int32) -> Int32 => x + y
 
 main : _ = fn() -> Int32 => {
-  f : (Int32, _) -> _ = add;
+  f : (Int32, _) -> _ = add
   f(5, 6)
-};
+}

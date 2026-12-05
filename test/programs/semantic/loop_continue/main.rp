@@ -1,14 +1,14 @@
 main = fn -> Int {
-  i = 0;
-  s = 0;
-  seen = 0;
+  i = 0
+  s = 0
+  seen = 0
   loop {
-    i += 1;
-    if i > 6 { break };
-    if i % 2 == 0 { continue };
-    s += i;
+    i += 1
+    if i > 6 { break }
+    if i % 2 == 0 { continue }
+    s += i
     seen = seen * 10 + i
-  };
-  if seen != 135 { return 100 };
+  }
+  if seen != 135 { return 100 }
   return s
-};
+}

@@ -1,10 +1,10 @@
-square = fn(x: Int32) -> Int32 { x * x };
+square = fn(x: Int32) -> Int32 { x * x }
 
 add = fn(a: Int32, b: Int32) -> Int32 {
-  s = a + b;
+  s = a + b
   s
-};
+}
 
 main = fn -> Int32 {
   return square(5) + add(3, 4)
-};
+}

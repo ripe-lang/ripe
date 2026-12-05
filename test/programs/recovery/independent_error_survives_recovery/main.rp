@@ -1,7 +1,7 @@
 // BROKEN: waiting on the new parser recovery
 helper = fn(n: Int32) -> Int32
-  a1 : Int32 = n;
+  a1 : Int32 = n
   return a1
-};
-bad = fn -> Int32 { x : Int32 = ; return x };
-main = fn -> Int32 { return helper(2) + bad() };
+}
+bad = fn -> Int32 { x : Int32 =  return x }
+main = fn -> Int32 { return helper(2) + bad() }

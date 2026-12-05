@@ -1,5 +1,5 @@
-Shape = data { Dot, Line, Box };
-Size = data { Small, Large };
+Shape = data { Dot, Line, Box }
+Size = data { Small, Large }
 
 area = fn(shape: Shape, size: Size) -> Int32 {
   return match shape {
@@ -13,12 +13,12 @@ area = fn(shape: Shape, size: Size) -> Int32 {
       Size.Large => 20,
     }
   }
-};
+}
 
 main = fn -> Int32 {
-  if area(Shape.Dot, Size.Small) != 0 { return 100 };
-  if area(Shape.Line, Size.Large) != 2 { return 101 };
-  if area(Shape.Box, Size.Small) != 10 { return 102 };
-  if area(Shape.Box, Size.Large) != 20 { return 103 };
+  if area(Shape.Dot, Size.Small) != 0 { return 100 }
+  if area(Shape.Line, Size.Large) != 2 { return 101 }
+  if area(Shape.Box, Size.Small) != 10 { return 102 }
+  if area(Shape.Box, Size.Large) != 20 { return 103 }
   return 0
-};
+}

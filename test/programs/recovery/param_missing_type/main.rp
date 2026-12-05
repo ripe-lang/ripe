@@ -1,1 +1,1 @@
-add = fn(a: , b: Int32) -> Int32 { return b };
+add = fn(a: , b: Int32) -> Int32 { return b }

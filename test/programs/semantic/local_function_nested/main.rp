@@ -4,16 +4,16 @@ main = fn -> Int32 {
       third = fn(value: Int32) -> Int32 {
         fourth = fn(value: Int32) -> Int32 {
           value + 1
-        };
+        }
 
         fourth(value)
-      };
+      }
 
       third(value)
-    };
+    }
 
     second(value)
-  };
+  }
 
   return first(14)
-};
+}

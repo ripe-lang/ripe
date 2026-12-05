@@ -1,6 +1,6 @@
 // BROKEN: waiting on the new parser recovery
 data 3point { x: Int32 }
 main = fn -> Int32 {
-  p = point.{ 5 };
+  p = point.{ 5 }
   return p.x
-};
+}

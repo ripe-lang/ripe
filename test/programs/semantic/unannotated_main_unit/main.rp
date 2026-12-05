@@ -1,7 +1,7 @@
 announce = fn(s: String) -> Unit {
   _ = s
-};
+}
 
 main = fn -> Unit {
   announce("done")
-};
+}

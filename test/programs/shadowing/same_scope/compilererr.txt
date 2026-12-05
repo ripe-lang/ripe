@@ -1,7 +1,7 @@
 error: already defined
   at main.rp:3:3
-      x : Int32 = x + 4;
+      x : Int32 = x + 4
       ^
   at main.rp:2:3
-      x : Int32 = 1;
+      x : Int32 = 1
       ^ previous definition here

@@ -1,10 +1,10 @@
-Shape : Type = data { Circle(Int32), Empty };
-Other = data { Dot(Int32) };
+Shape : Type = data { Circle(Int32), Empty }
+Other = data { Dot(Int32) }
 
 main = fn -> Int32 {
-  a : Shape = Shape.Circle(1);
-  b = Other.Dot(2);
-  x : Bool = a == Shape.Empty; _ = x;
-  y = b != b; _ = y;
+  a : Shape = Shape.Circle(1)
+  b = Other.Dot(2)
+  x : Bool = a == Shape.Empty _ = x
+  y = b != b _ = y
   0
-};
+}

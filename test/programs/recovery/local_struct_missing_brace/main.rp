@@ -1,11 +1,11 @@
 outer = fn(n: Int32) {
   Inner = data
     a: Int32,
-};
+}
 
-later = fn(n: Int32) -> Int32 { return n };
+later = fn(n: Int32) -> Int32 { return n }
 
 main = fn -> Int32 {
-  outer(1);
+  outer(1)
   return later(2)
-};
+}

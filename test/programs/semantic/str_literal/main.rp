@@ -1,10 +1,10 @@
 take = fn(s: String) -> USize {
   return s.len
-};
+}
 
 main = fn -> Int32 {
-  a : String = "hello";
-  b : String = a;
-  empty : String = "";
+  a : String = "hello"
+  b : String = a
+  empty : String = ""
   return $cast(Int32, a.len + take(b) + take("héllo") + empty.len)
-};
+}

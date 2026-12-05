@@ -1,10 +1,10 @@
 maybe = fn(c: Bool) -> Unit {
-  if c { return };
+  if c { return }
   return
-};
+}
 
 main = fn -> Int32 {
-  maybe(true);
-  maybe(false);
+  maybe(true)
+  maybe(false)
   return 7
-};
+}

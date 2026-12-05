@@ -1,11 +1,11 @@
-State : _ = data { Idle, Busy };
+State : _ = data { Idle, Busy }
 
-start : _ = State.Idle;
-current : _ = State.Idle;
+start : _ = State.Idle
+current : _ = State.Idle
 
 main : _ = fn() -> Int32 => {
-  current = State.Busy;
-  if !(start == State.Idle) { return 100 };
-  if !(current == State.Busy) { return 101 };
+  current = State.Busy
+  if !(start == State.Idle) { return 100 }
+  if !(current == State.Busy) { return 101 }
   return 0
-};
+}

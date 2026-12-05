@@ -1,13 +1,13 @@
 main = fn -> Int {
-  last = 0;
-  i = 0;
+  last = 0
+  i = 0
   while i < 10 {
     v = {
-      if i == 4 { break };
+      if i == 4 { break }
       i * i
-    };
-    last = v;
+    }
+    last = v
     i += 1
-  };
+  }
   return last
-};
+}

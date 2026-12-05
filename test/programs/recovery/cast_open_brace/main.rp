@@ -1,5 +1,5 @@
 // BROKEN: waiting on the new parser recovery
 main = fn -> Int32 {
-  _p = $cast(*{Int32, $cast(USize, 0));
+  _p = $cast(*{Int32, $cast(USize, 0))
   return 0
 }

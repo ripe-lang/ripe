@@ -1,8 +1,8 @@
 main = fn -> Int {
-  base = 10;
+  base = 10
   y = {
-    step = 3;
+    step = 3
     base + step
-  };
+  }
   return y
-};
+}

@@ -1,2 +1,2 @@
-P : Int = data { x: Int };
-T : Type = 5;
+P : Int = data { x: Int }
+T : Type = 5

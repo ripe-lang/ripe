@@ -1,5 +1,5 @@
 // BROKEN: waiting on the new parser recovery
 scale = fn(n: Int32 -> Int32 {
   return n * 2
-};
-main = fn -> Int32 { return scale(2) };
+}
+main = fn -> Int32 { return scale(2) }

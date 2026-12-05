@@ -1,6 +1,6 @@
 // BROKEN: `y = _` in a data literal isn't built yet (the Struct literals rule)
-Point = data { x: Int32, y: Int32 };
+Point = data { x: Int32, y: Int32 }
 main = fn -> Int32 {
-  q = Point.{ x = 7, y = _ };
+  q = Point.{ x = 7, y = _ }
   q.y
-};
+}

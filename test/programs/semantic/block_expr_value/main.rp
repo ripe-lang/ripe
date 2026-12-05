@@ -1,8 +1,8 @@
 main = fn -> Int {
   x = {
-    a = 4;
-    b = 5;
+    a = 4
+    b = 5
     a * b
-  };
+  }
   return x
-};
+}

@@ -1,7 +1,7 @@
 main = fn -> Int32 {
   count = fn(value: Int32) -> Int32 {
     if value == 0 { 0 } else { 1 + count(value - 1) }
-  };
+  }
 
   return count(9)
-};
+}

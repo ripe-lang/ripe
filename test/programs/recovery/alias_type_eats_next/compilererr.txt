@@ -1,4 +1,4 @@
 error: expected `;`
   at main.rp:1:6
-    A = b: Int32;
+    A = b: Int32
          ^ found :

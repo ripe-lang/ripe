@@ -2,16 +2,16 @@
 Pair = data {
   x: Int32,
   y: Int32,
-};
+}
 
 named_after_positional = fn -> Pair {
   return Pair.{ 1, y = 2 }
-};
+}
 
 positional_after_named = fn -> Pair {
   return Pair.{ x = 1, 2 }
-};
+}
 
 main = fn -> Int32 {
   return named_after_positional().x + positional_after_named().x
-};
+}

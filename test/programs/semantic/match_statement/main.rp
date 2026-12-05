@@ -1,18 +1,18 @@
-Level = data { Low, Mid, High };
+Level = data { Low, Mid, High }
 
 rank = fn(level: Level) -> Int32 {
-  code : Int32 = 0;
+  code : Int32 = 0
   match level {
     Level.Low => { code = 1 },
     Level.Mid => { code = 2 },
     Level.High => { code = 3 }
-  };
+  }
   return code
-};
+}
 
 main = fn -> Int32 {
-  if rank(Level.Mid) != 2 { return 100 };
-  if rank(Level.High) != 3 { return 101 };
-  if rank(Level.Low) != 1 { return 102 };
+  if rank(Level.Mid) != 2 { return 100 }
+  if rank(Level.High) != 3 { return 101 }
+  if rank(Level.Low) != 1 { return 102 }
   return 0
-};
+}

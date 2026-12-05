@@ -1,10 +1,10 @@
-Shape = data { Circle(Int32), Empty };
-Other = data { Dot(Int32) };
+Shape = data { Circle(Int32), Empty }
+Other = data { Dot(Int32) }
 
 main = fn -> Int32 {
-  n : Int32 = 3;
-  s = Shape.Empty;
-  a = match n { Shape.Circle(r) => r, _ => 0 };
-  b = match s { Other.Dot(r) => r, _ => 0 };
+  n : Int32 = 3
+  s = Shape.Empty
+  a = match n { Shape.Circle(r) => r, _ => 0 }
+  b = match s { Other.Dot(r) => r, _ => 0 }
   a + b
-};
+}

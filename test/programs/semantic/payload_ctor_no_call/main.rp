@@ -1,7 +1,7 @@
-Shape = data { Circle(Int32), Empty };
+Shape = data { Circle(Int32), Empty }
 
 main = fn -> Int32 {
-  s : Shape = Shape.Circle; _ = s;
-  t : Shape = .Circle; _ = t;
+  s : Shape = Shape.Circle _ = s
+  t : Shape = .Circle _ = t
   0
-};
+}

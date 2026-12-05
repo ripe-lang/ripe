@@ -1,9 +1,9 @@
 main = fn -> Int32 {
-  f : Bool = false;
-  t : Bool = true;
-  n : Int32 = 0;
-  if f || f { return 1 };
-  if f || t { n = n + 2 };
-  if t || f { n = n + 4 };
+  f : Bool = false
+  t : Bool = true
+  n : Int32 = 0
+  if f || f { return 1 }
+  if f || t { n = n + 2 }
+  if t || f { n = n + 4 }
   n
-};
+}

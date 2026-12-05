@@ -1,4 +1,4 @@
 error: wrong number of arguments
   at main.rp:2:29
-    main = fn -> Int32 { return add(1, ) };
+    main = fn -> Int32 { return add(1, ) }
                                 ^~~~~~~~ expected 2 arguments, found 1

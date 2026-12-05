@@ -4,11 +4,11 @@ describe = fn(n: Int32) -> Int32 {
     0 => 100,
     other => other * 2,
   }
-};
+}
 
 main = fn -> Int32 {
-  if describe(0) != 100 { return 100 };
-  if describe(3) != 6 { return 101 };
-  if describe(-4) != -8 { return 102 };
+  if describe(0) != 100 { return 100 }
+  if describe(3) != 6 { return 101 }
+  if describe(-4) != -8 { return 102 }
   return 0
-};
+}

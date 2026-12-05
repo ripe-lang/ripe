@@ -1,8 +1,8 @@
-BinOp = (Int32, Int32) -> Int32;
+BinOp = (Int32, Int32) -> Int32
 
-add = fn(a: Int32, b: Int32) -> Int32 { return a + b };
+add = fn(a: Int32, b: Int32) -> Int32 { return a + b }
 
 main = fn -> Int32 {
-  op : BinOp = add;
+  op : BinOp = add
   return op(2, 3)
-};
+}

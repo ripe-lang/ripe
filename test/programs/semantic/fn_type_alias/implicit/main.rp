@@ -1,4 +1,4 @@
-Op = (Int32) -> Int32;
-double : Op = fn(a) => a * 2;
-triple : Op = fn(a) => a * 3;
-main = fn -> Int32 { double(3) + triple(1) };
+Op = (Int32) -> Int32
+double : Op = fn(a) => a * 2
+triple : Op = fn(a) => a * 3
+main = fn -> Int32 { double(3) + triple(1) }

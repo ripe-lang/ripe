@@ -1,7 +1,7 @@
-point = data { x: Int32, y: Int32 };
+point = data { x: Int32, y: Int32 }
 
-point = point.{ 3, 4 };
+point = point.{ 3, 4 }
 
 main = fn -> Int32 {
   return point.x + point.y
-};
+}

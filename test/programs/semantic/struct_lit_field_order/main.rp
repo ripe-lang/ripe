@@ -1,15 +1,15 @@
 Pair = data {
   x: Int32,
   y: Int32,
-};
+}
 
-reordered : Pair = Pair.{ y = 2, x = 1 };
+reordered : Pair = Pair.{ y = 2, x = 1 }
 
 main = fn -> Int32 {
-  written = Pair.{ y = 1, x = 2 };
-  if written.x != 2 { return 100 };
-  if written.y != 1 { return 101 };
-  if reordered.x != 1 { return 102 };
-  if reordered.y != 2 { return 103 };
+  written = Pair.{ y = 1, x = 2 }
+  if written.x != 2 { return 100 }
+  if written.y != 1 { return 101 }
+  if reordered.x != 1 { return 102 }
+  if reordered.y != 2 { return 103 }
   return 0
-};
+}

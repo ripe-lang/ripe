@@ -1,14 +1,14 @@
 sum_evens = fn(n: Int32) -> Int32 {
-  total : Int32 = 0;
-  i : Int32 = 0;
+  total : Int32 = 0
+  i : Int32 = 0
   while i < n {
-    add : Int32 = if i % 2 == 0 { i } else { i = i + 1; continue };
-    total = total + add;
+    add : Int32 = if i % 2 == 0 { i } else { i = i + 1 ; continue }
+    total = total + add
     i = i + 1
-  };
+  }
   return total
-};
+}
 
 main = fn -> Int32 {
   return sum_evens(6)
-};
+}

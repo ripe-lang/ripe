@@ -14,6 +14,6 @@ Each line maps a source byte range to its definition.
 (32,37) -> #-5 Type Int32
 (49,50) -> #2 Local a
 (53,54) -> #3 Local b
-(59,100) -> #1 Func main
-(72,77) -> #-5 Type Int32
-(89,92) -> #0 Func add
+(58,99) -> #1 Func main
+(71,76) -> #-5 Type Int32
+(88,91) -> #0 Func add

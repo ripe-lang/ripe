@@ -1,4 +1,4 @@
 // BROKEN: waiting on the new parser recovery
-add = fn({a: Int32, b: Int32) -> Int32 { return a + b };
+add = fn({a: Int32, b: Int32) -> Int32 { return a + b }
 
-main = fn -> Int32 { return add(1, 2) };
+main = fn -> Int32 { return add(1, 2) }

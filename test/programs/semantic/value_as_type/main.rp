@@ -1,7 +1,7 @@
-f = fn -> Int { return 0 };
+f = fn -> Int { return 0 }
 main = fn -> Int {
-  p = 1;
-  a : p = 1; _ = a;
-  b : f = 1; _ = b;
+  p = 1
+  a : p = 1 _ = a
+  b : f = 1 _ = b
   return 0
-};
+}

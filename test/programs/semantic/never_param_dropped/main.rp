@@ -1,9 +1,9 @@
-spin = fn -> Never { loop {} };
+spin = fn -> Never { loop {} }
 
 // A Never param can Never be passed so it takes no slot
-unreachable_arg = fn(_a: Never) -> Int32 { return 1 };
+unreachable_arg = fn(_a: Never) -> Int32 { return 1 }
 
 main = fn -> Int32 {
-  if false { _ = unreachable_arg(spin()) };
+  if false { _ = unreachable_arg(spin()) }
   return 0
-};
+}

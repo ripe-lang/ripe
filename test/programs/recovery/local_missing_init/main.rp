@@ -1,4 +1,4 @@
 main = fn -> Int32 {
   z : Int32 =
   return z
-};
+}

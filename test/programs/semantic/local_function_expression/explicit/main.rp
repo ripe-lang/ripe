@@ -1,4 +1,4 @@
 main : () -> Int32 = fn() => {
-  double : (Int32) -> Int32 = fn(value) => { value * 2 };
+  double : (Int32) -> Int32 = fn(value) => { value * 2 }
   return double(12)
-};
+}

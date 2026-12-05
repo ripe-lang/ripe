@@ -1,11 +1,11 @@
-Point = data { x: Int32, y: Int32 };
-Line = data { a: Point, b: Point };
-Empty = data { };
-take = fn(p: Point) -> Int32 { return p.x };
+Point = data { x: Int32, y: Int32 }
+Line = data { a: Point, b: Point }
+Empty = data { }
+take = fn(p: Point) -> Int32 { return p.x }
 main = fn -> Int32 {
-  a = Point.{ x = 1, y = 2 };
-  b = Point.{ 3, 4, };
-  _ = Empty.{ };
-  l = Line.{ Point.{ 5, 6 }, Point . { 7, 8 } };
+  a = Point.{ x = 1, y = 2 }
+  b = Point.{ 3, 4, }
+  _ = Empty.{ }
+  l = Line.{ Point.{ 5, 6 }, Point . { 7, 8 } }
   return a.y + b.x + l.b.x + Point.{ 1, 9 }.y + take(Point.{ 10, 0 })
-};
+}

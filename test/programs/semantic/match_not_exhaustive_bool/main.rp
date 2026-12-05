@@ -2,8 +2,8 @@ flag = fn(b: Bool) -> Int32 {
   return match b {
     true => 1,
   }
-};
+}
 
 main = fn -> Int32 {
   return flag(5 > 10)
-};
+}

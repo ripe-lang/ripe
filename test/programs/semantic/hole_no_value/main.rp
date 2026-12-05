@@ -1,10 +1,10 @@
 // BROKEN: `= _` isn't built yet (the Underscore rule)
-Hole : Type = () -> _;
-gs : Array(Int32, _) = _;
+Hole : Type = () -> _
+gs : Array(Int32, _) = _
 
 main = fn -> Unit {
-  xs : Array(Int32, _) = _; _ = xs;
-  ys : Array(Int32, _) = 5; _ = ys;
+  xs : Array(Int32, _) = _ _ = xs
+  ys : Array(Int32, _) = 5 _ = ys
   y = $cast(_, 3)
   _ = y
-};
+}

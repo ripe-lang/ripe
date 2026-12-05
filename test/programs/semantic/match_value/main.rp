@@ -1,19 +1,19 @@
-Size = data { Small, Large };
+Size = data { Small, Large }
 
 main = fn -> Int32 {
   width = match Size.Large {
     Size.Small => 10,
     Size.Large => 20,
-  };
+  }
   height = match Size.Small {
     Size.Small => 1,
     Size.Large => 2,
-  };
+  }
   height += match Size.Large {
     Size.Small => 0,
     Size.Large => 5,
-  };
-  if width != 20 { return 100 };
-  if height != 6 { return 101 };
+  }
+  if width != 20 { return 100 }
+  if height != 6 { return 101 }
   return 0
-};
+}

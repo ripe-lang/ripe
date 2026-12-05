@@ -1,4 +1,4 @@
 main = fn -> Int32 {
-  s = "ab\0cd";
+  s = "ab\0cd"
   $cast(Int32, s.len)
-};
+}

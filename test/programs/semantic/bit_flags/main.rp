@@ -1,28 +1,28 @@
-PRESENT : Int32 = 1;
-WRITABLE : Int32 = 2;
-USER : Int32 = 4;
+PRESENT : Int32 = 1
+WRITABLE : Int32 = 2
+USER : Int32 = 4
 
 has_flag = fn(flags: Int32, flag: Int32) -> Bool {
   return flags & flag != 0
-};
+}
 
 set_flag = fn(flags: Int32, flag: Int32) -> Int32 {
   return flags | flag
-};
+}
 
 clear_flag = fn(flags: Int32, flag: Int32) -> Int32 {
   return flags & ~flag
-};
+}
 
 align_up = fn(val: Int32, align: Int32) -> Int32 {
   return val + align - 1 & ~(align - 1)
-};
+}
 
 main = fn -> Int32 {
-  flags : Int32 = 0;
-  flags = set_flag(flags, PRESENT);
-  flags = set_flag(flags, WRITABLE);
-  flags = clear_flag(flags, WRITABLE);
-  if has_flag(flags, PRESENT) { return 1 };
+  flags : Int32 = 0
+  flags = set_flag(flags, PRESENT)
+  flags = set_flag(flags, WRITABLE)
+  flags = clear_flag(flags, WRITABLE)
+  if has_flag(flags, PRESENT) { return 1 }
   return 0
-};
+}

@@ -1,5 +1,5 @@
 main : _ = fn() -> Int32 => {
-  Point : _ = data { x: Int32, y: Int32 };
-  point : _ = Point.{ x = 3, y = 4 };
+  Point : _ = data { x: Int32, y: Int32 }
+  point : _ = Point.{ x = 3, y = 4 }
   return point.x + point.y
-};
+}

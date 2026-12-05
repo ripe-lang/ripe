@@ -1,4 +1,4 @@
 error: expected `;`
   at main.rp:3:13
-      p = Point { 1, 2 };
+      p = Point { 1, 2 }
                 ^ found {

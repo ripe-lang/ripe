@@ -1,9 +1,9 @@
-shift = fn(n: Int32) -> Int32 { return n << { return 1 } };
-index = fn(a: Array(Int32, 2)) -> Int32 { return a[{ return 2 }] };
-convert = fn -> Int32 { return $cast(Int32, { return 3 }) };
-literal = fn -> Int32 { return 1 + { return 5 } };
+shift = fn(n: Int32) -> Int32 { return n << { return 1 } }
+index = fn(a: Array(Int32, 2)) -> Int32 { return a[{ return 2 }] }
+convert = fn -> Int32 { return $cast(Int32, { return 3 }) }
+literal = fn -> Int32 { return 1 + { return 5 } }
 
 main = fn -> Int32 {
-  a : Array(Int32, 2) = [1, 2];
+  a : Array(Int32, 2) = [1, 2]
   return shift(1) + index(a) + convert() + literal()
-};
+}

@@ -4,7 +4,7 @@ classify = fn(x: Int32) -> Int32 {
   } else {
     if x > 10 { 3 } else { 4 }
   }
-};
+}
 main = fn -> Int32 {
   return classify(-20) + classify(-5) + classify(5) + classify(20)
-};
+}

@@ -1,4 +1,4 @@
 error: type mismatch
   at main.rp:2:21
-    main = fn -> Unit { g() };
+    main = fn -> Unit { g() }
                         ^~~ expected Unit, found Int32

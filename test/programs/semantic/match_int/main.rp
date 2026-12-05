@@ -5,12 +5,12 @@ classify = fn(n: Int32) -> Int32 {
     2 => 300,
     _ => 999,
   }
-};
+}
 
 main = fn -> Int32 {
-  if classify(0) != 100 { return 100 };
-  if classify(1) != 200 { return 101 };
-  if classify(2) != 300 { return 102 };
-  if classify(7) != 999 { return 103 };
+  if classify(0) != 100 { return 100 }
+  if classify(1) != 200 { return 101 }
+  if classify(2) != 300 { return 102 }
+  if classify(7) != 999 { return 103 }
   return 0
-};
+}

@@ -1,8 +1,4 @@
-error: type mismatch
-  at main.rp:4:15
-      s : Shape = Shape.Circle; _ = s;
-                  ^~~~~~~~~~~~ expected Shape, found (Int32) -> Shape
-error: type mismatch
-  at main.rp:5:15
-      t : Shape = .Circle; _ = t;
-                  ^~~~~~~ expected Shape, found (Int32) -> Shape
+error: expected `;`
+  at main.rp:4:28
+      s : Shape = Shape.Circle _ = s
+                               ^ found _

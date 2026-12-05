@@ -1,4 +1,4 @@
 main = fn -> Int32 {
-  y : Int64 = if false { 1 } else { 2 };
+  y : Int64 = if false { 1 } else { 2 }
   return $cast(Int32, y)
-};
+}

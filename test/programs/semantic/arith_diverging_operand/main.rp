@@ -1,12 +1,12 @@
-div = fn(n: Int32) -> Int32 { return n / { return 1 } };
-rem = fn(n: Int64) -> Int64 { return n % { return 2 } };
-shift = fn(n: Int32) -> Int32 { return { return 3 } >> n };
+div = fn(n: Int32) -> Int32 { return n / { return 1 } }
+rem = fn(n: Int64) -> Int64 { return n % { return 2 } }
+shift = fn(n: Int32) -> Int32 { return { return 3 } >> n }
 compound = fn(n: Int32) -> Int32 {
-  x = n;
-  x /= { return 4 };
+  x = n
+  x /= { return 4 }
   return x
-};
+}
 
 main = fn -> Int32 {
   return div(9) + $cast(Int32, rem(9)) + shift(1) + compound(9)
-};
+}

@@ -2,4 +2,4 @@
 main = fn -> Unit {
   t : Type
   _ = t
-};
+}

@@ -1,6 +1,6 @@
 main = fn -> Int32 {
-  w : Int64 = 7;
-  c : Bool = false;
-  x = loop { if c { break 1 }; break w };
+  w : Int64 = 7
+  c : Bool = false
+  x = loop { if c { break 1 } ; break w }
   $cast(Int32, x)
-};
+}

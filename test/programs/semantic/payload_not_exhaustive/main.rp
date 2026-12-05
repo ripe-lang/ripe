@@ -1,8 +1,8 @@
-Shape : Type = data { Circle(Int), Rect(Int, Int), Empty };
+Shape : Type = data { Circle(Int), Rect(Int, Int), Empty }
 
 main = fn -> Int {
-  s : Shape = .Empty;
-  a = match s { Shape.Circle(r) => r, Shape.Empty => 0 };
-  b = match s { .Empty => 0 };
+  s : Shape = .Empty
+  a = match s { Shape.Circle(r) => r, Shape.Empty => 0 }
+  b = match s { .Empty => 0 }
   a + b
-};
+}

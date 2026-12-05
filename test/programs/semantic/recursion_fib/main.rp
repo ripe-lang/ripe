@@ -1,6 +1,6 @@
 fib = fn(n: Int32) -> Int32 {
-  if n < 2 { return n };
+  if n < 2 { return n }
   return fib(n - 1) + fib(n - 2)
-};
+}
 
-main = fn -> Int32 { return fib(10) };
+main = fn -> Int32 { return fib(10) }

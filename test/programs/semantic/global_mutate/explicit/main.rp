@@ -1,9 +1,9 @@
-counter : Int = 5;
+counter : Int = 5
 
-bump : () -> () = fn() => { counter += 3 };
+bump : () -> () = fn() => { counter += 3 }
 
 main : () -> Int = fn() => {
-  bump();
-  bump();
+  bump()
+  bump()
   return counter
-};
+}

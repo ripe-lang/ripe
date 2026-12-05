@@ -2,27 +2,27 @@ Holder = data {
   many: Array(Leaf, 3),
   link: Peer,
   chained: Mid,
-};
+}
 
 Mid = data {
   deep: Leaf,
-};
+}
 
 Peer = data {
   n: Int32,
-};
+}
 
 Leaf = data {
   v: Int32,
-};
+}
 
 main = fn -> Int32 {
-  p = Peer.{ n = 5 };
-  h = Holder.{ many = [Leaf.{ 1 }, Leaf.{ 2 }, Leaf.{ 3 }], link = p, chained = Mid.{ Leaf.{ 4 } } };
-  if h.many[0].v != 1 { return 100 };
-  if h.many[2].v != 3 { return 101 };
-  if h.chained.deep.v != 4 { return 102 };
-  if h.link.n != 5 { return 103 };
-  if $sizeof(Holder) != 20 { return 104 };
+  p = Peer.{ n = 5 }
+  h = Holder.{ many = [Leaf.{ 1 }, Leaf.{ 2 }, Leaf.{ 3 }], link = p, chained = Mid.{ Leaf.{ 4 } } }
+  if h.many[0].v != 1 { return 100 }
+  if h.many[2].v != 3 { return 101 }
+  if h.chained.deep.v != 4 { return 102 }
+  if h.link.n != 5 { return 103 }
+  if $sizeof(Holder) != 20 { return 104 }
   return 0
-};
+}

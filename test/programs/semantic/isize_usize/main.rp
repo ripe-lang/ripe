@@ -1,5 +1,5 @@
 main = fn -> Int32 {
-  a : ISize = 40;
-  b : USize = 2;
+  a : ISize = 40
+  b : USize = 2
   return ($cast(Int32, a)) + ($cast(Int32, b))
-};
+}

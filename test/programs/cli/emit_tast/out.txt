@@ -48,14 +48,14 @@
                         (TFunc
                            { sig_params = [(TInt I32); (TInt I32)];
                              sig_ret = (TInt I32) });
-                        tspan = (89,92) },
+                        tspan = (88,91) },
                       [{ tdesc = (TIntLit 1L); ty = (TInt I32);
-                         tspan = (93,94) };
+                         tspan = (92,93) };
                         { tdesc = (TIntLit 2L); ty = (TInt I32);
-                          tspan = (96,97) }
+                          tspan = (95,96) }
                         ]
                       ));
-                   ty = (TInt I32); tspan = (89,98) }));
-        ty = TNever; tspan = (82,98) }
+                   ty = (TInt I32); tspan = (88,97) }));
+        ty = TNever; tspan = (81,97) }
        ]
      })

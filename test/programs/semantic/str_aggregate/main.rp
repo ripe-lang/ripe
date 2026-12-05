@@ -1,12 +1,12 @@
-Named = data { s: String, n: Int32 };
+Named = data { s: String, n: Int32 }
 
 give = fn -> String {
   return "returned"
-};
+}
 
 main = fn -> Int32 {
-  box : Named = Named.{ s = "field", n = 1 };
-  arr : Array(String, 2) = ["one", "three"];
-  r : String = give();
+  box : Named = Named.{ s = "field", n = 1 }
+  arr : Array(String, 2) = ["one", "three"]
+  r : String = give()
   return $cast(Int32, box.s.len + arr[0].len + arr[1].len + r.len + $sizeof(String))
-};
+}

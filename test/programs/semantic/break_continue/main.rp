@@ -1,9 +1,9 @@
 main = fn -> Int {
-  s : Int = 0;
+  s : Int = 0
   for i = 0..10 {
-    if i == 3 { continue };
-    if i == 6 { break };
+    if i == 3 { continue }
+    if i == 6 { break }
     s += i
-  };
+  }
   return s
-};
+}

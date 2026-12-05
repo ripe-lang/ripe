@@ -1,7 +1,7 @@
 // BROKEN: a fixed field isn't built yet (the Defaults rule)
-Config = data { id = 0, n: Int32 };
+Config = data { id = 0, n: Int32 }
 main = fn -> Int32 {
-  c = Config.{ n = 1 };
-  c.id = 5;
+  c = Config.{ n = 1 }
+  c.id = 5
   0
-};
+}
