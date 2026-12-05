@@ -2,7 +2,7 @@ tier = fn(n: Int) -> Int {
   t = if n >= 100 {
     if n >= 200 {
       if n >= 300 {
-        base = 3;
+        base = 3
         base + 1
       } else {
         3
@@ -12,14 +12,14 @@ tier = fn(n: Int) -> Int {
     }
   } else {
     1
-  };
+  }
   return t
-};
+}
 
 main = fn -> Int {
-  if tier(50) != 1 { return 100 };
-  if tier(150) != 2 { return 101 };
-  if tier(250) != 3 { return 102 };
-  if tier(350) != 4 { return 103 };
+  if tier(50) != 1 { return 100 }
+  if tier(150) != 2 { return 101 }
+  if tier(250) != 3 { return 102 }
+  if tier(350) != 4 { return 103 }
   return 0
-};
+}

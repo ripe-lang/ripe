@@ -1,8 +1,8 @@
 error: type mismatch
   at main.rp:1:11
-    P : Int = data { x: Int };
+    P : Int = data { x: Int }
               ^~~~ expected Int, found Type
 error: type mismatch
   at main.rp:2:12
-    T : Type = 5;
+    T : Type = 5
                ^ expected Type, found Int

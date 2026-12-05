@@ -1,4 +1,4 @@
 main = fn -> Int32 {
-  q : Array(Int32, _) = match 1 { _ => [2, 3] };
+  q : Array(Int32, _) = match 1 { _ => [2, 3] }
   q[1]
-};
+}

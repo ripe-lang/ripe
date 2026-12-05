@@ -1,8 +1,4 @@
-error: not callable
-  at main.rp:4:15
-      s : Shape = Shape.Empty(1); _ = s;
-                  ^~~~~~~~~~~ found Shape
-error: not callable
-  at main.rp:5:7
-      t = Shape.Empty(1); _ = t;
-          ^~~~~~~~~~~ found Shape
+error: expected `;`
+  at main.rp:4:30
+      s : Shape = Shape.Empty(1) _ = s
+                                 ^ found _

@@ -1,5 +1,5 @@
 main = fn -> Int32 {
-  x : Int64 = 5;
-  y = if true { x } else { 10 };
+  x : Int64 = 5
+  y = if true { x } else { 10 }
   return $cast(Int32, y)
-};
+}

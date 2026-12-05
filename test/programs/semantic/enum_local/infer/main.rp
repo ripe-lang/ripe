@@ -1,6 +1,6 @@
 main : _ = fn() -> Int32 => {
-  Step : _ = data { First, Second };
-  s : _ = Step.Second;
-  if !(s == Step.Second) { return 100 };
+  Step : _ = data { First, Second }
+  s : _ = Step.Second
+  if !(s == Step.Second) { return 100 }
   return 0
-};
+}

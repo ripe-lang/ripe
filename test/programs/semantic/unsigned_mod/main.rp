@@ -1,4 +1,4 @@
 main = fn -> Int32 {
-  a : UInt32 = 4294967295;
+  a : UInt32 = 4294967295
   return $cast(Int32, a % 10)
-};
+}

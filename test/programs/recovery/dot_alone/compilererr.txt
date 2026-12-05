@@ -1,4 +1,4 @@
 error: expected identifier
-  at main.rp:3:16
-      p : Point = .;
-                   ^ found ;
+  at main.rp:4:3
+      return 0
+      ^~~~~~ found `return`

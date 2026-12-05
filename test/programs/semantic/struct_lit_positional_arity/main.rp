@@ -1,20 +1,20 @@
 Pair = data {
   x: Int32,
   y: Int32,
-};
+}
 
 few = fn -> Pair {
   return Pair.{ 1 }
-};
+}
 
 many = fn -> Pair {
   return Pair.{ 1, 2, 3 }
-};
+}
 
 wrong_type = fn -> Pair {
   return Pair.{ 1, true }
-};
+}
 
 main = fn -> Int32 {
   return few().x + many().x + wrong_type().x
-};
+}

@@ -1,14 +1,14 @@
-id = fn(x: Int) -> Int { return x };
+id = fn(x: Int) -> Int { return x }
 
 main = fn -> Int {
-  a = 1 + { t = 2; t };
-  arr = [{ t = 1; t }, 2, 3];
-  i = arr[{ t = 0; t }];
-  m = 0;
-  m = { t = 9; t };
-  if a != 3 { return 100 };
-  if id({ t = 4; t + 1 }) != 5 { return 101 };
-  if i != 1 { return 102 };
-  if m != 9 { return 103 };
+  a = 1 + { t = 2 ; t }
+  arr = [{ t = 1 ; t }, 2, 3]
+  i = arr[{ t = 0 ; t }]
+  m = 0
+  m = { t = 9 ; t }
+  if a != 3 { return 100 }
+  if id({ t = 4 ; t + 1 }) != 5 { return 101 }
+  if i != 1 { return 102 }
+  if m != 9 { return 103 }
   return a
-};
+}

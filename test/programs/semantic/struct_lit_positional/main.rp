@@ -1,41 +1,41 @@
 Pair = data {
   x: Int,
   y: Int,
-};
+}
 
 Nest = data {
   head: Pair,
   tail: Array(Int, 3),
   count: Int,
-};
+}
 
-origin : Pair = Pair.{ 7, 8 };
+origin : Pair = Pair.{ 7, 8 }
 
 take = fn(p: Pair) -> Int {
   return p.x * 10 + p.y
-};
+}
 
 make = fn -> Pair {
   return Pair.{ 1, 2 }
-};
+}
 
 main = fn -> Int {
-  p = Pair.{ 4, 5 };
-  named = Pair.{ y = 5, x = 4 };
-  n = Nest.{ Pair.{ 3, 4 }, [5, 6, 7], 9 };
-  m = make();
-  a = 1;
-  b = 2;
-  from_vars = Pair.{ a, b };
-  if p.x != 4 || p.y != 5 { return 100 };
-  if named.x != 4 || named.y != 5 { return 101 };
-  if n.head.x != 3 || n.head.y != 4 { return 102 };
-  if n.tail[0] != 5 || n.tail[2] != 7 || n.count != 9 { return 103 };
-  if take(Pair.{ 9, 1 }) != 91 { return 104 };
-  if m.x != 1 || m.y != 2 { return 105 };
-  if origin.x != 7 || origin.y != 8 { return 106 };
-  if from_vars.x != 1 || from_vars.y != 2 { return 107 };
-  p = Pair.{ p.y, p.x };
-  if p.x != 5 || p.y != 4 { return 108 };
+  p = Pair.{ 4, 5 }
+  named = Pair.{ y = 5, x = 4 }
+  n = Nest.{ Pair.{ 3, 4 }, [5, 6, 7], 9 }
+  m = make()
+  a = 1
+  b = 2
+  from_vars = Pair.{ a, b }
+  if p.x != 4 || p.y != 5 { return 100 }
+  if named.x != 4 || named.y != 5 { return 101 }
+  if n.head.x != 3 || n.head.y != 4 { return 102 }
+  if n.tail[0] != 5 || n.tail[2] != 7 || n.count != 9 { return 103 }
+  if take(Pair.{ 9, 1 }) != 91 { return 104 }
+  if m.x != 1 || m.y != 2 { return 105 }
+  if origin.x != 7 || origin.y != 8 { return 106 }
+  if from_vars.x != 1 || from_vars.y != 2 { return 107 }
+  p = Pair.{ p.y, p.x }
+  if p.x != 5 || p.y != 4 { return 108 }
   return 0
-};
+}

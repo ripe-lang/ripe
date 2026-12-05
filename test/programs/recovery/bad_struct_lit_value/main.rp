@@ -1,5 +1,5 @@
-S = data { x: Int32 };
+S = data { x: Int32 }
 main = fn -> Int32 {
-  v = S.{ x = };
+  v = S.{ x = }
   return v.x
-};
+}

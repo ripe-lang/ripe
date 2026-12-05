@@ -1,2 +1,2 @@
-Code : _ = Int32;
-main : _ = fn() -> Code => { 3 };
+Code : _ = Int32
+main : _ = fn() -> Code => { 3 }

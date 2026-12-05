@@ -1,5 +1,5 @@
 main = fn -> Int32 {
-  d : Int32 = 0;
-  if d != 0 && 10 / d > 0 { return 1 };
+  d : Int32 = 0
+  if d != 0 && 10 / d > 0 { return 1 }
   return 2
-};
+}

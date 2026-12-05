@@ -1,4 +1,4 @@
 // BROKEN: waiting on the new parser recovery
-S = data { x: };
-a = fn -> Int32 { return };
-b = fn -> Int32 { z : Int32 = ; return z };
+S = data { x: }
+a = fn -> Int32 { return }
+b = fn -> Int32 { z : Int32 =  return z }

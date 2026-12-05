@@ -1,19 +1,19 @@
 main = fn -> Int {
-  i = 0;
-  steps = 0;
-  seen = 0;
+  i = 0
+  steps = 0
+  seen = 0
   while :outer i < 5 {
-    i += 1;
-    j = 0;
+    i += 1
+    j = 0
     while j < 5 {
-      j += 1;
-      if i == 3 { continue :outer };
-      if i == 4 { break :outer };
+      j += 1
+      if i == 3 { continue :outer }
+      if i == 4 { break :outer }
       steps += 1
-    };
+    }
     seen = seen * 10 + i
-  };
-  if seen != 12 { return 100 };
-  if i != 4 { return 101 };
+  }
+  if seen != 12 { return 100 }
+  if i != 4 { return 101 }
   return steps
-};
+}

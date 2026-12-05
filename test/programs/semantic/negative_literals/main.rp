@@ -1,6 +1,6 @@
 main = fn -> Int32 {
-  x : Int64 = -2;
-  f : Float32 = -1.5;
-  y : Int64 = x + 12;
+  x : Int64 = -2
+  f : Float32 = -1.5
+  y : Int64 = x + 12
   return ($cast(Int32, y)) + ($cast(Int32, f))
-};
+}

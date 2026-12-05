@@ -1,10 +1,10 @@
-Point = data { x: Int32, y: Int32 };
-Color = data { Red, Green };
-Pair = Int32;
-LIMIT : Int32 = 4;
-add = fn(a: Int32, b: Int32) -> Int32 { return a + b };
+Point = data { x: Int32, y: Int32 }
+Color = data { Red, Green }
+Pair = Int32
+LIMIT : Int32 = 4
+add = fn(a: Int32, b: Int32) -> Int32 { return a + b }
 main = fn -> Int32 {
-  p = Point.{ 5, 4 };
-  _ = Color.Red;
+  p = Point.{ 5, 4 }
+  _ = Color.Red
   return add(p.x, p.y)
-};
+}

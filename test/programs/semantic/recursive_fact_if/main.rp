@@ -1,4 +1,4 @@
 fact = fn(n: Int32) -> Int32 {
   if n <= 1 { 1 } else { n * fact(n - 1) }
-};
-main = fn -> Int32 { return fact(5) };
+}
+main = fn -> Int32 { return fact(5) }

@@ -1,8 +1,8 @@
-Shape = data { Circle(Int32), Empty };
+Shape = data { Circle(Int32), Empty }
 
 main = fn -> Int32 {
-  s : Shape = Shape.Circle(1, 2); _ = s;
-  t = Shape.Circle("a"); _ = t;
-  u : Shape = .Circle(); _ = u;
+  s : Shape = Shape.Circle(1, 2) _ = s
+  t = Shape.Circle("a") _ = t
+  u : Shape = .Circle() _ = u
   0
-};
+}

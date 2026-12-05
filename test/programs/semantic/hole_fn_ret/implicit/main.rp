@@ -1,8 +1,8 @@
-add = fn(x: Int32, y: Int32) -> Int32 => x + y;
-bump = fn(p: Int32) -> Unit { _ = p + 1 };
+add = fn(x: Int32, y: Int32) -> Int32 => x + y
+bump = fn(p: Int32) -> Unit { _ = p + 1 }
 
 main = fn -> Int32 {
-  x = add(3, 4);
-  bump(x);
+  x = add(3, 4)
+  bump(x)
   x
-};
+}

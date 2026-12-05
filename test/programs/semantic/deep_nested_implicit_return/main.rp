@@ -3,7 +3,7 @@ deep = fn(x: Int32) -> Int32 {
     if x > 0 {
       {
         if x > 5 {
-          a = x * 2;
+          a = x * 2
           { a + 1 }
         } else {
           x
@@ -13,5 +13,5 @@ deep = fn(x: Int32) -> Int32 {
       { -x }
     }
   }
-};
-main = fn -> Int32 { return deep(3) + deep(8) + deep(-4) };
+}
+main = fn -> Int32 { return deep(3) + deep(8) + deep(-4) }

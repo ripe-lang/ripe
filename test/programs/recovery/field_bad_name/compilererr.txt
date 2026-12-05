@@ -1,4 +1,4 @@
 error: invalid number literal
   at main.rp:1:12
-    S = data { 9x: Int32 };
+    S = data { 9x: Int32 }
                ^~

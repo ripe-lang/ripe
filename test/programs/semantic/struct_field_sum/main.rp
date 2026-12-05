@@ -1,6 +1,6 @@
-P = data { x: Int32, y: Int32 };
+P = data { x: Int32, y: Int32 }
 
 main = fn -> Int32 {
-  p : P = P.{ x = 12, y = 30 };
+  p : P = P.{ x = 12, y = 30 }
   return p.x + p.y
-};
+}

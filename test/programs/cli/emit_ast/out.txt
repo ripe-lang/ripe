@@ -28,25 +28,25 @@
           espan = (6,56) });
      bind_span = (0,56) })
 (Bind
-   { bind_target = (BindName { value = main; span = (59,63) });
+   { bind_target = (BindName { value = main; span = (58,62) });
      bind_plain = true;
      bind_form =
      (Inferred
         { edesc =
           (Lambda
              { lambda_params = [];
-               lambda_ret = (Some { edesc = (Ident Int32); espan = (72,77) });
+               lambda_ret = (Some { edesc = (Ident Int32); espan = (71,76) });
                lambda_body =
                [{ edesc =
                   (Return
                      (Some { edesc =
-                             (Call ({ edesc = (Ident add); espan = (89,92) },
-                                [{ edesc = (Int 1L); espan = (93,94) };
-                                  { edesc = (Int 2L); espan = (96,97) }]
+                             (Call ({ edesc = (Ident add); espan = (88,91) },
+                                [{ edesc = (Int 1L); espan = (92,93) };
+                                  { edesc = (Int 2L); espan = (95,96) }]
                                 ));
-                             espan = (89,98) }));
-                  espan = (82,98) }
+                             espan = (88,97) }));
+                  espan = (81,97) }
                  ]
                });
-          espan = (66,100) });
-     bind_span = (59,100) })
+          espan = (65,99) });
+     bind_span = (58,99) })

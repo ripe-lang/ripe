@@ -1,6 +1,6 @@
 // BROKEN: waiting on the new parser recovery
 scale = fn(n: Int32 -> Int32 {
   return n * 2
-};
+}
 
-bad = fn -> Int32 { z : Int32 = ; return z };
+bad = fn -> Int32 { z : Int32 =  return z }

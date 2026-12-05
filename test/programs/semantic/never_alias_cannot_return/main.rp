@@ -1,9 +1,9 @@
-Bottom = Never;
+Bottom = Never
 
 die = fn -> Bottom {
   return die()
-};
+}
 
 main = fn -> Int32 {
   return 0
-};
+}

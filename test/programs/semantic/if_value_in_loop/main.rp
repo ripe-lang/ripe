@@ -1,8 +1,8 @@
 main = fn -> Int {
-  total : Int = 0;
+  total : Int = 0
   for i = 0..4 {
-    contrib : Int = if i % 2 == 0 { i * 10 } else { i };
+    contrib : Int = if i % 2 == 0 { i * 10 } else { i }
     total = total + contrib
-  };
+  }
   return total
-};
+}

@@ -1,4 +1,4 @@
 main = fn -> Int32 {
-  if true { return };
+  if true { return }
   return 1
-};
+}

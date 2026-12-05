@@ -1,4 +1,4 @@
 main = fn -> Int32 {
-  a : Int32 = -7;
+  a : Int32 = -7
   return a / 2
-};
+}

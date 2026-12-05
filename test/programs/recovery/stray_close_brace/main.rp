@@ -1,4 +1,4 @@
 // BROKEN: waiting on the new parser recovery
-f = fn -> Int32 { return 1 };
+f = fn -> Int32 { return 1 }
 }
-g = fn -> Int32 { return 2 };
+g = fn -> Int32 { return 2 }

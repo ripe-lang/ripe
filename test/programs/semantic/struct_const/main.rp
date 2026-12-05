@@ -1,7 +1,7 @@
 // BROKEN: a ` = ` in a data isn't built yet (the Defaults rule)
-Buffer = data { MAX = 64, len: Int32 };
+Buffer = data { MAX = 64, len: Int32 }
 main = fn -> Int32 {
-  buf : Array(UInt8, Buffer.MAX) = _;
-  b = Buffer.{ len = 0 };
+  buf : Array(UInt8, Buffer.MAX) = _
+  b = Buffer.{ len = 0 }
   $cast(Int32, buf.len) + b.len
-};
+}

@@ -1,1 +1,1 @@
-main = fn -> Int32 { return $sizeof(b: Int32) };
+main = fn -> Int32 { return $sizeof(b: Int32) }

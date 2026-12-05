@@ -1,4 +1,4 @@
-Color = data { Red, Green, Blue };
+Color = data { Red, Green, Blue }
 
 // Every arm leaves the function so nothing follows the match
 code = fn(c: Color) -> Int32 {
@@ -7,11 +7,11 @@ code = fn(c: Color) -> Int32 {
     Color.Green => return 2,
     Color.Blue => return 3,
   }
-};
+}
 
 main = fn -> Int32 {
-  if code(Color.Red) != 1 { return 100 };
-  if code(Color.Green) != 2 { return 101 };
-  if code(Color.Blue) != 3 { return 102 };
+  if code(Color.Red) != 1 { return 100 }
+  if code(Color.Green) != 2 { return 101 }
+  if code(Color.Blue) != 3 { return 102 }
   return 0
-};
+}

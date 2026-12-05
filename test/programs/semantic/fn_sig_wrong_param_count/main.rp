@@ -1,1 +1,1 @@
-add : (Int32) -> Int32 = fn(x, y) => x;
+add : (Int32) -> Int32 = fn(x, y) => x

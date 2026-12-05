@@ -1,4 +1,4 @@
 error: type mismatch
   at main.rp:1:22
-    spin = fn -> Never { while true {} };
+    spin = fn -> Never { while true {} }
                          ^~~~~~~~~~~~~ expected Never, found Unit

@@ -1,8 +1,8 @@
-Point : _ = data { x: Int32, y: Int32 };
+Point : _ = data { x: Int32, y: Int32 }
 
-Pt : _ = Point;
+Pt : _ = Point
 
 main : _ = fn() -> Int32 => {
-  p : Pt = Point.{ x = 2, y = 3 };
+  p : Pt = Point.{ x = 2, y = 3 }
   return p.x + p.y
-};
+}

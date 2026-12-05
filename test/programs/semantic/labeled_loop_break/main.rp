@@ -1,13 +1,13 @@
 main = fn -> Int {
-  hits = 0;
-  rows = 0;
+  hits = 0
+  rows = 0
   for :outer i = 0..4 {
     for j = 0..4 {
-      if i * 4 + j == 6 { break :outer };
+      if i * 4 + j == 6 { break :outer }
       hits += 1
-    };
+    }
     rows += 1
-  };
-  if rows != 1 { return 100 };
+  }
+  if rows != 1 { return 100 }
   return hits
-};
+}

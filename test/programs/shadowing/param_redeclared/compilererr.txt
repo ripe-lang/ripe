@@ -1,6 +1,6 @@
 error: already defined
   at main.rp:2:3
-      x : Int32 = x + 1;
+      x : Int32 = x + 1
       ^
   at main.rp:1:11
     bump = fn(x: Int32) -> Int32 {

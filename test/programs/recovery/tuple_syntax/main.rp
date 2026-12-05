@@ -1,6 +1,6 @@
 // BROKEN: waiting on the new parser recovery
-Pair = (Int32, Int32);
+Pair = (Int32, Int32)
 main = fn -> Int32 {
-  q : Pair = (1, 2);
+  q : Pair = (1, 2)
   return 0
-};
+}

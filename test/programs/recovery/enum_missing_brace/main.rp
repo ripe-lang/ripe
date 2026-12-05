@@ -1,6 +1,6 @@
 // BROKEN: waiting on the new parser recovery
-Color = data Red, Green };
+Color = data Red, Green }
 main = fn -> Int32 {
-  c = Color.Red;
+  c = Color.Red
   return match c { Color.Red => 1, Color.Green => 2 }
-};
+}

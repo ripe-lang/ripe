@@ -1,5 +1,5 @@
-Point = data { x: Int32, y: Int32 };
+Point = data { x: Int32, y: Int32 }
 main = fn -> Int32 {
-  p = Point.;
+  p = Point.
   return 0
-};
+}

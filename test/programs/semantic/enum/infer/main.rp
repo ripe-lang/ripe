@@ -1,5 +1,5 @@
-Dir : _ = data { Up, Down };
+Dir : _ = data { Up, Down }
 main : _ = fn() -> Int32 => {
-  d : _ = Dir.Down;
+  d : _ = Dir.Down
   if d == Dir.Down { 2 } else { 1 }
-};
+}

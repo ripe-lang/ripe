@@ -1,5 +1,5 @@
-f : (Int32) -> Int32 = fn(x) => { return x + 1 };
+f : (Int32) -> Int32 = fn(x) => { return x + 1 }
 
-apply : ((Int32) -> Int32, Int32) -> Int32 = fn(g, v) => { return g(v) };
+apply : ((Int32) -> Int32, Int32) -> Int32 = fn(g, v) => { return g(v) }
 
-main : () -> Int32 = fn() => { return apply(f, 4) };
+main : () -> Int32 = fn() => { return apply(f, 4) }

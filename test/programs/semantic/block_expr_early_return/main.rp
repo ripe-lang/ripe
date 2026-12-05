@@ -1,13 +1,13 @@
 pick = fn(n: Int32) -> Int32 {
   r = {
-    if n == 0 { return 0 - 1 };
+    if n == 0 { return 0 - 1 }
     n * 10
-  };
+  }
   return r
-};
+}
 
 main = fn -> Int32 {
-  if pick(0) != -1 { return 100 };
-  if pick(3) != 30 { return 101 };
+  if pick(0) != -1 { return 100 }
+  if pick(3) != 30 { return 101 }
   return 0
-};
+}

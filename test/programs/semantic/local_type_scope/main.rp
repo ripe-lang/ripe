@@ -1,15 +1,15 @@
 main = fn -> Int32 {
   first = {
-    Value = data { number: Int32 };
-    value = Value.{ number = 5 };
+    Value = data { number: Int32 }
+    value = Value.{ number = 5 }
     value.number
-  };
+  }
 
   second = {
-    Value = data { number: Int32, extra: Int32 };
-    value = Value.{ number = 1, extra = 7 };
+    Value = data { number: Int32, extra: Int32 }
+    value = Value.{ number = 1, extra = 7 }
     value.extra
-  };
+  }
 
   return first + second
-};
+}

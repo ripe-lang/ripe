@@ -1,7 +1,7 @@
 f = fn(x: Int32) -> Int32 {
   {
-    a = x * 2;
+    a = x * 2
     a + 1
   }
-};
-main = fn -> Int32 { return f(10) };
+}
+main = fn -> Int32 { return f(10) }

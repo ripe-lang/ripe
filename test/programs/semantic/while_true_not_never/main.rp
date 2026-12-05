@@ -1,5 +1,5 @@
-spin = fn -> Never { while true {} };
+spin = fn -> Never { while true {} }
 main = fn -> Int32 {
-  if false { spin() };
+  if false { spin() }
   return 42
-};
+}

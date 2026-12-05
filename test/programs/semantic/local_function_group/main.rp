@@ -1,19 +1,19 @@
 main = fn -> Int32 {
   first = fn(value: Int32) -> Int32 {
     second(value)
-  };
+  }
 
   second = fn(value: Int32) -> Int32 {
     third(value)
-  };
+  }
 
   third = fn(value: Int32) -> Int32 {
     fourth(value)
-  };
+  }
 
   fourth = fn(value: Int32) -> Int32 {
     value + 1
-  };
+  }
 
   return first(13)
-};
+}

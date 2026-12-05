@@ -1,7 +1,7 @@
 main = fn -> Int32 {
   double = fn(value: Int32) -> Int32 {
     value * 2
-  };
+  }
 
   return double(5)
-};
+}

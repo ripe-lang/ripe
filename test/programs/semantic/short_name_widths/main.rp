@@ -1,12 +1,12 @@
-Pair = data { n: Int64, f: Float64 };
+Pair = data { n: Int64, f: Float64 }
 
 take = fn(a: Int64, b: Float64) -> Int64 {
   return a + ($cast(Int64, b))
-};
+}
 
 main = fn -> Int32 {
-  p : Pair = Pair.{ n = 4, f = 2.5 };
-  sizes : Int32 = $sizeof(Int64) + $sizeof(Float64);
-  same = $cast(Int32, $sizeof(Int64) == $sizeof(Int64) && $sizeof(Float64) == $sizeof(Float64));
+  p : Pair = Pair.{ n = 4, f = 2.5 }
+  sizes : Int32 = $sizeof(Int64) + $sizeof(Float64)
+  same = $cast(Int32, $sizeof(Int64) == $sizeof(Int64) && $sizeof(Float64) == $sizeof(Float64))
   return sizes + same + ($cast(Int32, take(p.n, p.f)))
-};
+}

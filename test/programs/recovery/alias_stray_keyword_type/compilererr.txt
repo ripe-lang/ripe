@@ -1,4 +1,4 @@
 error: expected `{`
   at main.rp:1:14
-    Count = data Int32;
+    Count = data Int32
                  ^~~~~ found Int32

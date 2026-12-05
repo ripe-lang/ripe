@@ -1,10 +1,10 @@
-Point = data { x: Int32, y: Int32 };
-Color = data { Red };
+Point = data { x: Int32, y: Int32 }
+Color = data { Red }
 main = fn -> Int32 {
-  p = Point.{ 1, 2 };
-  a = p.{ 1, 2 }; _ = a;
-  b = Int32.{ 1 }; _ = b;
-  c = Color.{ }; _ = c;
-  d = nope.{ 1 }; _ = d;
+  p = Point.{ 1, 2 }
+  a = p.{ 1, 2 } _ = a
+  b = Int32.{ 1 } _ = b
+  c = Color.{ } _ = c
+  d = nope.{ 1 } _ = d
   return 0
-};
+}

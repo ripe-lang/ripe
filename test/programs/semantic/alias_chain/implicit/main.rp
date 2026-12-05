@@ -1,8 +1,8 @@
-A = Int32;
-B = A;
+A = Int32
+B = A
 
 main = fn -> Int32 {
-  x : B = 4;
-  y : A = x;
+  x : B = 4
+  y : A = x
   return y + 1
-};
+}

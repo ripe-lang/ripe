@@ -1,7 +1,7 @@
 Holder = data {
   bad -1 Int32,
-};
+}
 
 main = fn -> Int32 {
   return $cast(Int32, $sizeof(Holder))
-};
+}

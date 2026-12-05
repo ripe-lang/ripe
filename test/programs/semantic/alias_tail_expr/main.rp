@@ -1,8 +1,8 @@
-Slot = Int64;
+Slot = Int64
 
-get = fn -> Slot { return 5 };
-f = fn -> Int64 { get() };
+get = fn -> Slot { return 5 }
+f = fn -> Int64 { get() }
 
 main = fn -> Int32 {
   return $cast(Int32, f())
-};
+}

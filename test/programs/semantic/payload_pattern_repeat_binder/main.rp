@@ -1,11 +1,11 @@
-Shape : Type = data { Circle(Int32), Rect(Int32, Int32), Empty };
-Opt = data { Some(Shape), None };
+Shape : Type = data { Circle(Int32), Rect(Int32, Int32), Empty }
+Opt = data { Some(Shape), None }
 
 main = fn -> Int32 {
-  s : Shape = .Rect(2, 3);
-  o = Opt.Some(.Circle(4));
-  a = match s { .Rect(n, n) => n, _ => 0 };
-  b = match o { .Some(.Rect(x, _)) => x, .Some(.Circle(x)) => x, _ => 0 };
-  c = match o { Opt.Some(Shape.Rect(y, y)) => y, _ => 0 };
+  s : Shape = .Rect(2, 3)
+  o = Opt.Some(.Circle(4))
+  a = match s { .Rect(n, n) => n, _ => 0 }
+  b = match o { .Some(.Rect(x, _)) => x, .Some(.Circle(x)) => x, _ => 0 }
+  c = match o { Opt.Some(Shape.Rect(y, y)) => y, _ => 0 }
   a + b + c
-};
+}

@@ -1,6 +1,6 @@
-MyInt = Int64;
+MyInt = Int64
 
 main = fn -> Int32 {
-  x : MyInt = 9;
+  x : MyInt = 9
   return $cast(Int32, x)
-};
+}

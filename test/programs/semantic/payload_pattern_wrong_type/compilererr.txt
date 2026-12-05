@@ -1,8 +1,8 @@
 error: type mismatch
   at main.rp:7:17
-      a = match n { Shape.Circle(r) => r, _ => 0 };
+      a = match n { Shape.Circle(r) => r, _ => 0 }
                     ^~~~~~~~~~~~ expected Int32, found Shape
 error: type mismatch
   at main.rp:8:17
-      b = match s { Other.Dot(r) => r, _ => 0 };
+      b = match s { Other.Dot(r) => r, _ => 0 }
                     ^~~~~~~~~ expected Shape, found Other

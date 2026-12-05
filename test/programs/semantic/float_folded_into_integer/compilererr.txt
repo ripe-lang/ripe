@@ -1,12 +1,12 @@
 error: type mismatch
   at main.rp:5:8
-      x += !N * 2.5;
+      x += !N * 2.5
            ^~ expected Int, found Bool
 error: type mismatch
   at main.rp:5:9
-      x += !N * 2.5;
+      x += !N * 2.5
             ^ expected Bool, found Int
 error: type mismatch
   at main.rp:5:13
-      x += !N * 2.5;
+      x += !N * 2.5
                 ^~~ expected Int, found Float64

@@ -1,17 +1,17 @@
-Level = data { Low, High };
+Level = data { Low, High }
 
 pick = fn(level: Level, lo: Int32, hi: Int32) -> Int32 {
-  if level == Level.Low { return lo };
+  if level == Level.Low { return lo }
   return hi
-};
+}
 
 flip = fn(level: Level) -> Level {
-  if level == Level.Low { return Level.High };
+  if level == Level.Low { return Level.High }
   return Level.Low
-};
+}
 
 main = fn -> Int32 {
-  if pick(Level.Low, 1, 2) != 1 { return 100 };
-  if pick(flip(Level.Low), 1, 2) != 2 { return 101 };
+  if pick(Level.Low, 1, 2) != 1 { return 100 }
+  if pick(flip(Level.Low), 1, 2) != 2 { return 101 }
   return 0
-};
+}

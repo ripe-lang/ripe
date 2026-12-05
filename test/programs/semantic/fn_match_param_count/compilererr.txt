@@ -1,4 +1,4 @@
 error: wrong number of parameters
   at main.rp:1:31
-    g : (Int32, Int32) -> Int32 = fn match { _ => 1 };
+    g : (Int32, Int32) -> Int32 = fn match { _ => 1 }
                                   ^~ expected 2 parameters, found 1

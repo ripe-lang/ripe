@@ -1,8 +1,8 @@
 main = fn -> Int32 {
-  i : Int32 = 0;
+  i : Int32 = 0
   while i < 100 {
-    if i == 6 { break };
+    if i == 6 { break }
     i += 1
-  };
+  }
   return i
-};
+}

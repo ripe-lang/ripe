@@ -1,10 +1,10 @@
-Kind = data { Circle, Square };
+Kind = data { Circle, Square }
 
-Shape = data { kind: Kind, size: Int32 };
+Shape = data { kind: Kind, size: Int32 }
 
 main = fn -> Int32 {
-  s = Shape.{ kind = Kind.Square, size = 3 };
-  if !(s.kind == Kind.Square) { return 100 };
-  if s.size != 3 { return 101 };
+  s = Shape.{ kind = Kind.Square, size = 3 }
+  if !(s.kind == Kind.Square) { return 100 }
+  if s.size != 3 { return 101 }
   return 0
-};
+}

@@ -1,6 +1,6 @@
-count : Int32 = 0;
-bump = fn -> Int32 { count = count + 1; count };
+count : Int32 = 0
+bump = fn -> Int32 { count = count + 1 ; count }
 main = fn -> Int32 {
-  loop { break bump() };
+  loop { break bump() }
   count
-};
+}

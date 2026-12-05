@@ -1,6 +1,6 @@
-Grid : _ = Array(Array(Int32, 2), 2);
+Grid : _ = Array(Array(Int32, 2), 2)
 
 main : _ = fn() -> Int32 => {
-  g : Grid = [[1, 2], [3, 4]];
+  g : Grid = [[1, 2], [3, 4]]
   return g[0][0] + g[1][1]
-};
+}

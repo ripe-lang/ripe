@@ -1,4 +1,4 @@
 error: expected `:`
   at main.rp:1:18
-    Point = data { x Int32, y: Int32 };
+    Point = data { x Int32, y: Int32 }
                      ^~~~~ found Int32

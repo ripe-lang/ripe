@@ -1,8 +1,8 @@
-Row : _ = Array(Int, 3);
+Row : _ = Array(Int, 3)
 
 main : _ = fn() -> Int => {
-  r : Row = [1, 2, 3];
-  total : _ = 0;
-  for v = r { total = total + v };
+  r : Row = [1, 2, 3]
+  total : _ = 0
+  for v = r { total = total + v }
   return total + r[0]
-};
+}

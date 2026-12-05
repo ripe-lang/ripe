@@ -1,6 +1,6 @@
 main = fn -> Int32 {
-  x : UInt64 = 18446744073709551615;
-  y : UInt64 = x + 1;
-  if y == 0 { return 7 };
+  x : UInt64 = 18446744073709551615
+  y : UInt64 = x + 1
+  if y == 0 { return 7 }
   return 0
-};
+}

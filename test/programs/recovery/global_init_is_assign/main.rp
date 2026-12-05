@@ -1,5 +1,5 @@
-total = Int32 = 3;
+total = Int32 = 3
 main = fn -> Int32 {
-  total = total + 1;
+  total = total + 1
   return total
-};
+}

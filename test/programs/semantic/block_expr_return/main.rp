@@ -1,10 +1,10 @@
 compute = fn(n: Int32) -> Int32 {
   return {
-    doubled = n + n;
+    doubled = n + n
     doubled + 2
   }
-};
+}
 
 main = fn -> Int32 {
   return compute(9)
-};
+}

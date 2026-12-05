@@ -1,22 +1,22 @@
-Empty = data {};
+Empty = data {}
 
-Sep = data { x: UInt32, u: (), e: Empty, z: Array(UInt32, 0), y: UInt32 };
+Sep = data { x: UInt32, u: (), e: Empty, z: Array(UInt32, 0), y: UInt32 }
 
-Padding = data { a: UInt8, u: (), b: UInt64 };
+Padding = data { a: UInt8, u: (), b: UInt64 }
 
-DivRes = data { quot: Int32, u: (), e: Empty, rem: Int32 };
+DivRes = data { quot: Int32, u: (), e: Empty, rem: Int32 }
 
 main = fn -> Int32 {
-  s : Sep = Sep.{ x = 1, u = (), e = Empty.{}, z = [], y = 2 };
-  s.y = s.y + 40;
+  s : Sep = Sep.{ x = 1, u = (), e = Empty.{}, z = [], y = 2 }
+  s.y = s.y + 40
 
-  if s.x != 1 { return 100 };
-  if s.y != 42 { return 101 };
-  if $sizeof(Sep) != 8 { return 102 };
-  if $sizeof(Padding) != 16 { return 103 };
-  if $sizeof(Empty) != 0 { return 104 };
-  if $sizeof(()) != 0 { return 105 };
-  if $sizeof(Array(UInt32, 0)) != 0 { return 106 };
-  if $sizeof(DivRes) != 8 { return 107 };
+  if s.x != 1 { return 100 }
+  if s.y != 42 { return 101 }
+  if $sizeof(Sep) != 8 { return 102 }
+  if $sizeof(Padding) != 16 { return 103 }
+  if $sizeof(Empty) != 0 { return 104 }
+  if $sizeof(()) != 0 { return 105 }
+  if $sizeof(Array(UInt32, 0)) != 0 { return 106 }
+  if $sizeof(DivRes) != 8 { return 107 }
   return 0
-};
+}

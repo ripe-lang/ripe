@@ -1,7 +1,7 @@
 main = fn -> Int32 {
-  x = 1;
+  x = 1
   return match x {
     1 1,
     _ => 0,
   }
-};
+}

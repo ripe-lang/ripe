@@ -1,11 +1,11 @@
 main = fn -> Int {
   x = {
-    a = 2;
+    a = 2
     b = {
-      c = a * 3;
+      c = a * 3
       c + 1
-    };
+    }
     b * 2
-  };
+  }
   return x
-};
+}

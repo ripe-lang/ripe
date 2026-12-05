@@ -1,13 +1,13 @@
 // BROKEN: `= _` isn't built yet (the Underscore rule)
 main = fn -> Int32 {
-  p : nosuch = _;
-  a : Array(nosuch, 1) = _;
-  f : () -> nosuch = _;
-  _ = p.field;
-  _ = f();
-  _ = a[0];
-  _ = $cast(Int32, p);
-  _ = -p;
-  _ = [p, p];
+  p : nosuch = _
+  a : Array(nosuch, 1) = _
+  f : () -> nosuch = _
+  _ = p.field
+  _ = f()
+  _ = a[0]
+  _ = $cast(Int32, p)
+  _ = -p
+  _ = [p, p]
   return 0
-};
+}

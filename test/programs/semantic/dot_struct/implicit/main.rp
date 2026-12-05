@@ -1,13 +1,13 @@
-Point = data { x: Int32, y: Int32 };
-Line = data { a: Point, b: Point };
+Point = data { x: Int32, y: Int32 }
+Line = data { a: Point, b: Point }
 
-shift = fn(p: Point) -> Int32 => p.x + p.y;
-origin = fn -> Point { return .{ 0, 0 } };
+shift = fn(p: Point) -> Int32 => p.x + p.y
+origin = fn -> Point { return .{ 0, 0 } }
 
 main = fn -> Int32 {
-  p : Point = .{ 1, 2 };
-  q : Point = .{ x = 3, y = 4 };
-  l : Line = .{ .{ 5, 6 }, .{ 7, 8 } };
-  ps : Array(Point, 2) = [.{ 1, 1 }, .{ 2, 2 }];
+  p : Point = .{ 1, 2 }
+  q : Point = .{ x = 3, y = 4 }
+  l : Line = .{ .{ 5, 6 }, .{ 7, 8 } }
+  ps : Array(Point, 2) = [.{ 1, 1 }, .{ 2, 2 }]
   p.y + q.x + l.b.x + ps[1].y + shift(.{ 5, 6 }) + origin().x
-};
+}

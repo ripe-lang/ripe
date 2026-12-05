@@ -1,6 +1,6 @@
 main = fn -> Int32 {
   for _ = 0..3 {
     break :nope
-  };
+  }
   return 0
-};
+}

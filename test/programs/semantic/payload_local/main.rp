@@ -1,11 +1,11 @@
 main = fn -> Int32 {
-  Pair : Type = data { Both(Int32, Int32), One(Int32) };
-  Flag = data { On(UInt8), Off };
-  p : Pair = Pair.Both(3, 4);
-  o = Pair.One(5);
-  f : Flag = .On(2);
-  n = match p { .Both(a, b) => a * b, .One(a) => a };
-  m = match o { Pair.Both(a, _) => a, Pair.One(a) => a };
-  k = match f { .On(x) => $cast(Int32, x), .Off => 0 };
+  Pair : Type = data { Both(Int32, Int32), One(Int32) }
+  Flag = data { On(UInt8), Off }
+  p : Pair = Pair.Both(3, 4)
+  o = Pair.One(5)
+  f : Flag = .On(2)
+  n = match p { .Both(a, b) => a * b, .One(a) => a }
+  m = match o { Pair.Both(a, _) => a, Pair.One(a) => a }
+  k = match f { .On(x) => $cast(Int32, x), .Off => 0 }
   n + m + k
-};
+}

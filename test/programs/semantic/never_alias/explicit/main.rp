@@ -1,13 +1,13 @@
-Bottom : Type = Never;
+Bottom : Type = Never
 
 die : () -> Bottom = fn() => {
   loop { }
-};
+}
 
 pick : (Bool) -> Int32 = fn(b) => {
   if b { 1 } else { die() }
-};
+}
 
 main : () -> Int32 = fn() => {
   return pick(true)
-};
+}

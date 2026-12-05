@@ -1,20 +1,20 @@
 // BROKEN: an array size can't be $sizeof yet
 
-Pt = data { x: Int32, y: Int32 };
+Pt = data { x: Int32, y: Int32 }
 
-take = fn(n: UInt8) -> Int32 { return n };
+take = fn(n: UInt8) -> Int32 { return n }
 
 main = fn -> Int32 {
-  a : UInt64 = $sizeof(Pt);
-  b : Int32 = $sizeof(Int32);
-  c : UInt8 = $sizeof(Pt);
-  d = $sizeof(Pt);
-  buf : Array(UInt8, $sizeof(Pt)) = _;
-  if a != 8 { return 100 };
-  if b != 4 { return 101 };
-  if c != 8 { return 102 };
-  if d != 8 { return 103 };
-  if buf.len != 8 { return 104 };
-  if take($sizeof(Int32)) != 4 { return 105 };
+  a : UInt64 = $sizeof(Pt)
+  b : Int32 = $sizeof(Int32)
+  c : UInt8 = $sizeof(Pt)
+  d = $sizeof(Pt)
+  buf : Array(UInt8, $sizeof(Pt)) = _
+  if a != 8 { return 100 }
+  if b != 4 { return 101 }
+  if c != 8 { return 102 }
+  if d != 8 { return 103 }
+  if buf.len != 8 { return 104 }
+  if take($sizeof(Int32)) != 4 { return 105 }
   return 0
-};
+}

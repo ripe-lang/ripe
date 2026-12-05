@@ -1,12 +1,12 @@
-g : Int32 = 0;
+g : Int32 = 0
 
 bump = fn(c: Bool) -> Unit {
-  if c { g : Int32 = 5; _ = g };
-  g = 10;
+  if c { g : Int32 = 5 ; _ = g }
+  g = 10
   _ = g
-};
+}
 
 main = fn -> Int32 {
-  bump(true);
+  bump(true)
   return g
-};
+}

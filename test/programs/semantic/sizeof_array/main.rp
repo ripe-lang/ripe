@@ -1,1 +1,1 @@
-main = fn -> Int32 { return $sizeof(Array(Int16, 5)) };
+main = fn -> Int32 { return $sizeof(Array(Int16, 5)) }

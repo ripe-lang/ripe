@@ -1,7 +1,7 @@
-twice = fn(x: Int) -> Int { return x * 2 };
+twice = fn(x: Int) -> Int { return x * 2 }
 
 main = fn -> Int {
-  n = 0;
-  if twice(loop { n += 1; if n == 5 { break n } }) != 10 { return 100 };
+  n = 0
+  if twice(loop { n += 1 ; if n == 5 { break n } }) != 10 { return 100 }
   return twice(loop { break 3 })
-};
+}

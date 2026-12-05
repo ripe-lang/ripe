@@ -1,1 +1,1 @@
-Color = data { Red; Green };
+Color = data { Red Green }

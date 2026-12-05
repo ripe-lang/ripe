@@ -28,7 +28,7 @@ MAGENTA = lambda s: f"\033[95m{s}\033[0m" if USE_COLOR else s
 
 
 def indented(text):
-    return " " + text.rstrip("\n").replace("\n", "\n ") + "\n"
+    return text.rstrip("\n").replace("\n", "\n ") + "\n"
 
 
 def color_diff_line(line):
@@ -172,7 +172,7 @@ def check_one(ripec, testdir, workdir, promote=False):
         return "unsupported", (compile.stdout + compile.stderr).strip()
 
     if compile.returncode != 0:
-        return "compiler error", "Error:\n" + indented(compile.stdout + compile.stderr)
+        return "compiler error", indented(compile.stdout + compile.stderr)
 
     out_golden = shared(testdir, "out.txt")
     if not builds:

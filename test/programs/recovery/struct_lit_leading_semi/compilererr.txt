@@ -1,4 +1,1 @@
-error: expected expression
-  at main.rp:3:11
-      p = P.{ ; x = 1 };
-              ^ found ;
+error: x86 cannot compile TBuild yet

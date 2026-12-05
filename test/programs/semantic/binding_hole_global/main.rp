@@ -1,4 +1,4 @@
-a : Int = 2;
-b : _ = 3;
-c = 4;
-main = fn -> Int { a + b + c };
+a : Int = 2
+b : _ = 3
+c = 4
+main = fn -> Int { a + b + c }

@@ -2,10 +2,10 @@ main = fn -> Int32 {
   outer = fn(value: Int32) -> Int32 {
     inner = fn(value: Int32) -> Int32 {
       if value == 0 { 16 } else { outer(value - 1) }
-    };
+    }
 
     inner(value)
-  };
+  }
 
   return outer(3)
-};
+}

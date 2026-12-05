@@ -1,17 +1,17 @@
 // Calling this traps so a short circuit that runs it fails
-boom = fn(zero: Int32) -> Bool { return 1 / zero == 0 };
+boom = fn(zero: Int32) -> Bool { return 1 / zero == 0 }
 
-bump = fn(v: Bool) -> Bool { return v };
+bump = fn(v: Bool) -> Bool { return v }
 
 main = fn -> Int32 {
-  a : Bool = false && boom(0);
-  b : Bool = true || boom(0);
-  if a { return 1 };
-  if !b { return 2 };
+  a : Bool = false && boom(0)
+  b : Bool = true || boom(0)
+  if a { return 1 }
+  if !b { return 2 }
 
-  c : Bool = true && bump(true);
-  d : Bool = false || bump(false);
-  if !c { return 4 };
-  if d { return 5 };
+  c : Bool = true && bump(true)
+  d : Bool = false || bump(false)
+  if !c { return 4 }
+  if d { return 5 }
   return 0
-};
+}

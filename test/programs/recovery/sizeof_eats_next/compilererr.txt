@@ -1,7 +1,7 @@
 error: expected `)`
   at main.rp:1:38
-    main = fn -> Int32 { return $sizeof(b: Int32) };
+    main = fn -> Int32 { return $sizeof(b: Int32) }
                                          ^ found :
   at main.rp:1:36
-    main = fn -> Int32 { return $sizeof(b: Int32) };
+    main = fn -> Int32 { return $sizeof(b: Int32) }
                                        ^ to match this `(`

@@ -1,4 +1,4 @@
-error: missing type
-  at main.rp:2:7
-      d = .Blue; _ = d;
-          ^~~~~
+error: expected `;`
+  at main.rp:2:13
+      d = .Blue _ = d
+                ^ found _

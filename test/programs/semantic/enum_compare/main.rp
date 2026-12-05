@@ -1,12 +1,12 @@
-Suit = data { Clubs, Diamonds, Hearts, Spades };
+Suit = data { Clubs, Diamonds, Hearts, Spades }
 
 main = fn -> Int32 {
-  a = Suit.Diamonds;
-  b = Suit.Diamonds;
-  if !(a == b) { return 100 };
-  if !(a != Suit.Spades) { return 101 };
-  b = Suit.Spades;
-  if a == b { return 102 };
-  if !(a != b) { return 103 };
+  a = Suit.Diamonds
+  b = Suit.Diamonds
+  if !(a == b) { return 100 }
+  if !(a != Suit.Spades) { return 101 }
+  b = Suit.Spades
+  if a == b { return 102 }
+  if !(a != b) { return 103 }
   return 0
-};
+}

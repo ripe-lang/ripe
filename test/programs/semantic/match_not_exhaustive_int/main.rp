@@ -3,8 +3,8 @@ classify = fn(n: Int32) -> Int32 {
     0 => 100,
     1 => 200,
   }
-};
+}
 
 main = fn -> Int32 {
   return classify(7)
-};
+}

@@ -1,4 +1,4 @@
-// BROKEN: waiting on the x86 backend
+// BROKEN: pass the cli
 main = fn -> Int32 {
   return 0
-};
+}

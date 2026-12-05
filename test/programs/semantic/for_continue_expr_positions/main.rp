@@ -1,33 +1,33 @@
-note = fn(seen: Int, v: Int) -> Int { return seen * 10 + v };
+note = fn(seen: Int, v: Int) -> Int { return seen * 10 + v }
 
 main = fn -> Int {
-  calls = 0;
-  seen = 0;
+  calls = 0
+  seen = 0
   for i = 0..5 {
-    seen = note(seen, if i == 2 { continue } else { i });
+    seen = note(seen, if i == 2 { continue } else { i })
     calls += 1
-  };
+  }
 
-  sum = 0;
+  sum = 0
   for i = 0..5 {
     sum += 1 + if i == 0 { continue } else { i }
-  };
+  }
 
-  x = 0;
+  x = 0
   for i = 0..4 {
     x = if i == 1 { continue } else { i }
-  };
+  }
 
-  a : Array(Int, 3) = [10, 20, 30];
-  picked = 0;
+  a : Array(Int, 3) = [10, 20, 30]
+  picked = 0
   for i = 0..3 {
     picked += a[if i == 1 { continue } else { i }]
-  };
+  }
 
-  if seen != 134 { return 100 };
-  if calls != 4 { return 101 };
-  if sum != 14 { return 102 };
-  if x != 3 { return 103 };
-  if picked != 40 { return 104 };
+  if seen != 134 { return 100 }
+  if calls != 4 { return 101 }
+  if sum != 14 { return 102 }
+  if x != 3 { return 103 }
+  if picked != 40 { return 104 }
   return 0
-};
+}

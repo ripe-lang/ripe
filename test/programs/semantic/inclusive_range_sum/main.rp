@@ -1,5 +1,5 @@
 main = fn -> Int {
-  s : Int = 0;
-  for x = 0..=4 { s += x };
+  s : Int = 0
+  for x = 0..=4 { s += x }
   return s
-};
+}

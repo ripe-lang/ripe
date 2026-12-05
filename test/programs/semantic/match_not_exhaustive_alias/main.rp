@@ -1,13 +1,13 @@
-Color = data { Red, Green, Blue };
+Color = data { Red, Green, Blue }
 
-Shade = Color;
+Shade = Color
 
 describe = fn(s: Shade) -> Int32 {
   return match s {
     Color.Red => 1,
   }
-};
+}
 
 main = fn -> Int32 {
   return describe(Color.Red)
-};
+}

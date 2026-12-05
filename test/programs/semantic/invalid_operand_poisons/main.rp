@@ -1,6 +1,6 @@
-Point = data { x: Int, y: Int };
+Point = data { x: Int, y: Int }
 main = fn -> Int {
-  p = Point.{ 5, 4 };
-  if p * 2 > 2 { return 1 };
+  p = Point.{ 5, 4 }
+  if p * 2 > 2 { return 1 }
   return 0
-};
+}

@@ -1,4 +1,4 @@
 main = fn -> Unit {
-  c = true;
+  c = true
   if c { 1 }
-};
+}

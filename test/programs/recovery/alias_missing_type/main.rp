@@ -1,2 +1,2 @@
-Pair = ;
-main = fn -> Int32 { return 0 };
+Pair = 
+main = fn -> Int32 { return 0 }

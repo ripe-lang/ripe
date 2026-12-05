@@ -1,11 +1,11 @@
 main = fn -> Int32 {
   first = fn(value: Int32) -> Int32 {
     if value == 0 { 17 } else { second(value - 1) }
-  };
+  }
 
   second = fn(value: Int32) -> Int32 {
     if value == 0 { 17 } else { first(value - 1) }
-  };
+  }
 
   return first(4)
-};
+}

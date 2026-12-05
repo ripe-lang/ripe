@@ -4,5 +4,5 @@ pick = fn(x: Int32) -> Int32 {
   } else {
     return 0
   }
-};
-main = fn -> Int32 { return pick(50) + pick(150) + pick(-1) };
+}
+main = fn -> Int32 { return pick(50) + pick(150) + pick(-1) }
