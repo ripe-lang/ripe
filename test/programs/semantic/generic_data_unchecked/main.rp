@@ -1,4 +1,3 @@
-// BROKEN: waiting on generic data
 Box = data(T: Type) { value: T }
 
 main = fn() -> Int32 {
