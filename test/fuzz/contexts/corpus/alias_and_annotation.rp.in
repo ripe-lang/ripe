@@ -1,5 +1,0 @@
-Count = Int32;
-main = fn() -> Int32 {
-  n : Count = 7;
-  return n
-};

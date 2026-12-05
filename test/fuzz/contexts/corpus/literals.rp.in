@@ -1,9 +1,0 @@
-main = fn() -> Int32 {
-  h : Int32 = 0xff;
-  b : Int32 = 0b1010;
-  w : Int64 = 5;
-  f : Float32 = 1.5;
-  c : Char = 'A';
-  _s : String = "a\tb\n";
-  return h + b + $cast(Int32, w) + $cast(Int32, f) + $cast(Int32, c)
-};

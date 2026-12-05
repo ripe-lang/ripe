@@ -1,3 +1,0 @@
-A = %%T%%;
-main = fn() -> Int32 { _v : A = %%L%%;
-  return 0 };

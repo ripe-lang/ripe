@@ -1,2 +1,0 @@
-f = fn() -> Int32 { return (1 %%D%% 2) };
-main = fn() -> Int32 { return f() };

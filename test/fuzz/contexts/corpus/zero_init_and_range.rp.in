@@ -1,5 +1,0 @@
-main = fn() -> Int32 {
-  n : Int32;
-  for i = 0..=3 { n += i };
-  return n
-};

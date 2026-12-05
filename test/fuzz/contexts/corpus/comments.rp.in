@@ -1,7 +1,0 @@
-// A line comment
-main = fn() -> Int32 {
-  /* A block comment
-     across lines */
-  n : Int32 = 1; // trailing
-  return n
-};

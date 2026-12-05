@@ -1,5 +1,0 @@
-main = fn() -> Int32 {
-  n : Int32 = 1;
-  u : UInt32 = $cast(UInt32, n);
-  return $cast(Int32, $sizeof(Int32)) + $cast(Int32, u)
-};

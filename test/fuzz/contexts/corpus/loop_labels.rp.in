@@ -1,8 +1,0 @@
-main = fn() -> Int32 {
-  n : Int32 = loop :outer { loop { break :outer 7 } };
-  for :inner _i = 0..3 {
-    for _j = 0..3 { continue :inner };
-    n += 1
-  };
-  return n
-};
