@@ -1028,12 +1028,7 @@ and check_elem env e use : local_env * texpr =
       verify_unit_result e.espan use;
       (env, mk e.espan TUnit TLocalDecl)
   (* A plain = on a name the function has changes it *)
-  | Binding
-      {
-        bind_target = BindName name;
-        bind_form = Plain value;
-        _;
-      }
+  | Binding { bind_target = BindName name; bind_form = Plain value; _ }
     when (sym env name.span).Symbol.name_span <> name.span ->
       let target = { edesc = Ident name.value; espan = name.span } in
       let base = spanned None name.span in

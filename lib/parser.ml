@@ -244,11 +244,7 @@ and parse_binding st =
           | BindName _ -> Declared typ)
     end
   in
-  {
-    bind_target = target;
-    bind_form = form;
-    bind_span = span_from lo st;
-  }
+  { bind_target = target; bind_form = form; bind_span = span_from lo st }
 
 (* x: i32, y: i32 *)
 and parse_fields st =

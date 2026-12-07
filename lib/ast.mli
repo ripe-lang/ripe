@@ -85,11 +85,13 @@ and binding = {
 }
 
 and bind_target = BindName of ident | BindHole of span
+
 and bind_form =
   | Typed of typ * expr
   | Inferred of expr
   | Plain of expr
   | Declared of typ
+
 and typ = expr
 
 and lambda = {
