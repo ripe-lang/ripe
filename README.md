@@ -5,10 +5,12 @@
        src="https://raw.githubusercontent.com/ripe-lang/www.ripe-lang.org/main/static/images/combination_dark.png#gh-light-mode-only">
 </div>
 
-A programming language.
-
 > [!WARNING]
 > Ripe is in early development and is far from ready for real use. Expect breaking changes, missing features, and bugs.
+
+## About
+
+Ripe is a multi paradigm language for writing compilers, linters, and formatters.
 
 ## Documentation
 
