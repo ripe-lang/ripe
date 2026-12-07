@@ -1,5 +1,7 @@
 #!/bin/sh
 
+# SPDX-License-Identifier: MIT
+
 if ! opam exec -- dune build @fmt >/dev/null 2>&1; then
     echo "Commit blocked. Run dune fmt." >&2
     exit 1

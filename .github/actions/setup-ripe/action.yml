@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+
 name: Set up ripe
 description: Install OCaml and the locked opam dependencies
 
