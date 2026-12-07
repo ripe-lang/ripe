@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Diagnostics
 
 A design document of how to use `diagnostic.ml`.

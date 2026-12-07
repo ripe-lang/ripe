@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+# SPDX-License-Identifier: MIT
+
 # This is for GitHub Actions and isn't meant to be ran directly
 # These need to run first
 # git submodule update --init --recursive
