@@ -10,9 +10,6 @@ let other = struct_ty 2 "Other"
 let show_compatible ~want ~got =
   print_binary_pred "accepts" want got (Typred.compatible ~want ~got)
 
-let show_widening ~src ~tgt =
-  print_binary_pred "widens to" src tgt (Typred.widens_to ~src ~tgt)
-
 let show_cast ~src ~tgt =
   print_binary_pred "casts to" src tgt (Typred.cast_ok ~src ~tgt)
 
@@ -36,14 +33,7 @@ let index base ty =
   let zero = Tast.mk Span.dummy (TInt Usize) (Tast.TIntLit 0L) in
   Tast.mk Span.dummy ty (Tast.TIndex (base, zero))
 
-let place what te =
-  Printf.printf "%s lvalue %b root %s (%s)\n" what (Typred.is_lvalue te)
-    (match Typred.root_binding te with
-    | Some s -> s.Symbol.name
-    | None -> "none")
-    (match Typred.root_lvalue te with
-    | Some root -> show_ty root.Tast.ty
-    | None -> "none")
+let place what te = Printf.printf "%s lvalue %b\n" what (Typred.is_lvalue te)
 
 let%expect_test "typred: never fits anywhere" =
   show_compatible ~want:(TInt I32) ~got:TNever;
@@ -74,14 +64,13 @@ let%expect_test "typred: an array needs the same length" =
     |}]
 
 let%expect_test "typred: a fn matches on params and result" =
-  let f ps r = func_ty ps r in
   let show ~want ~got =
     Printf.printf "%s accepts %s = %b\n" (show_ty want) (show_ty got)
       (Typred.compatible ~want ~got)
   in
-  show ~want:(f [ TInt I32 ] TUnit) ~got:(f [ TInt I32 ] TUnit);
-  show ~want:(f [ TInt I32 ] TUnit) ~got:(f [] TUnit);
-  show ~want:(f [] (TInt I32)) ~got:(f [] (TInt I64));
+  show ~want:(func_ty [ TInt I32 ] TUnit) ~got:(func_ty [ TInt I32 ] TUnit);
+  show ~want:(func_ty [ TInt I32 ] TUnit) ~got:(func_ty [] TUnit);
+  show ~want:(func_ty [] (TInt I32)) ~got:(func_ty [] (TInt I64));
   [%expect
     {|
     (Int32) -> Unit accepts (Int32) -> Unit = true
@@ -99,69 +88,6 @@ let%expect_test "typred: an alias is the type behind it" =
     Word accepts Int64 = true
     Int64 accepts Word = true
     Word accepts Int32 = false
-    |}]
-
-let%expect_test "typred: widening keeps the sign it started with" =
-  show_widening ~src:(TInt I8) ~tgt:(TInt I32);
-  show_widening ~src:(TInt I32) ~tgt:(TInt I8);
-  show_widening ~src:(TInt I32) ~tgt:(TInt I32);
-  show_widening ~src:(TInt U8) ~tgt:(TInt U32);
-  show_widening ~src:(TInt U8) ~tgt:(TInt I32);
-  show_widening ~src:(TInt I8) ~tgt:(TInt U32);
-  show_widening ~src:(TFloat F32) ~tgt:(TFloat F64);
-  show_widening ~src:(TFloat F64) ~tgt:(TFloat F32);
-  show_widening ~src:(TInt I32) ~tgt:(TFloat F64);
-  [%expect
-    {|
-    Int8 widens to Int32 = true
-    Int32 widens to Int8 = false
-    Int32 widens to Int32 = false
-    UInt8 widens to UInt32 = true
-    UInt8 widens to Int32 = true
-    Int8 widens to UInt32 = false
-    Float32 widens to Float64 = true
-    Float64 widens to Float32 = false
-    Int32 widens to Float64 = false
-    |}]
-
-let%expect_test "typred: usize and i64 are the same width so neither widens" =
-  show_widening ~src:(TInt I64) ~tgt:(TInt Usize);
-  show_widening ~src:(TInt Usize) ~tgt:(TInt I64);
-  show_widening ~src:(TInt I32) ~tgt:(TInt Usize);
-  show_widening ~src:(TInt U32) ~tgt:(TInt Isize);
-  [%expect
-    {|
-    Int64 widens to USize = false
-    USize widens to Int64 = false
-    Int32 widens to USize = false
-    UInt32 widens to ISize = true
-    |}]
-
-let%expect_test "typred: a mixed sign pair climbs to the next signed width" =
-  let show a b =
-    Printf.printf "%s with %s = %s\n" (show_ty a) (show_ty b)
-      (match Typred.common_numeric_ty a b with
-      | Some t -> show_ty t
-      | None -> "none")
-  in
-  show (TInt I32) (TInt I32);
-  show (TInt I8) (TInt I32);
-  show (TInt U8) (TInt I8);
-  show (TInt U32) (TInt I32);
-  show (TInt U64) (TInt I32);
-  show (TInt I64) (TInt U64);
-  show (TFloat F32) (TFloat F64);
-  show (TInt I32) (TFloat F32);
-  [%expect
-    {|
-    Int32 with Int32 = Int32
-    Int8 with Int32 = Int32
-    UInt8 with Int8 = Int16
-    UInt32 with Int32 = Int64
-    UInt64 with Int32 = none
-    Int64 with UInt64 = none
-    Float32 with Float64 = Float64
-    Int32 with Float32 = none
     |}]
 
 let%expect_test "typred: only a bool casts to a bool" =
@@ -206,6 +132,20 @@ let%expect_test "typred: an aggregate only casts to itself" =
     Point casts to Point = true
     Point casts to Other = false
     Int32 casts to Array(<unknown type>, 2) = true
+    |}]
+
+let%expect_test "typred: a function is not a number" =
+  let f = func_ty [] (TInt I32) in
+  show_cast ~src:f ~tgt:(TInt I64);
+  show_cast ~src:(TInt I64) ~tgt:f;
+  show_cast ~src:f ~tgt:(func_ty [ TInt I32 ] (TInt I32));
+  show_cast ~src:f ~tgt:f;
+  [%expect
+    {|
+    () -> Int32 casts to Int64 = false
+    Int64 casts to () -> Int32 = false
+    () -> Int32 casts to (Int32) -> Int32 = false
+    () -> Int32 casts to () -> Int32 = true
     |}]
 
 let%expect_test "typred: arithmetic takes numbers and bit work takes integers" =
@@ -353,15 +293,13 @@ let%expect_test "typred: a place is whatever can be written through" =
   place "a literal" (Tast.mk Span.dummy (TInt I32) (Tast.TIntLit 1L));
   [%expect
     {|
-    a binding lvalue true root v (Point)
-    a field lvalue true root v (Point)
-    an element lvalue true root a (Array(Int32, 2))
-    a literal lvalue false root none (none)
+    a binding lvalue true
+    a field lvalue true
+    an element lvalue true
+    a literal lvalue false
     |}]
 
-let%expect_test "typred: a nested field roots at its binding" =
+let%expect_test "typred: a nested field is a place" =
   let v = binding "v" point in
   place "a nested field" (field (field v 0 point) 1 (TInt I32));
-  [%expect {|
-    a nested field lvalue true root v (Point)
-    |}]
+  [%expect {| a nested field lvalue true |}]

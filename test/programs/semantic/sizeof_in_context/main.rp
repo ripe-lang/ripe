@@ -2,7 +2,7 @@
 
 Pt = data { x: Int32, y: Int32 }
 
-take = fn(n: UInt8) -> Int32 { return n }
+take = fn(n: UInt8) -> Int32 { return $cast(Int32, n) }
 
 main = fn -> Int32 {
   a : UInt64 = $sizeof(Pt)

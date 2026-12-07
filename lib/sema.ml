@@ -275,9 +275,7 @@ and block_is_flexible = function
 let common_ty current candidate =
   match (current, candidate) with
   | TNever, candidate -> candidate
-  | current, TNever -> current
-  | current, candidate ->
-      Option.value (common_numeric_ty current candidate) ~default:current
+  | current, _ -> current
 
 let unit_wanted span why d =
   Diagnostic.secondary span why d
@@ -1626,7 +1624,6 @@ and check ?(cause = Plain) env e want =
 and coerce_expr ?cause e want te =
   let got = te.ty in
   if compatible ~want ~got then te
-  else if widens_to ~src:got ~tgt:want then mk e.espan want (TCast te)
   else begin
     let mismatch = type_mismatch ?cause (adt_keyword_span e) want got in
     let mismatch =

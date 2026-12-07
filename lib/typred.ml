@@ -23,17 +23,6 @@ let is_lvalue te =
   | Tast.TIdent _ | Tast.TFieldAccess _ | Tast.TIndex _ -> true
   | _ -> false
 
-let rec root_lvalue te =
-  match te.Tast.tdesc with
-  | Tast.TIdent _ -> Some te
-  | Tast.TFieldAccess (base, _) | Tast.TIndex (base, _) -> root_lvalue base
-  | _ -> None
-
-let root_binding te =
-  match root_lvalue te with
-  | Some { Tast.tdesc = Tast.TIdent s; _ } -> Some s
-  | Some _ | None -> None
-
 let is_numeric t =
   if has_error t then true
   else match resolve_ty t with TInt _ | TFloat _ -> true | _ -> false
@@ -74,56 +63,21 @@ let rec is_num_lit e =
   | UnOp (Neg, operand) -> is_num_lit operand
   | _ -> false
 
-let widens_to ~src ~tgt =
-  match (resolve_ty src, resolve_ty tgt) with
-  | TInt Integer, _ | _, TInt Integer -> false
-  | TInt src_kind, TInt tgt_kind ->
-      int_kind_size src_kind < int_kind_size tgt_kind
-      && (is_unsigned src || not (is_unsigned tgt))
-  | TFloat F32, TFloat F64 -> true
-  | _ -> false
-
-let signed_ty_above = function
-  | I8 | U8 -> Some (TInt I16)
-  | I16 | U16 -> Some (TInt I32)
-  | I32 | U32 -> Some (TInt I64)
-  | Integer | I64 | U64 | Isize | Usize -> None
-
-let common_numeric_ty left right =
-  if ty_equal left right then Some left
-  else if widens_to ~src:left ~tgt:right then Some right
-  else if widens_to ~src:right ~tgt:left then Some left
-  else
-    match (resolve_ty left, resolve_ty right) with
-    | TInt Integer, _ | _, TInt Integer -> None
-    | TInt left_kind, TInt right_kind when is_unsigned left <> is_unsigned right
-      ->
-        let unsigned_kind =
-          if is_unsigned left then left_kind else right_kind
-        in
-        signed_ty_above unsigned_kind
-    | _ -> None
-
-type cast_class = Numeric | Ptr | Aggregate
+type cast_class = Numeric | Aggregate
 
 let cast_class t =
   match resolve_ty t with
   | TInt _ | TFloat _ | TBool | TChar -> Numeric
-  | TFunc _ -> Ptr
-  | TStr | TNever | TAdt _ | TArray _ | TError | TUnit | TType -> Aggregate
+  | TFunc _ | TStr | TNever | TAdt _ | TArray _ | TError | TUnit | TType ->
+      Aggregate
   | TAlias _ -> Diagnostic.ice "resolve_ty left an alias"
 
-let holds_address t = match resolve_ty t with TInt _ -> is_wide t | _ -> false
-
-(* An address is not a float and an aggregate only casts to itself *)
+(* An aggregate only casts to itself *)
 let cast_ok ~src ~tgt =
   let cast_classes_ok () =
     match (cast_class src, cast_class tgt) with
-    | Aggregate, _ | _, Aggregate -> ty_equal src tgt
     | Numeric, Numeric -> true
-    | Ptr, Ptr -> true
-    | Numeric, Ptr -> holds_address src
-    | Ptr, Numeric -> holds_address tgt
+    | Aggregate, _ | _, Aggregate -> ty_equal src tgt
   in
   if has_error src || has_error tgt then true
   else

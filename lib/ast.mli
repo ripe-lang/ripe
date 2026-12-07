@@ -112,5 +112,4 @@ val show_binop_sym : binop -> string
 val show_unop_sym : unop -> string
 val path_expr : path -> expr
 val owner_expr : path -> expr
-val path_split : path -> name list * name
 val bind_value : binding -> expr option

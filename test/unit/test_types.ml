@@ -15,7 +15,6 @@ let%expect_test "types: a type prints the way it is written" =
   show point;
   show word;
   show (func_ty [ TInt I32; TStr ] TBool);
-  show (func_ty [] TUnit);
   show TError;
   show TNever;
   [%expect
@@ -26,7 +25,6 @@ let%expect_test "types: a type prints the way it is written" =
     Point
     Word
     (Int32, String) -> Bool
-    () -> Unit
     <unknown type>
     Never
     |}]

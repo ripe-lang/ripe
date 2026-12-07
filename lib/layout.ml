@@ -35,11 +35,6 @@ let shape_of t key =
 
 let tagged t key = shape_of t key = Some Tagged
 
-let has_payload t ty =
-  match resolve_ty ty with
-  | TAdt (name, _) -> tagged t (Keyname.key name)
-  | _ -> false
-
 (* A unit only enum is a plain int so it has no fields to lay out *)
 let named_aggregate t ty =
   match resolve_ty ty with
