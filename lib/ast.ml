@@ -126,7 +126,6 @@ and pattern_desc =
 (* x : Int32 = 5, x = 5, main = fn { } *)
 and binding = {
   bind_target : bind_target;
-  bind_plain : bool;
   bind_form : bind_form;
   bind_span : span;
 }
@@ -134,8 +133,12 @@ and binding = {
 (* The x of x = 5 or the _ of _ = 5 *)
 and bind_target = BindName of ident | BindHole of span
 
-(* x : Int32 = 5, x : _ = 5, x : Int32 *)
-and bind_form = Typed of typ * expr | Inferred of expr | Declared of typ
+(* x : Int32 = 5, x : _ = 5, x = 5, x : Int32 *)
+and bind_form =
+  | Typed of typ * expr
+  | Inferred of expr
+  | Plain of expr
+  | Declared of typ
 
 (* The i32 of x : i32 = 5 *)
 and typ = expr
@@ -171,5 +174,5 @@ let owner_expr p =
 
 let bind_value b =
   match b.bind_form with
-  | Typed (_, e) | Inferred e -> Some e
+  | Typed (_, e) | Inferred e | Plain e -> Some e
   | Declared _ -> None
