@@ -64,14 +64,13 @@ let%expect_test "typred: an array needs the same length" =
     |}]
 
 let%expect_test "typred: a fn matches on params and result" =
-  let f ps r = func_ty ps r in
   let show ~want ~got =
     Printf.printf "%s accepts %s = %b\n" (show_ty want) (show_ty got)
       (Typred.compatible ~want ~got)
   in
-  show ~want:(f [ TInt I32 ] TUnit) ~got:(f [ TInt I32 ] TUnit);
-  show ~want:(f [ TInt I32 ] TUnit) ~got:(f [] TUnit);
-  show ~want:(f [] (TInt I32)) ~got:(f [] (TInt I64));
+  show ~want:(func_ty [ TInt I32 ] TUnit) ~got:(func_ty [ TInt I32 ] TUnit);
+  show ~want:(func_ty [ TInt I32 ] TUnit) ~got:(func_ty [] TUnit);
+  show ~want:(func_ty [] (TInt I32)) ~got:(func_ty [] (TInt I64));
   [%expect
     {|
     (Int32) -> Unit accepts (Int32) -> Unit = true
