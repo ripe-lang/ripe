@@ -33,14 +33,7 @@ let index base ty =
   let zero = Tast.mk Span.dummy (TInt Usize) (Tast.TIntLit 0L) in
   Tast.mk Span.dummy ty (Tast.TIndex (base, zero))
 
-let place what te =
-  Printf.printf "%s lvalue %b root %s (%s)\n" what (Typred.is_lvalue te)
-    (match Typred.root_binding te with
-    | Some s -> s.Symbol.name
-    | None -> "none")
-    (match Typred.root_lvalue te with
-    | Some root -> show_ty root.Tast.ty
-    | None -> "none")
+let place what te = Printf.printf "%s lvalue %b\n" what (Typred.is_lvalue te)
 
 let%expect_test "typred: never fits anywhere" =
   show_compatible ~want:(TInt I32) ~got:TNever;
@@ -301,15 +294,13 @@ let%expect_test "typred: a place is whatever can be written through" =
   place "a literal" (Tast.mk Span.dummy (TInt I32) (Tast.TIntLit 1L));
   [%expect
     {|
-    a binding lvalue true root v (Point)
-    a field lvalue true root v (Point)
-    an element lvalue true root a (Array(Int32, 2))
-    a literal lvalue false root none (none)
+    a binding lvalue true
+    a field lvalue true
+    an element lvalue true
+    a literal lvalue false
     |}]
 
-let%expect_test "typred: a nested field roots at its binding" =
+let%expect_test "typred: a nested field is a place" =
   let v = binding "v" point in
   place "a nested field" (field (field v 0 point) 1 (TInt I32));
-  [%expect {|
-    a nested field lvalue true root v (Point)
-    |}]
+  [%expect {| a nested field lvalue true |}]

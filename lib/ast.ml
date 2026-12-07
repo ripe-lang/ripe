@@ -173,6 +173,3 @@ let bind_value b =
   match b.bind_form with
   | Typed (_, e) | Inferred e -> Some e
   | Declared _ -> None
-
-let path_names p = List.map (fun n -> n.value) (Nonempty.to_list p.owner)
-let path_split p = (path_names p, p.member.value)

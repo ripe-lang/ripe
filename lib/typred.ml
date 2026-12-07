@@ -23,17 +23,6 @@ let is_lvalue te =
   | Tast.TIdent _ | Tast.TFieldAccess _ | Tast.TIndex _ -> true
   | _ -> false
 
-let rec root_lvalue te =
-  match te.Tast.tdesc with
-  | Tast.TIdent _ -> Some te
-  | Tast.TFieldAccess (base, _) | Tast.TIndex (base, _) -> root_lvalue base
-  | _ -> None
-
-let root_binding te =
-  match root_lvalue te with
-  | Some { Tast.tdesc = Tast.TIdent s; _ } -> Some s
-  | Some _ | None -> None
-
 let is_numeric t =
   if has_error t then true
   else match resolve_ty t with TInt _ | TFloat _ -> true | _ -> false

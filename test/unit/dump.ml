@@ -50,9 +50,12 @@ let rec dump_expr e =
   | RangeInclusive (l, r) -> "(..= " ^ dump_expr l ^ " " ^ dump_expr r ^ ")"
   | RangeFull -> "(..)"
   | Path p ->
-      let path, member = Ripe.Ast.path_split p in
+      let names = Ripe.Nonempty.to_list p.owner @ [ p.member ] in
       "(. "
-      ^ String.concat " " (List.map Ripe.Interner.text (path @ [ member ]))
+      ^ String.concat " "
+          (List.map
+             (fun (n : _ Ripe.Ast.spanned) -> Ripe.Interner.text n.value)
+             names)
       ^ ")"
   | FieldAccess (e, f) ->
       "(. " ^ dump_expr e ^ " " ^ Ripe.Interner.text f.value ^ ")"
