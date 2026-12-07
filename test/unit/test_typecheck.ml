@@ -493,7 +493,13 @@ f = fn() -> Unit {
   _ = c
 };
 |};
-  [%expect {| ok |}]
+  [%expect
+    {|
+    error: type mismatch
+      at <test>:5:11
+          c = a + b
+                  ^ expected Int32, found Int64
+    |}]
 
 let%expect_test "typecheck: bool arithmetic rejected" =
   run_src "f = fn() -> Unit { x = true + false; _ = x };";
@@ -1007,7 +1013,13 @@ f = fn() -> Unit {
   for i = m..n { x = i; _ = x }
 };
 |};
-  [%expect {| ok |}]
+  [%expect
+    {|
+    error: type mismatch
+      at <test>:5:14
+          for i = m..n { x = i; _ = x }
+                     ^ expected Int32, found Int64
+    |}]
 
 let%expect_test "typecheck: break inside for" =
   run_src "f = fn() -> Unit { for i = 0..5 { break } };";
@@ -3229,94 +3241,31 @@ let%expect_test "typecheck: binding block tail is unit" =
                                      ^ found }
     |}]
 
-let%expect_test "typecheck: exact integer widening matrix" =
+let%expect_test "typecheck: a narrow number never widens" =
   run_src
     {|
-f = fn(si8: Int8, si16: Int16, si32: Int32, ui8: UInt8, ui16: UInt16, ui32: UInt32) -> Unit {
-  _a : Int16 = si8; _ = _a;
-  _b : Int32 = si8; _ = _b;
-  _c : Int64 = si8; _ = _c;
-  _d : ISize = si8; _ = _d;
-  _e : Int32 = si16; _ = _e;
-  _f : Int64 = si16; _ = _f;
-  _g : ISize = si16; _ = _g;
-  _h : Int64 = si32; _ = _h;
-  _i : ISize = si32; _ = _i;
-  _j : UInt16 = ui8; _ = _j;
-  _k : UInt32 = ui8; _ = _k;
-  _l : UInt64 = ui8; _ = _l;
-  _m : USize = ui8; _ = _m;
-  _n : Int16 = ui8; _ = _n;
-  _o : Int32 = ui8; _ = _o;
-  _p : Int64 = ui8; _ = _p;
-  _q : ISize = ui8; _ = _q;
-  _r : UInt32 = ui16; _ = _r;
-  _s : UInt64 = ui16; _ = _s;
-  _t : USize = ui16; _ = _t;
-  _u : Int32 = ui16; _ = _u;
-  _v : Int64 = ui16; _ = _v;
-  _w : ISize = ui16; _ = _w;
-  _x : UInt64 = ui32; _ = _x;
-  _y : USize = ui32; _ = _y;
-  _z : Int64 = ui32; _ = _z;
-  _aa : ISize = ui32
-  _ = _aa
+take = fn(value: Int64) -> Int64 { value };
+f = fn(small: Int8, byte: UInt8, single: Float32) -> Float64 {
+  _a : Int64 = small; _ = _a;
+  _ = take(byte);
+  single
 };
 |};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: float widening" =
-  run_src "f = fn(x: Float32) -> Float64 { return x };";
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: widening reaches expected value positions" =
-  run_src
+  [%expect
     {|
-Box = data { value: Int64 };
-take = fn(value: Int64) -> Int64 { return value };
-f = fn(small: UInt8) -> Int64 {
-  wide : Int64 = small;
-  wide = small;
-  wide += small;
-  box : Box = Box.{ value = small };
-  values : Array(Int64, 2) = [small, wide];
-  return take(small) + box.value + values[0]
-};
-|};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: aliases widen as their bases" =
-  run_src
-    {|
-Small = UInt8;
-Wide = Int64;
-f = fn(value: Small) -> Wide { return value };
-|};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: inferred numeric joins ignore source order" =
-  run_src
-    {|
-f = fn(small: Int8, wide: Int64, single: Float32, double: Float64) -> Int64 {
-  a = small + wide;
-  b = wide + small;
-  _ = single + double;
-  _ = double + single;
-  _ = small < wide;
-  _ = wide > small;
-  i = [small, wide];
-  j = [wide, small];
-  k = if true { small } else { wide };
-  l = if true { wide } else { small };
-  m = match true { true => small, false => wide };
-  n = match true { true => wide, false => small };
-  o = loop { if false { break small }; break wide };
-  p = loop { if false { break wide }; break small };
-  for _index = small..wide {};
-  return a + b + i[0] + j[1] + k + l + m + n + o + p
-};
-|};
-  [%expect {| ok |}]
+    error: type mismatch
+      at <test>:4:16
+          _a : Int64 = small; _ = _a;
+                       ^~~~~ expected Int64, found Int8
+    error: type mismatch
+      at <test>:5:12
+          _ = take(byte);
+                   ^~~~ expected Int64, found UInt8
+    error: type mismatch
+      at <test>:6:3
+          single
+          ^~~~~~ expected Float64, found Float32
+    |}]
 
 let%expect_test "typecheck: lossy numeric conversions stay explicit" =
   run_src
@@ -3365,22 +3314,6 @@ f = fn(si8: Int8, ui8: UInt8, ui16: UInt16, si64: Int64, size: ISize,
                          ^~~~~~~ expected Float64, found Int32
     |}]
 
-let%expect_test "typecheck: numeric joins infer a third safe type" =
-  run_src
-    {|
-f = fn(signed: Int32, unsigned: UInt32) -> Unit {
-  _ = signed + unsigned;
-  _ = unsigned + signed
-};
-|};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: context supplies a third wider type" =
-  run_src
-    "f = fn(signed: Int32, unsigned: UInt32) -> Int64 { return signed + \
-     unsigned };";
-  [%expect {| ok |}]
-
 let%expect_test "typecheck: loop literals follow a later rigid type" =
   run_src
     {|
@@ -3411,45 +3344,7 @@ let%expect_test "typecheck: explicit widening stays legal" =
   run_src "f = fn(value: UInt8) -> Int64 { return $cast(Int64, value) };";
   [%expect {| ok |}]
 
-let%expect_test "typecheck: smallest common integer type" =
-  run_src
-    {|
-f = fn(si8: Int8, si16: Int16, si32: Int32, si64: Int64,
-    ui8: UInt8, ui16: UInt16, ui32: UInt32, ui64: UInt64) -> Unit {
-  a = si8 + ui8;
-  b = si16 + ui16;
-  c = si32 + ui32;
-  d = si32 + ui16;
-  e = si64 + ui32;
-  g = ui32 + ui64;
-  _a : Int16 = a; _ = _a;
-  _b : Int32 = b; _ = _b;
-  _c : Int64 = c; _ = _c;
-  _d : Int32 = d; _ = _d;
-  _e : Int64 = e; _ = _e;
-  _g : UInt64 = g
-  _ = _g
-};
-|};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: common integer type reaches inferred positions" =
-  run_src
-    {|
-f = fn(signed: Int32, unsigned: UInt32) -> Int64 {
-  a = signed + unsigned;
-  _ = signed < unsigned;
-  _ = [signed, unsigned];
-  d = if true { signed } else { unsigned };
-  e = match true { true => signed, false => unsigned };
-  g = loop { if false { break signed }; break unsigned };
-  for _index = signed..unsigned {};
-  return a + d + e + g
-};
-|};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: no common integer type without i128" =
+let%expect_test "typecheck: mixed sign integers have no common type" =
   run_src
     {|
 f = fn(signed: Int64, unsigned: UInt64) -> Unit {
@@ -3496,40 +3391,6 @@ stop = fn() -> Never { loop {} };
 f = fn() -> Unit {
   loop { if false { break stop() }; break };
   _ = 1
-};
-|};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: widening reaches field assignment" =
-  run_src
-    {|
-Box = data { x: Int32 };
-f = fn(value: Int8) -> Int32 {
-  box = Box.{ x = 0 };
-  box.x = value;
-  return box.x
-};
-|};
-  [%expect {| ok |}]
-
-let%expect_test "typecheck: widening reaches remaining value positions" =
-  run_src
-    {|
-take = fn(value: Int64) -> Int64 { value };
-tail = fn(value: Int32) -> Int64 { value };
-apply = fn(f: (Int64) -> Int64, value: Int8) -> Int64 { f(value) };
-f = fn(small: Int8, index: UInt8) -> Int64 {
-  left : Int64 = 0;
-  right : Int64 = 0;  
-  left = small;
-  right = small;
-  nested : Int64 = { small };
-  negative : Int64 = -small;
-  values : Array(Int32, 2) = [small, small];
-  _ = values[index];
-  pattern = match left { 1 => small, _ => left };
-  return left + right + nested + negative + pattern +
-      tail(small) + apply(take, small)
 };
 |};
   [%expect {| ok |}]

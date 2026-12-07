@@ -10,9 +10,6 @@ let other = struct_ty 2 "Other"
 let show_compatible ~want ~got =
   print_binary_pred "accepts" want got (Typred.compatible ~want ~got)
 
-let show_widening ~src ~tgt =
-  print_binary_pred "widens to" src tgt (Typred.widens_to ~src ~tgt)
-
 let show_cast ~src ~tgt =
   print_binary_pred "casts to" src tgt (Typred.cast_ok ~src ~tgt)
 
@@ -99,69 +96,6 @@ let%expect_test "typred: an alias is the type behind it" =
     Word accepts Int64 = true
     Int64 accepts Word = true
     Word accepts Int32 = false
-    |}]
-
-let%expect_test "typred: widening keeps the sign it started with" =
-  show_widening ~src:(TInt I8) ~tgt:(TInt I32);
-  show_widening ~src:(TInt I32) ~tgt:(TInt I8);
-  show_widening ~src:(TInt I32) ~tgt:(TInt I32);
-  show_widening ~src:(TInt U8) ~tgt:(TInt U32);
-  show_widening ~src:(TInt U8) ~tgt:(TInt I32);
-  show_widening ~src:(TInt I8) ~tgt:(TInt U32);
-  show_widening ~src:(TFloat F32) ~tgt:(TFloat F64);
-  show_widening ~src:(TFloat F64) ~tgt:(TFloat F32);
-  show_widening ~src:(TInt I32) ~tgt:(TFloat F64);
-  [%expect
-    {|
-    Int8 widens to Int32 = true
-    Int32 widens to Int8 = false
-    Int32 widens to Int32 = false
-    UInt8 widens to UInt32 = true
-    UInt8 widens to Int32 = true
-    Int8 widens to UInt32 = false
-    Float32 widens to Float64 = true
-    Float64 widens to Float32 = false
-    Int32 widens to Float64 = false
-    |}]
-
-let%expect_test "typred: usize and i64 are the same width so neither widens" =
-  show_widening ~src:(TInt I64) ~tgt:(TInt Usize);
-  show_widening ~src:(TInt Usize) ~tgt:(TInt I64);
-  show_widening ~src:(TInt I32) ~tgt:(TInt Usize);
-  show_widening ~src:(TInt U32) ~tgt:(TInt Isize);
-  [%expect
-    {|
-    Int64 widens to USize = false
-    USize widens to Int64 = false
-    Int32 widens to USize = false
-    UInt32 widens to ISize = true
-    |}]
-
-let%expect_test "typred: a mixed sign pair climbs to the next signed width" =
-  let show a b =
-    Printf.printf "%s with %s = %s\n" (show_ty a) (show_ty b)
-      (match Typred.common_numeric_ty a b with
-      | Some t -> show_ty t
-      | None -> "none")
-  in
-  show (TInt I32) (TInt I32);
-  show (TInt I8) (TInt I32);
-  show (TInt U8) (TInt I8);
-  show (TInt U32) (TInt I32);
-  show (TInt U64) (TInt I32);
-  show (TInt I64) (TInt U64);
-  show (TFloat F32) (TFloat F64);
-  show (TInt I32) (TFloat F32);
-  [%expect
-    {|
-    Int32 with Int32 = Int32
-    Int8 with Int32 = Int32
-    UInt8 with Int8 = Int16
-    UInt32 with Int32 = Int64
-    UInt64 with Int32 = none
-    Int64 with UInt64 = none
-    Float32 with Float64 = Float64
-    Int32 with Float32 = none
     |}]
 
 let%expect_test "typred: only a bool casts to a bool" =
