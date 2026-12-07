@@ -647,7 +647,7 @@ and declares_type env b =
           Diagnostic.emit (Diagnostic.error value.espan "unsupported constant")
       end;
       is_type
-  | Inferred _ | Declared _ -> true
+  | Inferred _ | Plain _ | Declared _ -> true
 
 and adt_info ctx key =
   match Symbol.Table.find_opt ctx.items key with
@@ -1028,13 +1028,7 @@ and check_elem env e use : local_env * texpr =
       verify_unit_result e.espan use;
       (env, mk e.espan TUnit TLocalDecl)
   (* A plain = on a name the function has changes it *)
-  | Binding
-      {
-        bind_target = BindName name;
-        bind_plain = true;
-        bind_form = Inferred value;
-        _;
-      }
+  | Binding { bind_target = BindName name; bind_form = Plain value; _ }
     when (sym env name.span).Symbol.name_span <> name.span ->
       let target = { edesc = Ident name.value; espan = name.span } in
       let base = spanned None name.span in
@@ -1058,7 +1052,7 @@ and check_binding env b =
         let want = written_want env a e in
         if want = TType then (TError, type_as_value e)
         else (want, check env e want)
-    | Inferred e ->
+    | Inferred e | Plain e ->
         let te = synth env e in
         let te = if te.ty = TType then type_as_value e else te in
         (te.ty, te)
@@ -1851,7 +1845,8 @@ and global_ty env fact =
   | Typed (t, e) when not (has_hole t) ->
       let ty = ty_of_ast env t in
       if ty = TType then (type_as_value e).ty else ty
-  | Typed (_, e) | Inferred e -> (global_typed_init env e.espan fact).ty
+  | Typed (_, e) | Inferred e | Plain e ->
+      (global_typed_init env e.espan fact).ty
 
 and global_typed_init env span fact =
   force_deferred span fact.typed (error_expr span) (fun () ->
@@ -1865,7 +1860,7 @@ and type_global_init env span b =
         else Diagnostic.quietly (fun () -> ty_of_ast env t)
       in
       if want = TType then error_expr e.espan else check env e want
-  | Inferred e ->
+  | Inferred e | Plain e ->
       let te = synth env e in
       if te.ty = TType then type_as_value e else te
   | Declared _ -> Diagnostic.ice ~span "global has no initializer"

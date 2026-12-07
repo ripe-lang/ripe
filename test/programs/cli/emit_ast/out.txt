@@ -1,8 +1,7 @@
 (Bind
    { bind_target = (BindName { value = add; span = (0,3) });
-     bind_plain = true;
      bind_form =
-     (Inferred
+     (Plain
         { edesc =
           (Lambda
              { lambda_params =
@@ -29,9 +28,8 @@
      bind_span = (0,56) })
 (Bind
    { bind_target = (BindName { value = main; span = (58,62) });
-     bind_plain = true;
      bind_form =
-     (Inferred
+     (Plain
         { edesc =
           (Lambda
              { lambda_params = [];

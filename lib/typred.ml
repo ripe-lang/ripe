@@ -65,6 +65,8 @@ let rec is_num_lit e =
 
 type cast_class = Numeric | Aggregate
 
+let is_plain b = match b.bind_form with Plain _ -> true | _ -> false
+
 let cast_class t =
   match resolve_ty t with
   | TInt _ | TFloat _ | TBool | TChar -> Numeric

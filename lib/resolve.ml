@@ -246,7 +246,7 @@ let own_var st name =
 let local_kind st b =
   match (b.bind_target, bound_of b) with
   | BindHole _, _ -> None
-  | BindName name, _ when b.bind_plain && own_var st name.value -> None
+  | BindName name, _ when Typred.is_plain b && own_var st name.value -> None
   | _, Item kind -> Some kind
   | _, Named n -> (
       match find st n with
@@ -346,7 +346,7 @@ and resolve_expr st e =
   | Binding ({ bind_target = BindHole _; _ } as b) -> resolve_binding st b
   | Binding ({ bind_target = BindName name; _ } as b) ->
       resolve_binding st b;
-      if b.bind_plain && own_var st name.value then
+      if Typred.is_plain b && own_var st name.value then
         write_to st name.value name.span
       else track st (declare_local st name.value name.span)
   | Return e | Break (_, e) -> Option.iter (resolve_expr st) e
@@ -408,7 +408,7 @@ and resolve_binding st b =
   | Typed (t, e) ->
       resolve_typ st t;
       resolve_value e
-  | Inferred e -> resolve_value e
+  | Inferred e | Plain e -> resolve_value e
   | Declared t -> resolve_typ st t
 
 and resolve_block_contents st body =

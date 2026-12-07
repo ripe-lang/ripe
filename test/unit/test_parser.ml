@@ -1637,9 +1637,8 @@ let%expect_test "parse: an enum declares its variants" =
   Green,
   Blue,
 };|} with
-  | [
-   Ripe.Ast.Bind { bind_form = Inferred { edesc = DataType variants; _ }; _ };
-  ] ->
+  | [ Ripe.Ast.Bind { bind_form = Plain { edesc = DataType variants; _ }; _ } ]
+    ->
       let name v =
         Option.fold ~none:"" ~some:dump_ident v.Ripe.Ast.variant_name
       in
