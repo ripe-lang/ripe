@@ -74,26 +74,21 @@ let rec is_num_lit e =
   | UnOp (Neg, operand) -> is_num_lit operand
   | _ -> false
 
-type cast_class = Numeric | Ptr | Aggregate
+type cast_class = Numeric | Aggregate
 
 let cast_class t =
   match resolve_ty t with
   | TInt _ | TFloat _ | TBool | TChar -> Numeric
-  | TFunc _ -> Ptr
-  | TStr | TNever | TAdt _ | TArray _ | TError | TUnit | TType -> Aggregate
+  | TFunc _ | TStr | TNever | TAdt _ | TArray _ | TError | TUnit | TType ->
+      Aggregate
   | TAlias _ -> Diagnostic.ice "resolve_ty left an alias"
 
-let holds_address t = match resolve_ty t with TInt _ -> is_wide t | _ -> false
-
-(* An address is not a float and an aggregate only casts to itself *)
+(* An aggregate only casts to itself *)
 let cast_ok ~src ~tgt =
   let cast_classes_ok () =
     match (cast_class src, cast_class tgt) with
-    | Aggregate, _ | _, Aggregate -> ty_equal src tgt
     | Numeric, Numeric -> true
-    | Ptr, Ptr -> true
-    | Numeric, Ptr -> holds_address src
-    | Ptr, Numeric -> holds_address tgt
+    | Aggregate, _ | _, Aggregate -> ty_equal src tgt
   in
   if has_error src || has_error tgt then true
   else

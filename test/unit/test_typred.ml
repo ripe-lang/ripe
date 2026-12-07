@@ -142,6 +142,20 @@ let%expect_test "typred: an aggregate only casts to itself" =
     Int32 casts to Array(<unknown type>, 2) = true
     |}]
 
+let%expect_test "typred: a function is not a number" =
+  let f = func_ty [] (TInt I32) in
+  show_cast ~src:f ~tgt:(TInt I64);
+  show_cast ~src:(TInt I64) ~tgt:f;
+  show_cast ~src:f ~tgt:(func_ty [ TInt I32 ] (TInt I32));
+  show_cast ~src:f ~tgt:f;
+  [%expect
+    {|
+    () -> Int32 casts to Int64 = false
+    Int64 casts to () -> Int32 = false
+    () -> Int32 casts to (Int32) -> Int32 = false
+    () -> Int32 casts to () -> Int32 = true
+    |}]
+
 let%expect_test "typred: arithmetic takes numbers and bit work takes integers" =
   show_binop Ast.Add "add";
   show_binop Ast.Mod "mod";

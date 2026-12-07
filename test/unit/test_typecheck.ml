@@ -1799,7 +1799,7 @@ f = fn() -> Int32 { p : Pt = Point.{ x = 1, y = 2 }; return p.x };
 |};
   [%expect {| ok |}]
 
-let%expect_test "typecheck: type alias of a function pointer is callable" =
+let%expect_test "typecheck: type alias of a function type is callable" =
   run_src
     {|
 BinOp = (Int32, Int32) -> Int32;
@@ -2078,7 +2078,7 @@ f = fn() -> Int32 { return exit(1) };
 |};
   [%expect {| ok |}]
 
-let%expect_test "typecheck: function pointer may return never" =
+let%expect_test "typecheck: a function type may return never" =
   run_src
     {|
 exit = fn(code: Int32) -> Never { loop { } };
