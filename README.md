@@ -10,7 +10,7 @@
 
 ## About
 
-Ripe is a multi paradigm language for writing compilers, linters, and formatters.
+Ripe is a native, functional, and imperative metaprogramming language for reading, rewriting, and making languages. It's for writing compilers, linters, formatters, codemods, and refactoring tools, along with the grammars and languages they work on.
 
 ## Documentation
 
