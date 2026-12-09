@@ -1,4 +1,3 @@
-// BROKEN: waiting on generics
 first = fn(left: 'T, right: 'T) -> 'T {
     kept : 'T = left
     kept
