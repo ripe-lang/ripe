@@ -1,4 +1,3 @@
-// BROKEN: waiting on generics
 three = fn(value: 'T) -> 'T => 3
 
 pick = fn(a: 'T, b: 'U) -> 'T => b
